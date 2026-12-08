@@ -28,7 +28,7 @@ from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
 from importlib.metadata import version
 from pathlib import Path
-from typing import Any, Literal, cast
+from typing import Annotated, Any, Literal, cast
 from urllib.parse import parse_qs, quote, urlparse
 
 import uvicorn
@@ -48,6 +48,7 @@ from playwright._impl._connection import Connection
 from playwright.async_api import ElementHandle, Frame
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import TimeoutError as PlaywrightTimeout
+from pydantic import Field
 from starlette.applications import Starlette
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.requests import HTTPConnection, Request
@@ -681,9 +682,22 @@ async def navigate(url: str, ctx: Context, goal: str | None, tab: str | None) ->
             return await open_url(t, url)
 
 
+TabId = Annotated[
+    str, Field(description="Open tab ID returned by browse, search, tab_new or tabs.")
+]
+NavigationTab = Annotated[
+    str | None, Field(description="Open tab ID from tabs or a prior call. Omit to open a new tab.")
+]
+REF_FIELD = Field(
+    description="Element number from the latest numbered results for this tab and page state."
+)
+ElementRef = Annotated[int, REF_FIELD]
+OptionalElementRef = Annotated[int | None, REF_FIELD]
+
+
 @tool(annotations=NAVIGATE)
 async def browse(
-    url: str, ctx: Context, goal: str | None = None, tab: str | None = None
+    url: str, ctx: Context, goal: str | None = None, tab: NavigationTab = None
 ) -> str | list:
     """Open a URL. Without tab, opens a new tab and returns its id: pass tab=<id> on every later
     call. First visits warm the homepage; a challenge or download stops there. goal: required
@@ -703,7 +717,7 @@ async def search(
     ctx: Context,
     goal: str | None = None,
     engine: str = "duckduckgo",
-    tab: str | None = None,
+    tab: NavigationTab = None,
 ) -> str | list:
     """Web search. Without tab, opens a new tab and returns its id: pass tab=<id> on every later
     call. engine: duckduckgo (default), google, bing or brave. Returns a results snapshot, or
@@ -717,7 +731,7 @@ async def search(
 
 @tool(annotations=READ)
 async def snapshot(
-    ctx: Context, offset: int = 0, limit: int = LIMIT, elements: bool | None = None, *, tab: str
+    ctx: Context, offset: int = 0, limit: int = LIMIT, elements: bool | None = None, *, tab: TabId
 ) -> str:
     """Current page: url, title, visible text (page with offset/limit) and numbered interactive
     elements. elements: default on for the first page (offset 0) and off when paging on; true or
@@ -729,7 +743,7 @@ async def snapshot(
 
 @tool(annotations=READ)
 async def markdown(
-    ctx: Context, offset: int = 0, limit: int = LIMIT, links: bool = False, *, tab: str
+    ctx: Context, offset: int = 0, limit: int = LIMIT, links: bool = False, *, tab: TabId
 ) -> str:
     """Main content of an article-like page (Readability, as Firefox Reader View) as markdown, with
     title/byline/published date. Listing and app pages are refused: use snapshot. links=True
@@ -761,7 +775,7 @@ FIND_TEXT_MAX, FIND_CONTEXT = 20, 100
 
 
 @tool(annotations=READ)
-async def find(text: str, ctx: Context, *, tab: str) -> str:
+async def find(text: str, ctx: Context, *, tab: TabId) -> str:
     """Search the page for `text` (case-insensitive): interactive elements whose text, label or
     link contains it, numbered as refs, and the places it occurs in the visible text with the
     words around them. Each text hit starts with its character offset: snapshot(offset=N) reads
@@ -787,7 +801,7 @@ async def find(text: str, ctx: Context, *, tab: str) -> str:
 
 
 @tool(annotations=READ)
-async def links(ctx: Context, filter: str | None = None, *, tab: str) -> str:
+async def links(ctx: Context, filter: str | None = None, *, tab: TabId) -> str:
     """Absolute link URLs of the top page with their text, deduplicated; `filter` keeps those whose
     URL or text contains it.
     """
@@ -809,20 +823,27 @@ async def history_step(tab: str, action: Literal["go_back", "go_forward", "reloa
 
 
 @tool(annotations=STEP)
-async def back(ctx: Context, *, tab: str) -> str:
-    """Browser back."""
+async def back(ctx: Context, *, tab: TabId) -> str:
+    """Revisit the previous history entry in this tab. At the first entry the page stays in place.
+    Returns the tab ID, URL and title. Either way, refs are cleared. Get fresh refs with snapshot.
+    """
     return await history_step(tab, "go_back")
 
 
 @tool(annotations=STEP)
-async def forward(ctx: Context, *, tab: str) -> str:
-    """Browser forward."""
+async def forward(ctx: Context, *, tab: TabId) -> str:
+    """After back, revisit the next history entry in this tab. With no next entry the page stays
+    in place. Either way, this clears refs and returns the tab ID, URL and title. Use snapshot
+    for fresh refs before interacting.
+    """
     return await history_step(tab, "go_forward")
 
 
 @tool(annotations=NAVIGATE)
-async def reload(ctx: Context, *, tab: str) -> str:
-    """Reload the page."""
+async def reload(ctx: Context, *, tab: TabId) -> str:
+    """Reload the current URL to load the page afresh. This clears element refs and returns the
+    tab ID, URL and title. Use snapshot to get fresh refs or to read the page without reloading.
+    """
     return await history_step(tab, "reload")
 
 
@@ -834,7 +855,7 @@ async def wait_for(
     seconds: float | None = None,
     gone: bool = False,
     *,
-    tab: str,
+    tab: TabId,
 ) -> str:
     """Wait until `text` is visible, or `selector` matches, or just `seconds` (max 60).
     gone=True waits until the text or selector is hidden or gone instead, e.g. a spinner."""
@@ -857,13 +878,13 @@ async def wait_for(
 
 @tool(annotations=ACT)
 async def click(
-    ref: int,
+    ref: ElementRef,
     ctx: Context,
     dialog: Decision | None = None,
     prompt_text: str | None = None,
     expect: str | None = None,
     *,
-    tab: str,
+    tab: TabId,
 ) -> list:
     """Click the element with this ref (from snapshot/find). A started download is saved; its
     metadata and a signed url come back (curl it and parse locally). A popup becomes a new tab
@@ -890,7 +911,7 @@ async def click(
 
 @tool(name="type", annotations=ACT)
 async def type_(
-    ref: int,
+    ref: ElementRef,
     text: str,
     ctx: Context,
     submit: bool = False,
@@ -898,7 +919,7 @@ async def type_(
     prompt_text: str | None = None,
     expect: str | None = None,
     *,
-    tab: str,
+    tab: TabId,
 ) -> str | list:
     """Type text into the input with this ref, with human-like key delays. submit=True presses
     Enter and reports like click: downloads, new tabs, what it did. dialog: accept or dismiss
@@ -923,7 +944,7 @@ async def type_(
 
 
 @tool(annotations=ACT)
-async def fill_form(fields: dict[str, str | bool], ctx: Context, *, tab: str) -> str:
+async def fill_form(fields: dict[str, str | bool], ctx: Context, *, tab: TabId) -> str:
     """Fill several fields at once: {ref: value}. Inputs are filled, selects get the option with
     that value or label, checkboxes and radios are checked when the value is true.
     """
@@ -943,16 +964,32 @@ async def fill_form(fields: dict[str, str | bool], ctx: Context, *, tab: str) ->
 
 
 @tool(annotations=ACT)
-async def select_option(ref: int, values: list[str], ctx: Context, *, tab: str) -> str:
-    """Select option(s) of a <select> by value or label."""
+async def select_option(
+    ref: ElementRef,
+    values: Annotated[
+        list[str],
+        Field(
+            description="Exact option values or labels. Supply multiple only for a multi-select."
+        ),
+    ],
+    ctx: Context,
+    *,
+    tab: TabId,
+) -> str:
+    """Choose an option in a native select, or several in a multi-select. The page can react
+    to the change. Returns the tab summary and selected option values, even when matched by
+    label. Use fill_form when updating several fields together.
+    """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
         selected = await element(t, ref).select_option(values)
         return f"{await head(t)}\nselected: {selected}"
 
 
 @tool(annotations=STEP)
-async def hover(ref: int, ctx: Context, *, tab: str) -> str:
-    """Move the mouse over the element with this ref."""
+async def hover(ref: ElementRef, ctx: Context, *, tab: TabId) -> str:
+    """Move the pointer over an element to reveal a tooltip or hover menu. Returns the tab
+    summary. Use snapshot to inspect newly visible controls and get their refs.
+    """
     async with browser.use(tab) as t:
         el = element(t, ref)
         if p := await point(el):
@@ -969,7 +1006,7 @@ async def press(
     dialog: Decision | None = None,
     prompt_text: str | None = None,
     *,
-    tab: str,
+    tab: TabId,
 ) -> str:
     """Press a keyboard key on the page, e.g. Enter, Escape, PageDown.
     dialog: accept or dismiss (default) a dialog this opens; prompt_text answers a prompt."""
@@ -982,7 +1019,7 @@ async def press(
 
 
 @tool(annotations=STEP)
-async def scroll(ctx: Context, pixels: int = 700, *, tab: str) -> str:
+async def scroll(ctx: Context, pixels: int = 700, *, tab: TabId) -> str:
     """Scroll with the mouse wheel by `pixels`; negative scrolls up."""
     async with browser.use(tab) as t:
         await t.page.mouse.wheel(0, pixels)  # myuri plans the wheel
@@ -992,7 +1029,7 @@ async def scroll(ctx: Context, pixels: int = 700, *, tab: str) -> str:
 
 @tool(annotations=READ)
 async def screenshot(
-    ctx: Context, full_page: bool = False, ref: int | None = None, *, tab: str
+    ctx: Context, full_page: bool = False, ref: OptionalElementRef = None, *, tab: TabId
 ) -> list:
     """PNG screenshot of the viewport, the full page, or one element (ref), and the viewport size
     for mouse.
@@ -1020,7 +1057,7 @@ async def mouse(
     to_x: float | None = None,
     to_y: float | None = None,
     *,
-    tab: str,
+    tab: TabId,
 ) -> list:
     """Mouse at viewport CSS-pixel coordinates (read them from screenshot): click, double, right,
     or drag to to_x,to_y. For canvas, maps and sliders; prefer click(ref) for elements.
@@ -1059,7 +1096,7 @@ async def mouse(
 
 
 @tool(annotations=NAVIGATE)
-async def set_viewport(width: int, height: int, ctx: Context, *, tab: str) -> str:
+async def set_viewport(width: int, height: int, ctx: Context, *, tab: TabId) -> str:
     """Resize the viewport, e.g. 390x844 to see a site's mobile layout."""
     async with browser.use(tab) as t:
         await t.page.set_viewport_size({"width": width, "height": height})
@@ -1069,7 +1106,7 @@ async def set_viewport(width: int, height: int, ctx: Context, *, tab: str) -> st
 
 
 @tool(annotations=ACT)
-async def evaluate(expression: str, ctx: Context, *, tab: str) -> str:
+async def evaluate(expression: str, ctx: Context, *, tab: TabId) -> str:
     """Evaluate JavaScript in the page (isolated world). Prefix with 'mw:' to run in the page's
     main world.
     """
@@ -1079,7 +1116,7 @@ async def evaluate(expression: str, ctx: Context, *, tab: str) -> str:
 
 @tool(annotations=STEP)
 async def download(
-    ctx: Context, url: str | None = None, ref: int | None = None, *, tab: str
+    ctx: Context, url: str | None = None, ref: OptionalElementRef = None, *, tab: TabId
 ) -> list:
     """Download a file through the browser (same TLS and cookies as browsing), by URL or by
     clicking a ref. Returns name, MIME, size, sha256 and a signed download url: curl it and
@@ -1125,8 +1162,19 @@ async def put_file(name: str, content_base64: str, ctx: Context) -> str:
 
 
 @tool(annotations=ACT)
-async def upload(ref: int, names: list[str], ctx: Context, *, tab: str) -> str:
-    """Attach exchange-dir files (by name) to the file input with this ref."""
+async def upload(
+    ref: ElementRef,
+    names: Annotated[
+        list[str], Field(description="Exchange filenames returned by put_file or files.")
+    ],
+    ctx: Context,
+    *,
+    tab: TabId,
+) -> str:
+    """Stage files with put_file or look up their names with files, then use snapshot to find
+    the file input in the target tab. Sets that input and returns the tab summary and attached
+    names. The page may start uploading as soon as the input changes.
+    """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
         await element(t, ref).set_input_files([files.path_of(n) for n in names])
         return f"{await head(t)}\nattached: {', '.join(names)}"
@@ -1154,7 +1202,7 @@ async def tab_new(goal: str, ctx: Context, url: str | None = None) -> str | list
 
 
 @tool(annotations=LOCAL_DESTRUCTIVE)
-async def tab_close(tab: str, ctx: Context) -> str:
+async def tab_close(tab: TabId, ctx: Context) -> str:
     """Close a tab. An agent that is done closes its tab: each open tab holds browser memory until
     it is closed or idle for 10 minutes.
     """
@@ -1166,7 +1214,7 @@ async def tab_close(tab: str, ctx: Context) -> str:
 
 
 @tool(annotations=READ)
-async def console(ctx: Context, level: str | None = None, limit: int = 100, *, tab: str) -> str:
+async def console(ctx: Context, level: str | None = None, limit: int = 100, *, tab: TabId) -> str:
     """Console messages and page errors (last 500 kept). level filters, e.g. error, warning,
     pageerror.
     """
@@ -1177,7 +1225,7 @@ async def console(ctx: Context, level: str | None = None, limit: int = 100, *, t
 
 @tool(annotations=READ)
 async def network(
-    ctx: Context, filter: str | None = None, limit: int = 100, static: bool = False, *, tab: str
+    ctx: Context, filter: str | None = None, limit: int = 100, static: bool = False, *, tab: TabId
 ) -> str:
     """Responses seen by the tab (last 500): #id, method, status, type, URL; network_body(id) reads
     one. filter is a regex on the URL; images, fonts, stylesheets and media are hidden unless
@@ -1202,7 +1250,7 @@ SECRET_HEADERS = {"set-cookie", "cookie", "authorization", "proxy-authorization"
 
 
 @tool(annotations=STEP)
-async def network_body(id: int, ctx: Context, *, tab: str) -> list:
+async def network_body(id: int, ctx: Context, *, tab: TabId) -> list:
     """Status, headers (secrets removed) and body of one response from network (#id). Text up to
     20,000 chars inline, else a file with a signed url.
     """
@@ -1240,9 +1288,11 @@ async def network_body(id: int, ctx: Context, *, tab: str) -> list:
 
 
 @tool(annotations=READ)
-async def dialogs(ctx: Context, *, tab: str) -> str:
-    """Dialogs the page opened and what was decided. Default dismiss; pass dialog/prompt_text on the
-    click/press/type that opens one."""
+async def dialogs(ctx: Context, *, tab: TabId) -> str:
+    """After an action opens a dialog, read the tab summary and logged dialogs with their
+    recorded decisions, or (none) for an empty log. Dialogs are dismissed by default. To choose a
+    response, set dialog and any prompt_text on the click, press or type call that opens it.
+    """
     async with browser.use(tab) as t:
         return f"{await head(t)}\n\n" + (untrusted("\n".join(t.dialogs)) if t.dialogs else "(none)")
 
@@ -1338,7 +1388,7 @@ async def cookies(
 
 
 @tool(annotations=STEP)
-async def live_view(ctx: Context, *, tab: str) -> str:
+async def live_view(ctx: Context, *, tab: TabId) -> str:
     """URL of a live page view of the tab where a human controls it (mouse, wheel, keyboard), e.g.
     to solve a captcha. Give the URL to the user. Automation pauses until Release or 30 seconds
     without viewer heartbeat; routine age retirement is deferred. Running actions finish before

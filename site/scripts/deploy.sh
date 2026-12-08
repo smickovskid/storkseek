@@ -8,7 +8,8 @@ set -euo pipefail
 # Assets first, so new HTML never points at a file that is not there yet.
 # old hashed assets are never deleted; prune if the bucket ever grows enough to matter.
 aws s3 sync dist/_astro "s3://$S3_BUCKET/_astro" --cache-control 'public, max-age=31536000, immutable'
-synced=$(aws s3 sync dist "s3://$S3_BUCKET" --delete --exclude '_astro/*' --cache-control 'public, max-age=0, s-maxage=86400')
+# --no-progress: progress lines end in \r, which glues them to the upload: lines parsed below.
+synced=$(aws s3 sync dist "s3://$S3_BUCKET" --delete --exclude '_astro/*' --cache-control 'public, max-age=0, s-maxage=86400' --no-progress)
 aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_ID" --paths '/*' --query Invalidation.Id --output text
 
 # IndexNow (Bing and the engines it shares with; Google does not take it): the pages this sync

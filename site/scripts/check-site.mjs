@@ -3,7 +3,7 @@ import { readFileSync, existsSync } from 'node:fs';
 const SITE = 'https://storkseek.com';
 const PAGES = [
   '', 'install', 'benchmark', 'faq', 'privacy', 'terms', 'contact',
-  'clients/claude-code', 'clients/codex', 'clients/openclaw', 'vs/playwright-mcp', 'vs/firecrawl',
+  'clients/claude-code', 'clients/codex', 'clients/openclaw', 'clients/opencode', 'vs/playwright-mcp', 'vs/firecrawl',
 ];
 const errs = [];
 const websiteId = process.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();

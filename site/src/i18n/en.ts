@@ -1,3 +1,4 @@
+import { site } from '../data/site';
 import { sections, faqList } from './types';
 
 // English copy, and the source of truth for the SHAPE of every locale: another locale's
@@ -46,7 +47,7 @@ export const en = {
   home: {
     title: 'Stealth browser MCP server for AI agents, built on Camoufox',
     h1: 'Stealth browser MCP server for AI agents.',
-    lead: 'Connect Claude Code, Codex or OpenClaw over MCP. Manage their browsing from one dashboard.',
+    lead: 'Connect Claude Code, Codex, OpenClaw or OpenCode over MCP. Manage their browsing from one dashboard.',
     ctaStart: 'Get started',
     featuresHeading: 'Features',
     features: [
@@ -109,9 +110,9 @@ export const en = {
   },
 
   install: {
-    title: 'Install Storkseek: browser MCP server for Claude Code, Codex and OpenClaw',
+    title: 'Install Storkseek: browser MCP server for Claude Code, Codex, OpenClaw and OpenCode',
     description:
-      'Install Storkseek with one command or Docker Compose, connect Claude Code, Codex, OpenClaw or any MCP client, and configure the public URL, login and allowed hosts.',
+      'Install Storkseek with one command or Docker Compose, connect Claude Code, Codex, OpenClaw, OpenCode or any MCP client, and configure the public URL, login and allowed hosts.',
     h1: 'Install Storkseek',
     sections: sections([
       {
@@ -149,7 +150,7 @@ export const en = {
   faqPage: {
     title: 'Storkseek FAQ: stealth browser MCP server',
     description:
-      'Answers about Storkseek: browser MCP servers, stealth browsers, Camoufox, CAPTCHAs, using it from Claude Code, Codex and OpenClaw, the license, and where data lives.',
+      'Answers about Storkseek: browser MCP servers, stealth browsers, Camoufox, CAPTCHAs, using it from Claude Code, Codex, OpenClaw and OpenCode, the license, and where data lives.',
     h1: 'Storkseek FAQ',
     backLabel: '← Back to Storkseek',
   },
@@ -182,7 +183,7 @@ export const en = {
     },
     {
       q: 'Which MCP clients work?',
-      a: 'Any client that supports MCP over streamable HTTP with OAuth login. Claude Code, Codex and OpenClaw have their own setup pages.',
+      a: 'Any client that supports MCP over streamable HTTP with OAuth login. Claude Code, Codex, OpenClaw and OpenCode have their own setup pages.',
       link: { href: '/install/', label: 'Connect a client' },
     },
     {
@@ -323,6 +324,32 @@ export const en = {
         {
           h2: 'Troubleshooting',
           html: '<ul><li><code>mcp add</code> says <code>authentication refused (401)</code> and <code>Configuration was not saved</code>: add <code>--auth oauth</code>.</li><li>OpenClaw 2026.12 needs Node 24.16 or newer; <code>npm i -g openclaw</code> stops with an error on older Node.</li>' + TROUBLESHOOTING + '</ul>',
+        },
+      ]),
+    },
+    {
+      slug: 'opencode',
+      name: 'OpenCode',
+      title: 'Connect OpenCode to the Storkseek browser',
+      h1: 'Connect OpenCode to Storkseek',
+      description: 'Give OpenCode a Camoufox browser for web research. Connect your Storkseek server over MCP, sign in and check that OpenCode can read a page.',
+      sections: sections([
+        {
+          h2: 'Setup',
+          steps: [
+            'Start Storkseek using the <a href="{base}/install/">installation guide</a>. Keep the dashboard username and password the installer prints.',
+            `From the project where you use OpenCode, add the running server:<pre><code>${site.connect.opencode[0]}</code></pre>For a shared server, replace the localhost URL with its public HTTPS URL ending in <code>/mcp</code>. Add <code>--global</code> to use the connection in every project.`,
+            `Start the browser sign-in:<pre><code>${site.connect.opencode[1]}</code></pre>Enter your Storkseek dashboard credentials and press Allow.`,
+          ],
+        },
+        {
+          h2: 'Check the connection',
+          html: '<pre><code>opencode mcp list</code></pre><p>Look for <code>storkseek</code> with the status <code>connected</code>. In OpenCode, try “Use Storkseek to open https://example.org and tell me the page heading.”</p>',
+        },
+        { h2: 'CAPTCHAs and logins', html: LIVE_VIEW },
+        {
+          h2: 'Troubleshooting',
+          html: '<ul><li>If OpenCode shows <code>needs authentication</code>, run <code>opencode mcp auth storkseek</code> from the same project and finish signing in.</li>' + TROUBLESHOOTING + '</ul><p>For more configuration options, see <a href="https://opencode.ai/docs/mcp-servers/">OpenCode’s MCP server documentation</a>.</p>',
         },
       ]),
     },

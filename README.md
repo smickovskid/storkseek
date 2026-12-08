@@ -29,6 +29,7 @@ The MCP endpoint is `http://localhost:8931/mcp` (streamable HTTP, OAuth login wi
 - [Claude Code](https://storkseek.com/clients/claude-code/): `claude mcp add --transport http storkseek http://localhost:8931/mcp`, then `claude mcp login storkseek`.
 - [Codex](https://storkseek.com/clients/codex/): `codex mcp add storkseek --url http://localhost:8931/mcp` (logs in as it adds).
 - [OpenClaw](https://storkseek.com/clients/openclaw/): `openclaw mcp add storkseek --url http://localhost:8931/mcp --transport streamable-http --auth oauth`, then `openclaw mcp login storkseek`.
+- [OpenCode](https://storkseek.com/clients/opencode/): `opencode mcp add storkseek --url http://localhost:8931/mcp`, then `opencode mcp auth storkseek`.
 
 Any other client that speaks MCP streamable HTTP with OAuth works the same way.
 

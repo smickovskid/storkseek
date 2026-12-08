@@ -13,6 +13,7 @@ Base URL: https://storkseek.com
 - [Claude Code](https://storkseek.com/clients/claude-code/): `claude mcp add --transport http storkseek http://localhost:8931/mcp`, `claude mcp login storkseek`; how it differs from WebFetch, WebSearch and Claude in Chrome.
 - [Codex](https://storkseek.com/clients/codex/): `codex mcp add storkseek --url http://localhost:8931/mcp` (logs in as it adds) or `[mcp_servers.storkseek]` in `~/.codex/config.toml`.
 - [OpenClaw](https://storkseek.com/clients/openclaw/): `openclaw mcp add storkseek --url http://localhost:8931/mcp --transport streamable-http --auth oauth`, then `openclaw mcp login storkseek`.
+- [OpenCode](https://storkseek.com/clients/opencode/): `opencode mcp add storkseek --url http://localhost:8931/mcp`, then `opencode mcp auth storkseek`.
 - [Benchmark](https://storkseek.com/benchmark/): Storkseek, curl, the agents' built-in web tools, Playwright MCP and Chrome DevTools MCP on the same pages, most of them bot-protected, with Claude Code and Codex; results per tool and per site.
 - [Storkseek vs Playwright MCP](https://storkseek.com/vs/playwright-mcp/): setup in Claude Code, differences, benchmark results, when Playwright MCP fits better.
 - [Storkseek vs Firecrawl](https://storkseek.com/vs/firecrawl/): hosted scraping API versus a self-hosted browser over MCP; also Browserless and Browserbase.

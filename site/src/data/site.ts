@@ -15,6 +15,10 @@ export const site = {
       'openclaw mcp add storkseek --url http://localhost:8931/mcp --transport streamable-http --auth oauth',
       'openclaw mcp login storkseek',
     ],
+    opencode: [
+      'opencode mcp add storkseek --url http://localhost:8931/mcp',
+      'opencode mcp auth storkseek',
+    ],
   } as Record<string, readonly string[]>,
   creator: { name: 'Damjan Smickovski', url: 'https://damjan-smickovski.dev' },
   // 1200x630 PNG for social cards.

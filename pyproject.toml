@@ -9,6 +9,7 @@ dependencies = [
     "mcp==2.3.0",
     # imported directly (app.py), not only through mcp
     "mcp-types==2.3.0",
+    "pydantic==2.14.4",
     "starlette==1.10.0",
     "uvicorn==0.55.0",
     "anyio==4.16.0",

@@ -4,12 +4,13 @@ import { dict, type Locale } from '../i18n';
 
 interface Props {
   cmd: string;
+  event?: string;
   lang: Locale;
 }
-const { cmd, lang } = Astro.props;
+const { cmd, lang, event } = Astro.props;
 const t = dict[lang].copy;
 ---
 <div class="command">
   <pre><code>{cmd}</code></pre>
-  <button type="button" class="copy" data-copy={cmd} data-copied={t.copied}>{t.copy}</button>
+  <button type="button" class="copy" data-umami-event={event} data-copy={cmd} data-copied={t.copied}>{t.copy}</button>
 </div>

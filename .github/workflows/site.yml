@@ -22,6 +22,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    env:
+      PUBLIC_UMAMI_WEBSITE_ID: ${{ vars.PUBLIC_UMAMI_WEBSITE_ID }}
     defaults:
       run:
         working-directory: site
@@ -34,10 +36,15 @@ jobs:
           node-version: '26.14.0'
           cache: npm
           cache-dependency-path: site/package-lock.json
+      - name: Require Umami website ID for deployment
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          if [[ -z "${PUBLIC_UMAMI_WEBSITE_ID//[[:space:]]/}" ]]; then
+            echo "::error::Set the PUBLIC_UMAMI_WEBSITE_ID repository variable before deploying."
+            exit 1
+          fi
       - run: npm ci
       - name: Check and build
-        env:
-          PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
         run: npm run check
       - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2

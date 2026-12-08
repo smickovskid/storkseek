@@ -11,12 +11,9 @@ const t = dict[lang].privacy;
   <div class="prose">
     <h1>{t.h1}</h1>
     <Fragment set:html={t.html} />
-    {import.meta.env.PUBLIC_GA4_ID ? (
-      <>
-        <Fragment set:html={t.analytics} />
-        <button type="button" class="btn" data-consent-open>{dict[lang].consent.settings}</button>
-      </>
-    ) : <p>{t.noAnalytics}</p>}
+    {import.meta.env.PUBLIC_UMAMI_WEBSITE_ID?.trim()
+      ? <Fragment set:html={t.analytics} />
+      : <p>{t.noAnalytics}</p>}
     <Fragment set:html={t.rights} />
   </div>
 </Base>

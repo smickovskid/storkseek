@@ -41,16 +41,6 @@ export const en = {
     darkMode: 'Dark mode',
   },
 
-  consent: {
-    text: 'May I use Google Analytics cookies to count visits and see which pages people read? You can use the whole site either way.',
-    preferences: 'This site remembers your display preference on this device. Analytics cookies are off.',
-    dismiss: 'Got it',
-    accept: 'Accept',
-    decline: 'Decline',
-    more: 'Privacy and cookies',
-    settings: 'Cookie settings',
-  },
-
   copy: { copy: 'Copy', copied: 'Copied' },
 
   home: {
@@ -402,21 +392,19 @@ export const en = {
   ],
 
   privacy: {
-    title: 'Privacy and cookies',
-    description: 'How storkseek.com handles web requests, browser preferences and optional Google Analytics.',
-    h1: 'Privacy and cookies',
+    title: 'Website privacy',
+    description: 'How storkseek.com handles web requests, browser preferences and website analytics.',
+    h1: 'Website privacy',
     html: `<h2>When you visit or download a file</h2>
-<p>Amazon Web Services delivers the site through CloudFront. It receives your IP address, the requested URL, the time of the request and headers your browser sends, such as browser type and referring page. My legitimate interest is to deliver the site reliably, troubleshoot failures and protect it from abuse. This processing takes place even if you decline analytics. CloudFront's access logs, which also record your cookie choice, are deleted automatically after 13 months.</p>
+<p>Amazon Web Services hosts the site on S3 and delivers pages and downloads through CloudFront. CloudFront receives your IP address, the requested URL, the time of the request and browser headers. The website’s CloudFront access logs are retained for 395 days.</p>
 <h2>Preferences on your device</h2>
 <p>If you switch the colour theme, the site saves your choice in your browser’s local storage under <code>storkseek-theme</code>. It stays there until you change it or clear site data.</p>`,
-    analytics: `<h2>Optional Google Analytics</h2>
-<p>If you accept analytics, Google Analytics 4 receives a cookie identifier, the pages you view, referral information, browser and device details, and interactions such as downloads. Google uses your IP address to derive an approximate location. I use the reports to see which pages people read and improve the documentation. Consent is the legal basis for this measurement. Advertising features are switched off.</p>
-<p>The first-party cookies <code>_ga</code> and <code>_ga_…</code> distinguish browsers and sessions. This site sets their lifetime to 180 days. Google describes its processing in <a href="https://policies.google.com/technologies/partner-sites">How Google uses information from sites that use its services</a>.</p>
-<h2>Changing your choice</h2>
-<p>Accept and Decline are both remembered for 180 days using <code>storkseek-consent</code> in local storage. A request to CloudFront includes the choice and notice version so they can be recorded with the request time and IP address in access logs. You can withdraw consent in Cookie settings below. That stops future measurement on this site in this browser and clears this site’s analytics cookies. Earlier processing remains lawful.</p>`,
-    noAnalytics: 'Google Analytics is disabled on this site. It sets no analytics cookies. If you dismiss the cookie notice, your browser remembers that for 180 days.',
+    analytics: `<h2>Website analytics</h2>
+<p>I use a self-hosted Umami instance at <code>analytics.iconslice.com</code> to count pageviews and clicks on the homepage install command’s Copy button. A click tells me someone used the button. It does not confirm an installation.</p>
+<p>The tracker excludes query strings and URL fragments. It sends the page title, URL, referring page, browser language and screen size. If your browser has Do Not Track enabled, the tracker skips pageviews and clicks.</p>`,
+    noAnalytics: 'Website analytics are disabled on this build.',
     rights: `<h2>Service providers and international processing</h2>
-<p>Amazon delivers the website through its global network. Email to the contact address below is handled by Microsoft Outlook. These services, and Google when you enable analytics, may process information outside North Macedonia, including in the United States. You can ask me about the safeguards for a particular transfer.</p>
+<p>Amazon delivers the website through its global network. Email to the contact address below is handled by Microsoft Outlook. AWS and Microsoft may process information outside North Macedonia, including in the United States. You can ask me about the safeguards for a particular transfer.</p>
 <h2>Your self-hosted installation</h2>
 <p>Your instance stores its browser profile, downloads and session history on infrastructure you control. This website has no access to those records. Sites you visit, clients you connect and services you configure receive information through those connections.</p>
 <h2>Questions and privacy rights</h2>
@@ -448,7 +436,7 @@ export const en = {
 <h2>Availability and responsibility</h2>
 <p>I maintain the documentation and downloads on a best-effort basis. They can change as the project develops. I cannot guarantee continuous availability or that a particular version will work in your environment. These terms preserve any rights and remedies that applicable law gives you and that cannot be excluded.</p>
 <h2>Privacy and contact</h2>
-<p>The <a href="{base}/privacy/">privacy and cookies notice</a> explains how this site handles visitor data. For questions about these terms, email <a href="mailto:smickovskid@outlook.com">smickovskid@outlook.com</a>.</p>`,
+<p>The <a href="{base}/privacy/">website privacy notice</a> explains how this site handles visitor data. For questions about these terms, email <a href="mailto:smickovskid@outlook.com">smickovskid@outlook.com</a>.</p>`,
   },
 
   benchmark: {

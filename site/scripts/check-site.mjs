@@ -1,6 +1,3 @@
-// Checks the built output (run after `npm run build`): every page is there with a
-// self-canonical, the sitemap lists exactly those pages, and no page loads anything from
-// Google before consent (the GA loader may only appear inside the inline consent script).
 import { readFileSync, existsSync } from 'node:fs';
 
 const SITE = 'https://storkseek.com';
@@ -9,35 +6,56 @@ const PAGES = [
   'clients/claude-code', 'clients/codex', 'clients/openclaw', 'vs/playwright-mcp', 'vs/firecrawl',
 ];
 const errs = [];
+const websiteId = process.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
+const trackerAttrs = [
+  'src="https://analytics.iconslice.com/script.js"', `data-website-id="${websiteId}"`,
+  'data-domains="storkseek.com"', 'data-do-not-track="true"',
+  'data-exclude-search="true"', 'data-exclude-hash="true"',
+];
 
-for (const slug of PAGES) {
-  const file = `dist/${slug ? slug + '/' : ''}index.html`;
+for (const slug of [...PAGES, '404']) {
+  const file = slug === '404' ? 'dist/404.html' : `dist/${slug ? slug + '/' : ''}index.html`;
   if (!existsSync(file)) {
     errs.push(`missing ${file}`);
     continue;
   }
   const h = readFileSync(file, 'utf8');
-  if (!h.includes('data-consent-choice=') || !h.includes('data-consent-open')) {
-    errs.push(file + ': missing first-visit cookie banner or settings button');
+  if (/googletagmanager|google-analytics|Google Analytics|gtag\(|data-consent|storkseek-consent|consent\.txt|Cookie settings/i.test(h)) {
+    errs.push(`${file}: legacy analytics or consent UI`);
+  }
+  const trackers = (h.match(/<script\b[^>]*>/g) ?? []).filter(tag => /analytics\.iconslice\.com|data-website-id/.test(tag));
+  const expected = websiteId && slug !== '404' ? 1 : 0;
+  if (trackers.length !== expected) errs.push(`${file}: expected ${expected} Umami scripts, found ${trackers.length}`);
+  for (const tag of trackers) {
+    if (!/\sdefer(?:\s|>)/.test(tag) || !trackerAttrs.every(attr => tag.includes(' ' + attr))) {
+      errs.push(`${file}: incorrect Umami script attributes`);
+    }
+  }
+  const events = h.match(/<[^>]+\sdata-umami-event=[^>]+>/g) ?? [];
+  if (events.length !== (slug === '' ? 1 : 0) || events.some(tag =>
+    !tag.startsWith('<button ') || !tag.includes('data-umami-event="install-command-copy-click"') ||
+    !/data-copy="[^"]*storkseek\.com\/install\.sh[^"]*"/.test(tag))) {
+    errs.push(`${file}: unexpected install click tracking`);
+  }
+  if (slug === '404') {
+    if (!h.includes('noindex')) errs.push('404.html: no noindex');
+    continue;
   }
   const self = `${SITE}/${slug ? slug + '/' : ''}`;
   if (!h.includes(`rel="canonical" href="${self}"`)) errs.push(`${file}: self-canonical ${self}`);
   for (const page of ['privacy', 'terms']) {
     if (!h.includes('href="/' + page + '/"')) errs.push(file + ': missing link to ' + page);
   }
-  if (/<script[^>]+src="https:\/\/www\.googletagmanager\.com/.test(h)) {
-    errs.push(`${file}: Google tag loaded before consent`);
-  }
 }
 
-if (!readFileSync('dist/404.html', 'utf8').includes('noindex')) errs.push('404.html: no noindex');
+if (existsSync('dist/consent.txt')) errs.push('obsolete dist/consent.txt');
 
 const sm = readFileSync('dist/sitemap-0.xml', 'utf8');
 const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
 const want = PAGES.map((p) => `${SITE}/${p ? p + '/' : ''}`).sort();
 if (locs.join() !== want.join()) errs.push(`sitemap lists ${locs.join(', ')}`);
 
-for (const f of ['robots.txt', 'llms.txt', 'consent.txt', 'og-image.png', 'favicon.ico', 'install.sh', 'uninstall.sh']) {
+for (const f of ['robots.txt', 'llms.txt', 'og-image.png', 'favicon.ico', 'install.sh', 'uninstall.sh']) {
   if (!existsSync(`dist/${f}`)) errs.push(`missing dist/${f}`);
 }
 
@@ -50,4 +68,4 @@ if (errs.length) {
   console.error(`site check failed (${errs.length}):\n` + errs.map((e) => '  - ' + e).join('\n'));
   process.exit(1);
 }
-console.log(`site check ok - ${PAGES.length} pages, canonicals, sitemap, no pre-consent tag`);
+console.log(`site check ok - ${PAGES.length} pages, canonicals, sitemap, Umami ${websiteId ? 'enabled' : 'disabled'}`);

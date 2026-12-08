@@ -245,23 +245,13 @@ footer.site a {
   text-decoration: none;
 }
 
-footer.site a:hover,
-.linklike:hover {
+footer.site a:hover {
   color: var(--text);
   text-decoration: underline;
 }
 
 .foot-gh {
   display: inline-flex;
-}
-
-.linklike {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
 }
 
 .page-body {
@@ -819,44 +809,6 @@ details.faq p {
 
 .back {
   margin-top: 28px;
-}
-
-/* ---------- consent banner ---------- */
-.consent {
-  position: fixed;
-  right: 16px;
-  bottom: 16px;
-  left: 16px;
-  z-index: 10;
-  max-width: 520px;
-  margin-left: auto;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--bg);
-}
-
-.consent[hidden] {
-  display: none;
-}
-
-.consent p {
-  margin: 0 0 12px;
-  font-size: 14px;
-}
-
-/* Accept and Decline get equal weight: refusing must be as easy as agreeing. */
-.consent-actions {
-  display: flex;
-  gap: 10px;
-  justify-content: flex-end;
-}
-
-.consent .btn {
-  min-height: 36px;
-  font-size: 14px;
-  border-color: var(--line);
-  color: var(--text);
 }
 
 /* ---------- responsive ---------- */

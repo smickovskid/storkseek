@@ -1,0 +1,28 @@
+---
+// Connect commands per client as tabs (home "Get started", install page). CSS only: every
+// client's commands ship in the HTML and a checked radio picks the visible panel (app.css
+// .client-tabs), so switching needs no script. One per page: the radio ids are fixed.
+import Command from './Command.astro';
+import { dict, localePath, type Locale } from '../i18n';
+import { site } from '../data/site';
+
+export interface Props { lang: Locale }
+const { lang } = Astro.props;
+const t = dict[lang];
+const h = t.home;
+---
+<fieldset class="client-tabs">
+  <legend class="sr-only">{h.steps.clientsLabel}</legend>
+  {t.clients.map((c, i) => <input class="sr-only" type="radio" name="client" id={`client-${c.slug}`} checked={i === 0} />)}
+  <div class="tabrow">
+    {t.clients.map((c) => <label for={`client-${c.slug}`}>{c.name}</label>)}
+  </div>
+  <div class="client-panels">
+    {t.clients.map((c) => (
+      <div>
+        {site.connect[c.slug].map((cmd) => <Command cmd={cmd} lang={lang} />)}
+        <p class="caption">{h.steps.connectNote} <a href={localePath(lang, `/clients/${c.slug}/`)}>{h.steps.setupLink.replace('{client}', c.name)}</a></p>
+      </div>
+    ))}
+  </div>
+</fieldset>

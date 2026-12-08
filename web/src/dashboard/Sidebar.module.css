@@ -1,0 +1,60 @@
+/* The tab list column: a title, then one card per agent session holding its tab rows. */
+.aside {
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 8px 8px;
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -8px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--borderColor-default);
+  background: var(--control-bgColor-active); /* same gray as the table headers (base.css th) */
+  font-size: var(--text-body-size-large);
+  font-weight: var(--base-text-weight-semibold);
+}
+/* row 1: goal + chevron; row 2: agent, alarm, count, count at the right */
+.session {
+  flex: 1 0 calc(100% - 24px);
+  margin: 0;
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--borderColor-muted);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+.facts:empty {
+  display: none;
+}
+/* rows edge to edge so the selected row's fill spans the full card width */
+.tabs {
+  display: grid;
+  border-top: 1px solid var(--borderColor-default);
+}
+.empty {
+  flex: 1;
+}
+.art {
+  mask: url("../assets/empty-agents.svg") center / contain no-repeat;
+}
+@media (max-width: 800px) {
+  .aside {
+    max-height: 40dvh;
+  }
+}

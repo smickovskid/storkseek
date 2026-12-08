@@ -1,0 +1,6 @@
+.hi {
+  color: var(--hi-fg);
+}
+.med {
+  color: var(--med-fg);
+}

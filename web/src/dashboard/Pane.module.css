@@ -1,0 +1,146 @@
+/* The inspector, shared by the live view and the tab history page: boxed tabs with counts on a
+   gray strip (as card heads), the active one open into the white filter row, then the panes. */
+.panes {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  overflow: hidden;
+}
+.tabs {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  padding: 8px 8px 0;
+  flex-shrink: 0;
+  background: var(--bgColor-muted);
+  border-bottom: 1px solid var(--borderColor-default);
+  flex-wrap: wrap;
+}
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: var(--text-body-size-medium);
+  margin-bottom: -1px;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
+  background: none;
+  color: var(--fgColor-muted);
+  cursor: pointer;
+}
+.tab:hover {
+  color: var(--fgColor-default);
+}
+.on {
+  background: var(--bgColor-default);
+  border-color: var(--borderColor-default);
+  border-bottom-color: var(--bgColor-default);
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+}
+.ctl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  flex-shrink: 0;
+  background: var(--bgColor-default);
+  border-bottom: 1px solid var(--borderColor-default);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-small);
+  flex-wrap: wrap;
+}
+.ctl input[type="search"] {
+  width: 320px;
+}
+.ctl label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+@media (max-width: 800px) {
+  .tab {
+    height: 40px;
+  }
+  .ctl input[type="search"] {
+    width: 100%;
+  }
+}
+
+/* the panes */
+.pane {
+  flex: 1;
+  overflow: auto;
+  font-size: var(--text-body-size-small);
+  min-height: 0;
+}
+.line {
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--borderColor-muted);
+  white-space: pre-wrap;
+  word-break: break-all;
+  font-family: var(--fontStack-monospace);
+}
+.t {
+  color: var(--fgColor-muted);
+  margin-right: 10px;
+}
+.error {
+  color: var(--hi-fg);
+  background: var(--hi-bg);
+}
+.warning {
+  color: var(--med-fg);
+  background: var(--med-bg);
+}
+.note {
+  padding: 8px 12px;
+  color: var(--fgColor-muted);
+}
+.n {
+  text-align: right;
+}
+.url {
+  max-width: 0;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* fills its pane and sits in the middle of it */
+.empty {
+  box-sizing: border-box;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin: 0;
+  padding: 24px 12px;
+  text-align: center;
+  color: var(--fgColor-muted);
+}
+.art {
+  display: block;
+  flex: none;
+  width: 128px;
+  height: 96px;
+  background: currentColor;
+}
+/* in a table's one cell (the network pane): the table fills the pane, the cell centres it */
+.pane table:has(.empty),
+.pane table:has(.empty) tbody {
+  height: 100%;
+}
+.pane td:has(.empty) {
+  border-bottom: 0;
+  white-space: normal;
+  vertical-align: middle;
+}

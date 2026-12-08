@@ -1,0 +1,52 @@
+# Builds and checks storkseek.com (site/) on every push to main and every pull request that touches
+# it. Deploying to S3 + CloudFront is a manual step: Actions > site > Run workflow on main. The tool
+# list on the home page is read from src/storkseek/app.py, and storkseek.com/compose.yml (what
+# install.sh downloads) is the repo's compose.yml, so a change to either rebuilds too.
+name: site
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, src/storkseek/app.py, compose.yml, .github/workflows/site.yml]
+  pull_request:
+    paths: [site/**, src/storkseek/app.py, compose.yml, .github/workflows/site.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
+        with:
+          node-version: '26.14.0'
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci
+      - name: Check and build
+        env:
+          PUBLIC_GA4_ID: ${{ vars.PUBLIC_GA4_ID }}
+        run: npm run check
+      - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e  # v6.3.2
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          mask-aws-account-id: true
+      - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        env:
+          S3_BUCKET: ${{ secrets.S3_BUCKET }}
+          CLOUDFRONT_DISTRIBUTION_ID: ${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}
+        run: scripts/deploy.sh

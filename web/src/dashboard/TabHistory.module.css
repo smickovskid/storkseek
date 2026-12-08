@@ -1,0 +1,82 @@
+/* One past tab: breadcrumb, title block, stat strip, then the panes. */
+/* on History's .main: a narrower, centred column that fits the window; the work row takes
+   what is left, so only its columns scroll, not the page as well */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+}
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fgColor-muted);
+}
+.step {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+}
+.head {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--text-title-size-large);
+  font-weight: var(--base-text-weight-semibold);
+  overflow-wrap: anywhere;
+}
+.subtitle {
+  margin: -2px 0 4px;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-large);
+}
+.url {
+  color: var(--fgColor-muted);
+  overflow-wrap: anywhere;
+}
+/* Primer box split into cells by vertical rules */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  margin: 0;
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  overflow: hidden;
+}
+.stats > * + * {
+  border-left: 1px solid var(--borderColor-muted);
+}
+.stats svg {
+  width: 20px;
+  height: 20px;
+}
+/* tool calls as a column on the left (the live view's card), Network / Console / Files beside
+   it; each column scrolls on its own. At least 420px: a short window scrolls the page instead */
+.work {
+  flex: 1 0 420px;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 503px minmax(0, 1fr);
+  gap: 8px;
+}
+.calls,
+.inspect {
+  min-height: 0;
+}
+@media (max-width: 800px) {
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(240px, 45dvh) minmax(320px, 60dvh);
+    flex: none;
+  }
+  .stats > * + * {
+    border-left: 0;
+  }
+}

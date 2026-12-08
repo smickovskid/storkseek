@@ -1,0 +1,27 @@
+# GPU hosts (Intel/AMD with a /dev/dri render node): render on the card instead of Xvfb.
+#   docker compose -f compose.yml -f compose.gpu.yml up -d --build
+# Per-host deployment data, like .env; the base compose.yml stays GPU-free. Without a usable card the
+# server detects that and runs on Xvfb as before (status and /healthz report it).
+# .env needs:
+#   RENDER_GID    the host's render group id: getent group render | cut -d: -f3
+#   GPU_CONF      the Xorg config name for the card, camoufox-gpu-<PCI address with : and . as _>.conf,
+#                 e.g. camoufox-gpu-0000_00_02_0.conf
+# and ./gpu/xorg.conf holds that card's config, written once on the host after the first build:
+#   mkdir -p gpu && docker run --rm --device /dev/dri storkseek:gpu python -c \
+#     "from camoufox.gpudisplay import *; g = select_gpu(); print(config_name(g)); open('/dev/stderr', 'w').write(xorg_config(g))" 2> gpu/xorg.conf
+# An existing fingerprint.json pinned for Xvfb keeps rendering on Xvfb: the same cookies would otherwise
+# see a new device. Moving it away (a new identity) is a deliberate one-time step.
+services:
+  storkseek:
+    build:
+      context: .
+      target: gpu
+    # a local image: the registry has only the app target, so never pull this tag, always build it
+    image: storkseek:gpu
+    pull_policy: build
+    devices:
+      - /dev/dri:/dev/dri
+    group_add:
+      - "${RENDER_GID:?set RENDER_GID in .env}"
+    volumes:
+      - ./gpu/xorg.conf:/etc/X11/${GPU_CONF:?set GPU_CONF in .env}:ro

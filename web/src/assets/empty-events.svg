@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 10 128 72">
+  <title>Empty events</title>
+  <g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path opacity=".45" d="M36 15v5m0 12v8m0 12v8m0 12v5"/>
+    <path d="M42 26a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM42 46a6 6 0 1 1-12 0 6 6 0 1 1 12 0ZM42 66a6 6 0 1 1-12 0 6 6 0 1 1 12 0Z"/>
+    <path d="M51 24h34M51 44h22M51 64h29"/>
+    <path opacity=".35" d="M51 30h48M51 50h36M51 70h41"/>
+  </g>
+</svg>

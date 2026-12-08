@@ -1,0 +1,25 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, localePath, localePaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = localePaths;
+
+const { lang } = Astro.props as { lang: Locale };
+const t = dict[lang];
+// No FAQPage JSON-LD: Google stopped showing FAQ rich results on 2026-05-07
+// (developers.google.com/search/updates). The visible answers still help readers and crawlers.
+---
+<Base lang={lang} title={t.faqPage.title} path="/faq/" description={t.faqPage.description}>
+  <div class="prose">
+    <h1>{t.faqPage.h1}</h1>
+    {t.faqs.map((f) => (
+      <details class="faq">
+        <summary>{f.q}</summary>
+        <p>{f.a}{f.link && (<> {f.link.href.startsWith('/')
+          ? <a href={localePath(lang, f.link.href)}>{f.link.label}</a>
+          : <a href={f.link.href} rel="noopener">{f.link.label}</a>}</>)}</p>
+      </details>
+    ))}
+    <p class="back"><a href={localePath(lang, '/')}>{t.faqPage.backLabel}</a></p>
+  </div>
+</Base>

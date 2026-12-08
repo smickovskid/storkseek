@@ -1,0 +1,1069 @@
+/* Light theme. Every colour in this file comes from one of these two blocks, so the dark
+   override is the only place a theme swap touches (npm run check:theme). */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --text: #1d2125;
+  --muted: #555b5f;
+  --line: #e3e5e8;
+  --code-bg: #f5f6f7;
+  --hero-bg: #262b30;
+  --hero-text: #ffffff;
+  --hero-muted: #d3d5d6;
+  --hero-panel: #1d2125;
+  --hero-accent: #c4472c;
+  --hero-accent-hover: #a83b24;
+  --hero-on-accent: #ffffff;
+  --accent: #c4472c;
+  --accent-hover: #a83b24;
+  --on-accent: #ffffff;
+  --select-bg: #f3d4cc;
+  --focus: #c4472c;
+  --danger: #b42318;
+  --ok: #1a7f37;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #16191c;
+  --text: #f0efe6;
+  --muted: #b0b5b2;
+  --line: #2c3136;
+  --code-bg: #1f2327;
+  /* Inverse of the light theme: a light band on the dark page. */
+  --hero-bg: #e9ebed;
+  --hero-text: #16191c;
+  --hero-muted: #3f454b;
+  --hero-panel: #f5f6f7;
+  --hero-accent: #c4472c;
+  --hero-accent-hover: #a83b24;
+  --hero-on-accent: #ffffff;
+  --accent: #f08a6f;
+  --accent-hover: #f5a58f;
+  --on-accent: #16191c;
+  --select-bg: #5a3328;
+  --focus: #f08a6f;
+  --danger: #ff8a80;
+  --ok: #7ee2a0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  min-width: 320px;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.5 system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+}
+
+::selection {
+  background: var(--select-bg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+code,
+pre {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+}
+
+h1,
+h2,
+h3 {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.wrap {
+  width: min(1120px, 100% - 48px);
+  margin-inline: auto;
+}
+
+/* ---------- header / footer ---------- */
+header.site {
+  border-bottom: 1px solid var(--line);
+}
+
+.header-row {
+  min-height: 64px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.brand img {
+  height: 28px;
+  width: auto;
+}
+
+header.site nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+header.site nav a {
+  text-decoration: none;
+}
+
+header.site nav a:hover {
+  text-decoration: underline;
+}
+
+header.site nav a.gh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+header.site nav a.gh:hover {
+  border-color: var(--muted);
+  text-decoration: none;
+}
+
+.stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--muted);
+}
+
+/* Show the icon of the theme a click switches to. */
+.theme-toggle .sun,
+:root[data-theme="dark"] .theme-toggle .moon {
+  display: none;
+}
+
+:root[data-theme="dark"] .theme-toggle .sun {
+  display: block;
+}
+
+footer.site {
+  margin-top: 96px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.footer-row {
+  min-height: 88px;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.foot-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-weight: 600;
+}
+
+.foot-brand img {
+  height: 20px;
+  width: auto;
+}
+
+footer.site nav {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  flex-wrap: wrap;
+}
+
+footer.site a {
+  text-decoration: none;
+}
+
+footer.site a:hover,
+.linklike:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+
+.foot-gh {
+  display: inline-flex;
+}
+
+.linklike {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.page-body {
+  flex: 1 0 auto;
+}
+
+/* ---------- buttons, commands ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hover);
+}
+
+/* The hero band is inverse in dark theme, so it carries its own accent. */
+.hero .btn.primary {
+  background: var(--hero-accent);
+  color: var(--hero-on-accent);
+}
+
+.hero .btn.primary:hover {
+  background: var(--hero-accent-hover);
+}
+
+.command {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 10px 10px 20px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--code-bg);
+}
+
+/* One line, never wrapped: a wrapped `| sh` is a broken command. Narrow screens scroll. */
+.command pre {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow-x: auto;
+  font-size: 15px;
+  white-space: pre;
+  scrollbar-width: thin;
+}
+
+/* Inside prose pages the generic `.prose pre` box would draw a second box in the command. */
+.prose .command pre {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.copy {
+  flex: none;
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--text);
+  font: 600 13px/1.2 system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+
+.copy:hover {
+  border-color: var(--muted);
+}
+
+/* ---------- hero ---------- */
+/* The band ends behind the screenshot: .shot pulls itself up into it (Coolify/Umami layout). */
+.hero {
+  background: var(--hero-bg);
+  color: var(--hero-text);
+  padding: 112px 0 200px;
+}
+
+.hero h1 {
+  max-width: 22ch;
+  font-size: 56px;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+.lead {
+  max-width: 46ch;
+  margin: 24px 0 0;
+  color: var(--hero-muted);
+  font-size: 19px;
+}
+
+.actions {
+  margin: 32px 0 0;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.shot {
+  margin-top: -152px;
+  margin-bottom: 0;
+}
+
+/* In dark theme the eager light image still downloads (~130 KB); a <picture>
+   keyed on prefers-color-scheme would skip it but cannot follow the manual theme switch. */
+:root[data-theme="dark"] .shot .for-light,
+:root:not([data-theme="dark"]) .shot .for-dark {
+  display: none;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+/* ---------- sections ---------- */
+.section {
+  padding-top: 96px;
+}
+
+.section + .section {
+  margin-top: 56px;
+  padding-top: 56px;
+  border-top: 1px solid var(--line);
+}
+
+.section h2 {
+  margin-bottom: 24px;
+  font-size: 28px;
+  letter-spacing: -0.01em;
+}
+
+.sub {
+  margin: -12px 0 24px;
+  color: var(--muted);
+}
+
+.bars + .sub {
+  margin-top: 0;
+}
+
+.caption {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.panel {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--code-bg);
+  overflow: hidden;
+}
+
+/* ---------- why storkseek ---------- */
+.why-cols {
+  display: grid;
+  gap: 32px;
+}
+
+.why h3 {
+  margin-bottom: 12px;
+  font-size: 19px;
+}
+
+.why p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+
+.why a {
+  color: var(--text);
+}
+
+/* ---------- results ---------- */
+
+.results-h {
+  margin: 40px 0 16px;
+  font-size: 19px;
+}
+
+.bars {
+  margin: 0 0 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: 190px 1fr;
+  align-items: center;
+  gap: 16px;
+}
+
+.bar dt {
+  font-size: 15px;
+}
+
+.bar dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar dd span {
+  height: 22px;
+  border-radius: 4px;
+  background: var(--line);
+}
+
+.bar.us dt,
+.bar.us b {
+  font-weight: 700;
+}
+
+.bar.us dd span {
+  background: var(--accent);
+}
+
+/* ---------- tab row (shared by the panels with tabs) ---------- */
+.tabrow {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  overflow-x: auto;
+}
+
+.tabrow [role="tab"] {
+  flex: none;
+  padding: 14px 22px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  color: var(--muted);
+  font: 14px ui-monospace, Menlo, Consolas, monospace;
+  cursor: pointer;
+}
+
+.tabrow [role="tab"]:hover {
+  color: var(--text);
+}
+
+.tabrow [aria-selected="true"] {
+  border-bottom-color: var(--text);
+  background: var(--bg);
+  color: var(--text);
+  font-weight: 700;
+}
+
+/* ---------- features ---------- */
+.features {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px 96px;
+}
+
+.features dt {
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.features dd {
+  max-width: 52ch;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- tools ---------- */
+.tools {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  background: var(--bg);
+}
+
+.rail {
+  padding: 16px 0;
+  border-right: 1px solid var(--line);
+  background: var(--code-bg);
+  display: flex;
+  flex-direction: column;
+}
+
+.rail [role="tab"] {
+  display: flex;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 24px;
+  align-items: center;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: 15px system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  text-align: left;
+  cursor: pointer;
+}
+
+.rail [role="tab"]:hover {
+  background: var(--bg);
+}
+
+.rail [aria-selected="true"] {
+  background: var(--bg);
+  box-shadow: inset 3px 0 0 var(--text);
+  font-weight: 700;
+}
+
+.count {
+  color: var(--muted);
+}
+
+.toolpanes {
+  display: grid;
+}
+
+.toolpanes > .toolpane {
+  grid-area: 1 / 1;
+}
+
+/* Unselected lists keep their space (visibility, not display), so the tallest sets the height. */
+.toolpanes > .toolpane[hidden] {
+  display: block !important;
+  visibility: hidden;
+}
+
+.toollist {
+  margin: 0;
+  padding: 28px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 20px 48px;
+}
+
+.toollist code {
+  font-size: 15px;
+}
+
+.toollist dd {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- get started ---------- */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  display: grid;
+  gap: 32px;
+}
+
+.steps li {
+  counter-increment: step;
+  position: relative;
+  padding-left: 44px;
+}
+
+.steps li::before {
+  content: counter(step);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--text);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.steps h3 {
+  margin-bottom: 12px;
+  font-size: 17px;
+  line-height: 28px;
+}
+
+/* ---------- inner pages (docs, faq, privacy, 404) ---------- */
+.prose {
+  width: min(760px, 100% - 48px);
+  margin: 0 auto;
+  padding-top: 64px;
+}
+
+.prose h1 {
+  font-size: 40px;
+  letter-spacing: -0.02em;
+}
+
+.prose h2 {
+  margin: 40px 0 12px;
+  font-size: 24px;
+}
+
+.prose p,
+.prose ul,
+.prose li {
+  line-height: 1.7;
+}
+
+.prose :not(pre) > code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--code-bg);
+  font-size: 0.9em;
+}
+
+.prose pre {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--code-bg);
+  overflow-x: auto;
+}
+
+.prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+
+.prose th,
+.prose td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.prose td:first-child,
+.prose th[scope="row"] {
+  white-space: nowrap;
+}
+
+.prose th[scope="row"] {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+/* Wide tables scroll inside their own box on narrow screens instead of widening the page. */
+@media (max-width: 720px) {
+  .prose table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.prose .setup li + li {
+  margin-top: 16px;
+}
+
+/* Client tabs in Get started, CSS only: the n-th checked radio shows the n-th panel and marks the
+   n-th label. Rules for 4 clients; a fifth client needs a fifth rule in each list. */
+.client-tabs {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.client-tabs .tabrow {
+  margin-bottom: 16px;
+}
+
+.client-tabs label {
+  flex: none;
+  padding: 10px 18px;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.client-tabs label:hover {
+  color: var(--text);
+}
+
+.client-panels > div {
+  display: none;
+}
+
+.client-panels > div > .command + .command {
+  margin-top: 8px;
+}
+
+.client-tabs input:nth-of-type(1):checked ~ .client-panels > div:nth-child(1),
+.client-tabs input:nth-of-type(2):checked ~ .client-panels > div:nth-child(2),
+.client-tabs input:nth-of-type(3):checked ~ .client-panels > div:nth-child(3),
+.client-tabs input:nth-of-type(4):checked ~ .client-panels > div:nth-child(4) {
+  display: block;
+}
+
+.client-tabs input:nth-of-type(1):checked ~ .tabrow label:nth-child(1),
+.client-tabs input:nth-of-type(2):checked ~ .tabrow label:nth-child(2),
+.client-tabs input:nth-of-type(3):checked ~ .tabrow label:nth-child(3),
+.client-tabs input:nth-of-type(4):checked ~ .tabrow label:nth-child(4) {
+  border-bottom-color: var(--text);
+  color: var(--text);
+  font-weight: 700;
+}
+
+.client-tabs input:nth-of-type(1):focus-visible ~ .tabrow label:nth-child(1),
+.client-tabs input:nth-of-type(2):focus-visible ~ .tabrow label:nth-child(2),
+.client-tabs input:nth-of-type(3):focus-visible ~ .tabrow label:nth-child(3),
+.client-tabs input:nth-of-type(4):focus-visible ~ .tabrow label:nth-child(4) {
+  outline: 2px solid var(--text);
+  outline-offset: -2px;
+}
+
+details.faq {
+  margin: 10px 0;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+
+details.faq summary {
+  padding: 14px 0;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+details.faq p {
+  margin: 0 0 14px;
+  color: var(--muted);
+}
+
+.back {
+  margin-top: 28px;
+}
+
+/* ---------- consent banner ---------- */
+.consent {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 10;
+  max-width: 520px;
+  margin-left: auto;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.consent[hidden] {
+  display: none;
+}
+
+.consent p {
+  margin: 0 0 12px;
+  font-size: 14px;
+}
+
+/* Accept and Decline get equal weight: refusing must be as easy as agreeing. */
+.consent-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+.consent .btn {
+  min-height: 36px;
+  font-size: 14px;
+  border-color: var(--line);
+  color: var(--text);
+}
+
+/* ---------- responsive ---------- */
+@media (max-width: 960px) {
+  .hero {
+    padding: 56px 0 120px;
+  }
+
+  .shot {
+    margin-top: -88px;
+  }
+
+  .why-cols,
+  .features,
+  .toollist {
+    grid-template-columns: 1fr;
+  }
+
+  .bar {
+    grid-template-columns: 110px 1fr;
+  }
+
+  .hero h1 {
+    font-size: 40px;
+  }
+
+  .section {
+    padding-top: 56px;
+  }
+
+  .tools {
+    grid-template-columns: 1fr;
+  }
+
+  /* The group rail becomes a scrolling row of chips above the list. */
+  .rail {
+    flex-direction: row;
+    gap: 8px;
+    padding: 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+
+  .rail [role="tab"] {
+    flex: none;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: var(--bg);
+  }
+
+  .rail [aria-selected="true"] {
+    box-shadow: none;
+    background: var(--text);
+    color: var(--bg);
+  }
+
+  .rail [aria-selected="true"] .count {
+    color: inherit;
+  }
+}
+
+@media (max-width: 720px) {
+
+  /* Icon-only on phones; the words stay for screen readers. */
+  .brand .wordmark,
+  header.site nav a.gh > span:not(.stars) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .brand {
+    font-size: 18px;
+  }
+
+  header.site nav {
+    gap: 12px;
+    font-size: 14px;
+  }
+
+  .header-row {
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .theme-toggle {
+    width: 34px;
+    height: 34px;
+  }
+
+  .header-row {
+    min-height: 56px;
+  }
+}
+
+/* `hidden` must win over the display values set above (grid lists, tab panels). */
+[hidden] {
+  display: none !important;
+}
+
+/* Grid items default to min-width: auto, so a long one-line command would widen its column
+   past the screen instead of scrolling inside its block. */
+.tools > *,
+.toolpanes > *,
+.features > *,
+.toollist > *,
+.steps > *,
+.why-cols > * {
+  min-width: 0;
+}
+
+/* ---------- benchmark page ---------- */
+.bench {
+  padding-top: 56px;
+}
+
+.bench h1 {
+  margin-bottom: 8px;
+  font-size: 40px;
+  letter-spacing: -0.02em;
+}
+
+.bench h3 {
+  margin: 28px 0 12px;
+  font-size: 17px;
+}
+
+.bench h2 {
+  margin: 48px 0 12px;
+  font-size: 22px;
+}
+
+.bench-lead {
+  margin: 0;
+  font-size: 18px;
+}
+
+.bench-note {
+  margin: 4px 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.bench .bars {
+  max-width: 760px;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.bench table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bench th,
+.bench td {
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.bench thead th {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.bench td.better {
+  color: var(--ok);
+}
+
+.bench td.worse {
+  color: var(--danger);
+}
+
+.bench .sites td:nth-child(n + 3) {
+  text-align: center;
+}
+
+.bench .sites thead th:nth-child(n + 3) {
+  text-align: center;
+}
+
+.bench .sites td.ok {
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.bench .sites td.no {
+  color: var(--danger);
+}
+
+.bench .sites tr.group th {
+  padding-top: 20px;
+  font-size: 14px;
+  font-weight: 700;
+  color: inherit;
+}

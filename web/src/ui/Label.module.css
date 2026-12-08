@@ -1,0 +1,44 @@
+/* Primer Label: a pill with a coloured border. Counter: a filled number pill. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 7px;
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-full);
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+.accent {
+  color: var(--fgColor-accent);
+  border-color: var(--borderColor-accent-emphasis);
+}
+.danger {
+  color: var(--fgColor-danger);
+  border-color: var(--borderColor-danger-emphasis);
+}
+.counter {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  border-radius: var(--borderRadius-full);
+  background: var(--counter-bgColor-muted);
+  color: var(--fgColor-default);
+  font-size: var(--text-body-size-small);
+  font-style: normal;
+  font-weight: var(--base-text-weight-medium);
+  line-height: 18px;
+  text-align: center;
+}
+/* Primer CounterLabel "primary" scheme: stands out on a gray header */
+.counter.emphasis {
+  background: var(--counter-bgColor-emphasis);
+  color: var(--fgColor-onEmphasis);
+}
+.counter.danger {
+  background: var(--bgColor-danger-emphasis);
+  color: var(--fgColor-onEmphasis);
+}

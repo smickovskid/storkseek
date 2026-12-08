@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 11 128 66">
+  <title>Empty console</title>
+  <g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M37 16H27a4 4 0 0 0-4 4v48a4 4 0 0 0 4 4h10M91 16h10a4 4 0 0 1 4 4v48a4 4 0 0 1-4 4H91"/>
+    <path opacity=".45" d="M47 28h40M47 44h29"/>
+    <path d="m32 41 6 6m0-6-6 6m0 9 5 4-5 4M47 60h12"/>
+    <path opacity=".45" d="M32 28h6"/>
+  </g>
+</svg>

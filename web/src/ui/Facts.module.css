@@ -1,0 +1,30 @@
+/* icon + value cells split by vertical rules (status bar style) */
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0 0 0 auto;
+  padding: 0;
+  list-style: none;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+.facts li {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.facts li span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.facts li + li {
+  border-left: 1px solid var(--borderColor-muted);
+}
+.facts li:last-child {
+  padding-right: 0;
+}

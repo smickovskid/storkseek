@@ -1,0 +1,67 @@
+/* Primer Banner: alarms as chips on a tinted strip, the highest level sets the strip colour. */
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  background: var(--med-bg);
+  border-bottom: 1px solid var(--med-border);
+}
+.bar:has(.hi) {
+  background: var(--hi-bg);
+  border-bottom-color: var(--hi-border);
+}
+.alarm {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid;
+  border-radius: var(--borderRadius-medium);
+  background: var(--bgColor-default);
+  cursor: pointer;
+  white-space: nowrap;
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-medium);
+}
+.alarm b {
+  font-weight: var(--base-text-weight-semibold);
+}
+.alarm q {
+  quotes: none;
+  max-width: 24ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--fgColor-muted);
+}
+.hi {
+  color: var(--hi-fg);
+  border-color: var(--hi-border);
+}
+.med {
+  color: var(--med-fg);
+  border-color: var(--med-border);
+}
+.lo {
+  color: var(--lo-fg);
+  border-color: var(--lo-border);
+}
+.alarm:hover {
+  background: var(--bgColor-muted);
+}
+.quiet {
+  margin-left: auto;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  white-space: nowrap;
+}
+@media (max-width: 800px) {
+  .alarm {
+    white-space: normal;
+    height: auto;
+    min-height: 36px;
+    text-align: left;
+  }
+}

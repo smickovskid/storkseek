@@ -1,0 +1,19 @@
+{
+  "path": [
+    "web/src"
+  ],
+  "gitignore": true,
+  "minTokens": 50,
+  "minLines": 5,
+  "ignoreIdentifiers": false,
+  "ignore": [
+    "**/*.test.*",
+    "**/fixtures.ts",
+    "**/testing.tsx",
+    "**/required.ts"
+  ],
+  "reporters": [
+    "console"
+  ],
+  "noTips": true
+}

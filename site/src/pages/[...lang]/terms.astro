@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, withBase, localePaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = localePaths;
+
+const { lang } = Astro.props as { lang: Locale };
+const t = dict[lang].terms;
+---
+<Base lang={lang} title={t.title} description={t.description} path="/terms/">
+  <div class="prose">
+    <h1>{t.h1}</h1>
+    <Fragment set:html={withBase(t.html, lang)} />
+  </div>
+</Base>

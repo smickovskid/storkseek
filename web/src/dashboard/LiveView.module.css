@@ -1,0 +1,41 @@
+/* body of the screen card */
+.view {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  overflow: hidden;
+}
+.view:not(:has(img, iframe)) {
+  background: var(--bgColor-default);
+}
+.img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+} /* the page at its own aspect ratio, bars where the card's shape differs */
+.vnc {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.hint {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  color: var(--fgColor-muted);
+  padding: 24px 12px;
+  text-align: center;
+}
+.art {
+  display: block;
+  flex: none;
+  width: 128px;
+  height: 96px;
+  background: currentColor;
+  mask: url("../assets/empty-sessions.svg") center / contain no-repeat;
+}

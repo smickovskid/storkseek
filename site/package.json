@@ -1,0 +1,21 @@
+{
+  "name": "storkseek-site",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check:theme": "node scripts/check-theme.mjs",
+    "check:site": "node scripts/check-site.mjs",
+    "check": "astro check --minimumSeverity error && npm run build && npm run check:theme && npm run check:site"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.7",
+    "astro": "7.4.14"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "typescript": "6.0.3"
+  }
+}

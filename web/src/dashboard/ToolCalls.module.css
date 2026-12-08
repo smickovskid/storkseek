@@ -1,0 +1,77 @@
+.list {
+  flex: 1;
+  overflow: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-height: 0;
+  font-size: var(--text-body-size-small);
+}
+.row {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  column-gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borderColor-muted);
+}
+.row > svg {
+  grid-row: span 2;
+}
+.text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-medium);
+}
+.ms,
+.at {
+  color: var(--fgColor-muted);
+}
+.ms,
+.run {
+  text-align: right;
+}
+.at {
+  grid-column: 2;
+}
+.ok {
+  color: var(--fgColor-success);
+}
+.bad {
+  color: var(--hi-fg);
+}
+.run {
+  color: var(--fgColor-accent);
+}
+/* the empty state fills the list */
+.empty {
+  display: flex;
+  min-height: 100%;
+}
+.empty > * {
+  flex: 1;
+}
+.failed {
+  cursor: pointer;
+  list-style: none;
+}
+.failed::-webkit-details-marker {
+  display: none;
+}
+.failed:hover,
+details[open] > .failed {
+  background: var(--hi-bg);
+}
+.error {
+  margin: 0;
+  padding: 8px 12px 10px 38px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  border-bottom: 1px solid var(--borderColor-muted);
+  background: var(--hi-bg);
+  color: var(--hi-fg);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+}

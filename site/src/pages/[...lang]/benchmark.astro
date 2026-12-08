@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, localePaths, type Locale } from '../../i18n';
+import data from '../../data/benchmark.json';
+import { agentNames, name, pct, providers, runCount, runs, toolOrder, type Summary } from '../../data/results';
+
+export const getStaticPaths = localePaths;
+
+const { lang } = Astro.props as { lang: Locale };
+const t = dict[lang].benchmark;
+const categories = ['antibot', 'js', 'long', 'plain'] as const;
+const vendors: Record<string, string> = {
+  cloudflare: 'Cloudflare', datadome: 'DataDome', akamai: 'Akamai', human: 'HUMAN', kasada: 'Kasada',
+  imperva: 'Imperva', other: 'Other', none: '-',
+};
+const llm = data.llm as Record<string, Record<string, Summary & { byCategory: Record<string, Summary> }>>;
+const fill = (s: string) =>
+  s
+    .replace('{n}', String(data.pages.length))
+    .replace('{runs}', runs)
+    .replace('{agents}', agentNames);
+const ranked = (rows: Record<string, Summary>) =>
+  Object.keys(rows).filter((k) => toolOrder.includes(k)).sort((a, b) => rows[b].mean - rows[a].mean);
+const kOfR = (grades: string[] = [], good: string) =>
+  grades.length ? `${grades.filter((g) => g === good).length}/${grades.length}` : '-';
+/** green: this tool did better than Storkseek on that number, red: worse (compared as shown, in whole %). */
+const vs = (x: number | undefined, sk: number | undefined, tool: string) =>
+  tool === 'storkseek' || x === undefined || sk === undefined || pct(x) === pct(sk) ? '' : pct(x) > pct(sk) ? 'better' : 'worse';
+const agents = providers.filter(([p]) => llm[p]);
+const siteTools = (p: string) => toolOrder.filter((tool) => llm[p][tool]);
+
+---
+<Base lang={lang} title={t.title} description={fill(t.description)} path="/benchmark/">
+  <div class="wrap bench">
+    <h1>{t.h1}</h1>
+    <p class="bench-lead">{fill(t.headline)}</p>
+
+    <h2>{t.correctH}</h2>
+    {agents.map(([p, label]) => (
+      <>
+        <h3>{label}</h3>
+        <dl class="bars">
+          {ranked(llm[p]).map((tool) => (
+            <div class={tool === 'storkseek' ? 'bar us' : 'bar'}>
+              <dt>{name(tool, p)}</dt>
+              <dd><span style={`width:${pct(llm[p][tool].mean)}%`}></span><b>{pct(llm[p][tool].mean)}%</b></dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    ))}
+    <p class="bench-note">
+      {runCount > 1 && t.chartNote.replace('{runs}', runs)}
+    </p>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr><th>{t.cols.tool}</th><th>{t.cols.correct}</th>{categories.map((c) => <th>{t.category[c]}</th>)}</tr>
+        </thead>
+        {agents.map(([p, label]) => (
+          <tbody>
+            <tr class="group"><th colspan={2 + categories.length}>{label}</th></tr>
+            {ranked(llm[p]).map((tool) => (
+              <tr>
+                <td>{name(tool, p)}</td>
+                <td class={vs(llm[p][tool].mean, llm[p].storkseek?.mean, tool)}>{pct(llm[p][tool].mean)}%</td>
+                {categories.map((c) => <td class={vs(llm[p][tool].byCategory[c]?.mean, llm[p].storkseek?.byCategory[c]?.mean, tool)}>{llm[p][tool].byCategory[c] ? `${pct(llm[p][tool].byCategory[c].mean)}%` : '-'}</td>)}
+              </tr>
+            ))}
+          </tbody>
+        ))}
+      </table>
+    </div>
+
+    <h2>{t.sitesH}</h2>
+    <p class="bench-note">{t.sitesNote.replace('{runs}', runs)}</p>
+    <div class="tabrow" role="tablist" aria-label={t.sitesH}>
+      {agents.map(([p, label], i) => (
+        <button type="button" role="tab" id={`site-tab-${p}`} aria-controls={`site-${p}`}
+          aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{label}</button>
+      ))}
+    </div>
+    {agents.map(([p], i) => (
+      <div role="tabpanel" id={`site-${p}`} aria-labelledby={`site-tab-${p}`} hidden={i !== 0}>
+        <div class="table-scroll">
+          <table class="sites">
+            <thead>
+              <tr><th>{t.cols.site}</th><th>{t.cols.protection}</th>{siteTools(p).map((tool) => <th>{name(tool, p)}</th>)}</tr>
+            </thead>
+            {categories.map((c) => (
+              <tbody>
+                <tr class="group"><th colspan={siteTools(p).length + 2}>{t.category[c]}</th></tr>
+                {data.pages.filter((pg) => pg.category === c).map((pg) => (
+                  <tr>
+                    <td><a href={pg.url} title={`${pg.question} → ${pg.answer}`}>{pg.host}</a></td>
+                    <td>{vendors[pg.vendor] ?? pg.vendor}</td>
+                    {siteTools(p).map((tool) => {
+                      const g = (pg.llm as Record<string, Record<string, string[]>>)[p]?.[tool];
+                      return <td class={!g?.length ? '' : g.every((x) => x === 'CORRECT') ? 'ok' : g.some((x) => x === 'CORRECT') ? '' : 'no'}>{kOfR(g, 'CORRECT')}</td>;
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            ))}
+          </table>
+        </div>
+      </div>
+    ))}
+  </div>
+</Base>

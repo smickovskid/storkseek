@@ -1,0 +1,127 @@
+---
+/**
+ * Google Analytics 4 behind a consent banner (Google consent mode, "basic" implementation).
+ *
+ * Nothing from Google loads until the visitor clicks Accept: basic mode sends no data at all
+ * on refusal, where "advanced" mode would send cookieless pings before consent, which the
+ * EDPB's Guidelines 2/2023 bring under ePrivacy Art. 5(3) too. The banner shows to every
+ * visitor because a cached static page cannot vary by country.
+ * Sources: developers.google.com/tag-platform/security/concepts/consent-mode,
+ * google.com/about/company/user-consent-policy-help/
+ *
+ * Each choice requests /consent.txt?v=<banner version>&c=<choice>. CloudFront's access log
+ * of that request (time, IP, query) is the consent record Google's EU user consent policy
+ * asks for. Bump VERSION when the banner text changes so old records stay attributable.
+ *
+ * PUBLIC_GA4_ID is the GA4 measurement ID, set at build time. Without one the banner explains local
+ * preferences. Dismissing that notice never grants consent to analytics.
+ */
+import { dict, localePath, type Locale } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+const { lang } = Astro.props;
+const t = dict[lang].consent;
+const id = import.meta.env.PUBLIC_GA4_ID ?? '';
+const VERSION = '2';
+---
+<div class="consent" data-consent hidden role="region" aria-label={t.settings}>
+  <p>{id ? t.text : t.preferences} <a href={localePath(lang, '/privacy/')}>{t.more}</a></p>
+  <div class="consent-actions">
+    {id ? <>
+      <button type="button" class="btn" data-consent-choice="denied">{t.decline}</button>
+      <button type="button" class="btn" data-consent-choice="granted">{t.accept}</button>
+    </> : <button type="button" class="btn" data-consent-choice="dismissed">{t.dismiss}</button>}
+  </div>
+</div>
+{/* is:inline: runs at parse time, so a returning visitor who accepted starts GA without
+    waiting for the bundled (deferred) modules. */}
+<script is:inline define:vars={{ id, VERSION }}>
+  var KEY = 'storkseek-consent';
+  var banner = document.querySelector('[data-consent]');
+  var loaded = false;
+  var lifetime = 180 * 24 * 60 * 60;
+  var opener;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+
+  function stored() {
+    try {
+      var record = JSON.parse(localStorage.getItem(KEY));
+      if (record && record.version === VERSION && record.expires > Date.now()) return record.choice;
+    } catch (e) {}
+    return null;
+  }
+  function load() {
+    if (loaded) return;
+    window['ga-disable-' + id] = false;
+    loaded = true;
+    // Defaults first: everything denied, then grant analytics only. No ads on this site.
+    gtag('consent', 'default', {
+      ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied',
+      analytics_storage: 'denied',
+    });
+    gtag('consent', 'update', { analytics_storage: 'granted' });
+    gtag('js', new Date());
+    gtag('config', id, {
+      cookie_expires: lifetime, cookie_update: false,
+      allow_google_signals: false, allow_ad_personalization_signals: false,
+    });
+    var s = document.createElement('script');
+    s.async = true;
+    s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(id);
+    document.head.appendChild(s);
+  }
+  function clearCookies() {
+    var host = location.hostname;
+    document.cookie.split(';').forEach(function (kv) {
+      var name = kv.split('=')[0].trim();
+      if (name !== '_ga' && !name.startsWith('_ga_')) return;
+      ['', host, '.' + host.split('.').slice(-2).join('.')].forEach(function (d) {
+        document.cookie = name + '=; Max-Age=0; path=/' + (d ? '; domain=' + d : '');
+      });
+    });
+  }
+
+  function apply(choice) {
+    if (!id) {
+      banner.hidden = choice === 'dismissed';
+      return;
+    }
+    banner.hidden = choice === 'granted' || choice === 'denied';
+    if (choice === 'granted') return load();
+    window['ga-disable-' + id] = true;
+    clearCookies();
+    // Unload any running Google code after withdrawal.
+    if (loaded) location.reload();
+  }
+  function choose(choice) {
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ version: VERSION, choice: choice, expires: Date.now() + lifetime * 1000 }));
+    } catch (e) {}
+    if (id) fetch('/consent.txt?v=' + VERSION + '&c=' + choice, { cache: 'no-store', keepalive: true })
+      .catch(function () {});
+    apply(choice);
+    if (opener) opener.focus();
+  }
+  apply(stored());
+  window.addEventListener('storage', function (event) {
+    if (event.key === KEY || event.key === null) apply(stored());
+  });
+  window.addEventListener('pageshow', function (event) {
+    if (event.persisted) apply(stored());
+  });
+  banner.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-consent-choice]');
+    if (b) choose(b.dataset.consentChoice);
+  });
+  document.addEventListener('click', function (e) {
+    var button = e.target.closest('[data-consent-open]');
+    if (button) {
+      opener = button;
+      banner.hidden = false;
+      banner.querySelector('button').focus();
+    }
+  });
+</script>

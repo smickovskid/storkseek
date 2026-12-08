@@ -1,0 +1,16 @@
+/* one line drawing per section, used as a mask in the muted text colour (Pane.module.css .art) */
+.calls {
+  mask: url("../assets/empty-calls.svg") center / contain no-repeat;
+}
+.requests {
+  mask: url("../assets/empty-requests.svg") center / contain no-repeat;
+}
+.console {
+  mask: url("../assets/empty-console.svg") center / contain no-repeat;
+}
+.events {
+  mask: url("../assets/empty-events.svg") center / contain no-repeat;
+}
+.files {
+  mask: url("../assets/empty-files.svg") center / contain no-repeat;
+}

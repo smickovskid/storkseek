@@ -1,0 +1,174 @@
+---
+import Base from '../../layouts/Base.astro';
+import Command from '../../components/Command.astro';
+import ClientTabs from '../../components/ClientTabs.astro';
+import { Image } from 'astro:assets';
+import dashboard from '../../assets/dashboard.png';
+import dashboardDark from '../../assets/dashboard-dark.png';
+import { dict, localePath, localePaths, abs, withBase, type Locale } from '../../i18n';
+import { site } from '../../data/site';
+import { groups } from '../../data/tools';
+import * as results from '../../data/results';
+
+export const getStaticPaths = localePaths;
+
+const { lang } = Astro.props as { lang: Locale };
+const t = dict[lang];
+const h = t.home;
+const url = abs(lang, '/', Astro.site!);
+
+// SoftwareApplication without ratings: Google's rich result needs a genuine rating or review,
+// which this project does not have, and inventing one breaks Google's guidelines.
+// developers.google.com/search/docs/appearance/structured-data/software-app
+// WebSite name/alternateName and Organization logo feed Google's site name and logo
+// (developers.google.com/search/docs/appearance/site-names, .../structured-data/organization).
+const home = new URL('/', Astro.site!).href;
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: site.name,
+    description: t.site.description,
+    url,
+    applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Linux, macOS, Windows (Docker)',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    downloadUrl: site.repo,
+    featureList: t.jsonLd.featureList,
+    author: { '@type': 'Person', name: site.creator.name, url: site.creator.url },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    alternateName: ['storkseek.com'],
+    url,
+    inLanguage: t.hreflang,
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Organization',
+    name: site.name,
+    url: home,
+    logo: new URL('/logo.png', Astro.site!).href,
+    sameAs: [site.repo],
+  },
+];
+---
+<Base lang={lang} title={h.title} path="/" jsonLd={jsonLd}>
+  <section class="hero">
+    <div class="wrap">
+      <h1>{h.h1}</h1>
+      <p class="lead">{h.lead}</p>
+      <p class="actions">
+        <a class="btn primary" href="#get-started">{h.ctaStart}</a>
+      </p>
+    </div>
+  </section>
+  <figure class="wrap shot">
+    {/* One capture per theme; CSS shows the one matching data-theme. The dark one is lazy, so a
+        light-theme visitor never downloads it (display:none lazy images are not fetched). */}
+    <Image class="for-light" src={dashboard} alt={h.dashboardAlt} widths={[1120, 2240]} sizes="(max-width: 1168px) calc(100vw - 48px), 1120px" format="webp" loading="eager" fetchpriority="high" />
+    <Image class="for-dark" src={dashboardDark} alt={h.dashboardAlt} widths={[1120, 2240]} sizes="(max-width: 1168px) calc(100vw - 48px), 1120px" format="webp" loading="lazy" />
+  </figure>
+
+  <section class="wrap section">
+    <h2>{h.whyHeading}</h2>
+    <div class="why-cols">
+      <div class="why">
+        <h3>{h.whyPageHeading}</h3>
+        {h.whyPage.map((p) => <p set:html={p} />)}
+      </div>
+      <div class="why">
+        <h3>{h.whyDesktopHeading}</h3>
+        {h.whyDesktop.map((p) => <p set:html={results.fillBench(withBase(p, lang))} />)}
+      </div>
+      <div class="why">
+        <h3>{h.whyReadyHeading}</h3>
+        {h.whyReady.map((p) => <p set:html={p} />)}
+      </div>
+      <div class="why">
+        <h3>{h.whyStealthHeading}</h3>
+        {h.whyStealth.map((p) => <p set:html={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap section" id="results">
+    <h2>{h.resultsHeading}</h2>
+    <p class="sub">
+      {h.resultsLead.replace('{n}', String(results.pages)).replace('{agents}', results.agentNames)}{' '}
+      <a href={localePath(lang, '/benchmark/')}>{h.resultsMethod}</a>
+    </p>
+    {results.agents.map((a) => (
+      <>
+        <h3 class="results-h">{h.resultsBars.replace('{agent}', a.label)}</h3>
+        <dl class="bars">
+          {a.tools.map((tool) => (
+            <div class={tool.id === 'storkseek' ? 'bar us' : 'bar'}>
+              <dt>{tool.name}</dt>
+              <dd><span style={`width:${tool.mean}%`}></span><b>{tool.mean}%</b></dd>
+            </div>
+          ))}
+        </dl>
+      </>
+    ))}
+  </section>
+
+  <section class="wrap section" id="get-started">
+    <h2>{h.startHeading}</h2>
+    <ol class="steps">
+      <li>
+        <h3>{h.steps.run}</h3>
+        <Command cmd={site.install} lang={lang} />
+        <p class="caption">{h.steps.runNote}</p>
+      </li>
+      <li>
+        <h3>{h.steps.connect}</h3>
+        <ClientTabs lang={lang} />
+      </li>
+      <li>
+        <h3>{h.steps.ask}</h3>
+        <p class="caption">{h.steps.askNote}</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="wrap section">
+    <h2>{h.featuresHeading}</h2>
+    <dl class="features">
+      {h.features.map(([name, text]) => (
+        <div><dt>{name}</dt><dd>{text}</dd></div>
+      ))}
+    </dl>
+  </section>
+
+  <section class="wrap section" id="tools">
+    <h2>{h.toolsHeading}</h2>
+    <div class="panel tools">
+      <div class="rail" role="tablist" aria-label={h.toolsGroups} aria-orientation="vertical">
+        {groups.map((g, i) => (
+          <button type="button" role="tab" id={`group-tab-${g.name}`} aria-controls={`group-${g.name}`}
+            aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+            <span>{g.name}</span><span class="count">{g.tools.length}</span>
+          </button>
+        ))}
+      </div>
+      {/* Every list sits in the same grid cell, so the panel always has the tallest list's
+          height and does not jump when another group is picked. */}
+      <div class="toolpanes">
+      {/* The tabpanel role sits on a wrapper: on the <dl> it would strip the list semantics. */}
+      {groups.map((g, i) => (
+        <div class="toolpane" role="tabpanel" id={`group-${g.name}`} aria-labelledby={`group-tab-${g.name}`} hidden={i !== 0}>
+          <dl class="toollist">
+            {g.tools.map(([name, text]) => (
+              <div><dt><code>{name}</code></dt><dd>{text}</dd></div>
+            ))}
+          </dl>
+        </div>
+      ))}
+      </div>
+    </div>
+  </section>
+
+</Base>

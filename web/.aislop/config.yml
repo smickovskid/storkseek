@@ -1,0 +1,15 @@
+engines:
+  format: false
+  lint: false
+  code-quality: false
+  ai-slop: true
+  architecture: false
+  security: true
+# These are test data, not production service URLs.
+exclude:
+  - src/lib/fixtures.ts
+ci:
+  failBelow: 70
+  format: json
+telemetry:
+  enabled: false

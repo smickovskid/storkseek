@@ -1,0 +1,32 @@
+/* The theme: GitHub Primer primitives (MIT, @primer/primitives), the same tokens the Playwright report uses.
+   Components use Primer's functional tokens (--bgColor-*, --fgColor-*, --borderColor-*, --button-*, --control-*)
+   directly; the few app roles below are the only names Primer has no word for. No colour values anywhere else.
+   Theme switch: <html data-color-mode="light|dark|auto" data-light-theme="light" data-dark-theme="dark">. */
+@import "@primer/primitives/dist/css/functional/themes/light.css";
+@import "@primer/primitives/dist/css/functional/themes/dark.css";
+@import "@primer/primitives/dist/css/base/size/size.css";
+@import "@primer/primitives/dist/css/functional/size/size.css";
+@import "@primer/primitives/dist/css/functional/size/border.css";
+@import "@primer/primitives/dist/css/functional/size/radius.css";
+@import "@primer/primitives/dist/css/base/typography/typography.css";
+@import "@primer/primitives/dist/css/functional/typography/typography.css";
+
+:root {
+  /* alarm levels: hi = danger, med = attention, lo = accent (see lib/alarms.ts) */
+  --hi-fg: var(--fgColor-danger);
+  --hi-bg: var(--bgColor-danger-muted);
+  --hi-border: var(--borderColor-danger-emphasis);
+  --med-fg: var(--fgColor-attention);
+  --med-bg: var(--bgColor-attention-muted);
+  --med-border: var(--borderColor-attention-emphasis);
+  --lo-fg: var(--fgColor-accent);
+  --lo-bg: var(--bgColor-accent-muted);
+  --lo-border: var(--borderColor-accent-emphasis);
+}
+
+/* Stronger box borders in both themes: Primer's own --borderColor-emphasis as the default border. Measured
+   against our backgrounds, Primer's default border is 1.34-2.09:1, the emphasis border 3.24-3.87:1, past the
+   3:1 of WCAG 2.2 SC 1.4.11 (Non-text Contrast). The selector outranks Primer's theme selectors (up to 0,3,0). */
+:root[data-color-mode][data-light-theme][data-dark-theme] {
+  --borderColor-default: var(--borderColor-emphasis);
+}

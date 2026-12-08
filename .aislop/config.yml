@@ -1,0 +1,22 @@
+# Ruff and Biome own formatting and linting; these engines add slop and security findings.
+engines:
+  format: false
+  lint: false
+  code-quality: false
+  ai-slop: true
+  architecture: false
+  security: true
+exclude:
+  - src/storkseek/js/**
+  - src/storkseek/web/**
+  - web/**
+  - .venv/**
+  - .worktrees/**
+  - .playwright-mcp/**
+ci:
+  failBelow: 70
+  format: json
+rules:
+  ai-slop/unused-import: "off"
+telemetry:
+  enabled: false

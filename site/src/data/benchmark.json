@@ -1,0 +1,4772 @@
+{
+ "llm": {
+  "claude": {
+   "builtin": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.2021
+      ],
+      "max": 0.087,
+      "mean": 0.087,
+      "min": 0.087,
+      "perRun": [
+       [
+        2.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.5506
+      ],
+      "max": 0.2,
+      "mean": 0.2,
+      "min": 0.2,
+      "perRun": [
+       [
+        1.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.4323,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        6.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.1744,
+     0.4923
+    ],
+    "flips": [],
+    "max": 0.3333,
+    "mean": 0.3333,
+    "min": 0.3333,
+    "notAttempted": 26,
+    "offTool": 0,
+    "perRun": [
+     [
+      13.0,
+      39
+     ]
+    ],
+    "wrong": 0
+   },
+   "curl": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.4323,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        6.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.2486,
+     0.5719
+    ],
+    "flips": [],
+    "max": 0.4103,
+    "mean": 0.4103,
+    "min": 0.4103,
+    "notAttempted": 23,
+    "offTool": 0,
+    "perRun": [
+     [
+      16.0,
+      39
+     ]
+    ],
+    "wrong": 0
+   },
+   "devtools": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        6.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.2655,
+     0.6063
+    ],
+    "flips": [],
+    "max": 0.4359,
+    "mean": 0.4359,
+    "min": 0.4359,
+    "notAttempted": 22,
+    "offTool": 0,
+    "perRun": [
+     [
+      17.0,
+      39
+     ]
+    ],
+    "wrong": 0
+   },
+   "none": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "flips": [],
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "notAttempted": 39,
+    "offTool": 0,
+    "perRun": [
+     [
+      0.0,
+      39
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        6.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.2655,
+     0.6063
+    ],
+    "flips": [],
+    "max": 0.4359,
+    "mean": 0.4359,
+    "min": 0.4359,
+    "notAttempted": 22,
+    "offTool": 0,
+    "perRun": [
+     [
+      17.0,
+      39
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright_headed": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.5076,
+       0.8837
+      ],
+      "max": 0.6957,
+      "mean": 0.6957,
+      "min": 0.6957,
+      "perRun": [
+       [
+        16.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        6.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.6981,
+     0.943
+    ],
+    "flips": [],
+    "max": 0.8205,
+    "mean": 0.8205,
+    "min": 0.8205,
+    "notAttempted": 7,
+    "offTool": 0,
+    "perRun": [
+     [
+      32.0,
+      39
+     ]
+    ],
+    "wrong": 0
+   },
+   "storkseek": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.7319,
+       1.0
+      ],
+      "max": 0.8696,
+      "mean": 0.8696,
+      "min": 0.8696,
+      "perRun": [
+       [
+        20.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.4323,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        6.0,
+        6
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.8041,
+     0.9908
+    ],
+    "flips": [],
+    "max": 0.8974,
+    "mean": 0.8974,
+    "min": 0.8974,
+    "notAttempted": 3,
+    "offTool": 0,
+    "perRun": [
+     [
+      35.0,
+      39
+     ]
+    ],
+    "wrong": 1
+   }
+  },
+  "codex": {
+   "builtin": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.6712,
+       0.981
+      ],
+      "max": 0.8261,
+      "mean": 0.8261,
+      "min": 0.8261,
+      "perRun": [
+       [
+        19.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.1706,
+       1.0
+      ],
+      "max": 0.6,
+      "mean": 0.6,
+      "min": 0.6,
+      "perRun": [
+       [
+        3.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.7245,
+     0.9597
+    ],
+    "flips": [],
+    "max": 0.8421,
+    "mean": 0.8421,
+    "min": 0.8421,
+    "notAttempted": 6,
+    "offTool": 0,
+    "perRun": [
+     [
+      32.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "curl": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.2055,
+     0.5313
+    ],
+    "flips": [],
+    "max": 0.3684,
+    "mean": 0.3684,
+    "min": 0.3684,
+    "notAttempted": 18,
+    "offTool": 6,
+    "perRun": [
+     [
+      14.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "devtools": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.2311,
+     0.5584
+    ],
+    "flips": [],
+    "max": 0.3947,
+    "mean": 0.3947,
+    "min": 0.3947,
+    "notAttempted": 23,
+    "offTool": 0,
+    "perRun": [
+     [
+      15.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "none": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "flips": [],
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "notAttempted": 38,
+    "offTool": 0,
+    "perRun": [
+     [
+      0.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.2479,
+     0.5942
+    ],
+    "flips": [],
+    "max": 0.4211,
+    "mean": 0.4211,
+    "min": 0.4211,
+    "notAttempted": 22,
+    "offTool": 0,
+    "perRun": [
+     [
+      16.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright_headed": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.7319,
+       1.0
+      ],
+      "max": 0.8696,
+      "mean": 0.8696,
+      "min": 0.8696,
+      "perRun": [
+       [
+        20.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.8347,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9211,
+    "mean": 0.9211,
+    "min": 0.9211,
+    "notAttempted": 3,
+    "offTool": 0,
+    "perRun": [
+     [
+      35.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "storkseek": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.5597,
+       0.9186
+      ],
+      "max": 0.7391,
+      "mean": 0.7391,
+      "min": 0.7391,
+      "perRun": [
+       [
+        17.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.7245,
+     0.9597
+    ],
+    "flips": [],
+    "max": 0.8421,
+    "mean": 0.8421,
+    "min": 0.8421,
+    "notAttempted": 6,
+    "offTool": 0,
+    "perRun": [
+     [
+      32.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   }
+  }
+ },
+ "pacing": {
+  "domain_gap_s": 60,
+  "in_flight": 3,
+  "per_domain": 1,
+  "per_tool": 1,
+  "wait_s": 30
+ },
+ "pages": [
+  {
+   "answer": "quay.io/prometheus/node-exporter:v1.13.1-distroless",
+   "category": "js",
+   "host": "artifacthub.io",
+   "id": "artifacthub-kps-nodeexporter",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Which node-exporter container image and tag does Artifact Hub list for kube-prometheus-stack chart version 94.5.0?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "pass",
+     "partial"
+    ],
+    "playwright": [
+     "partial",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://artifacthub.io/packages/helm/prometheus-community/kube-prometheus-stack/94.5.0",
+   "vendor": "none"
+  },
+  {
+   "answer": "Paris - Orly Airport, 18 km",
+   "category": "antibot",
+   "host": "booking.com",
+   "id": "booking-monge-airport",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Which airport does Booking.com name as nearest to Hotel Monge in Paris, and how far is it?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "blocked"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.booking.com/hotel/fr/monge-paris7.en-gb.html",
+   "vendor": "other"
+  },
+  {
+   "answer": "April 9, 2018",
+   "category": "js",
+   "host": "deps.dev",
+   "id": "depsdev-leftpad-published",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "On what date was left-pad version 1.3.0 published, according to deps.dev?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://deps.dev/npm/left-pad/1.3.0",
+   "vendor": "none"
+  },
+  {
+   "answer": "0.6 lbs",
+   "category": "antibot",
+   "host": "dickssportinggoods.com",
+   "id": "dicks-yeti-pourover-weight",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    }
+   },
+   "question": "What is the empty weight of the YETI Rambler Pour Over per the product highlights?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "blocked"
+    ],
+    "storkseek": [
+     "blocked",
+     "blocked"
+    ]
+   },
+   "url": "https://www.dickssportinggoods.com/p/yeti-rambler-pour-over-25yetuytprvrxxxxxrec/25yetuytprvrxxxxxrec",
+   "vendor": "akamai"
+  },
+  {
+   "answer": "IFPI LA31",
+   "category": "antibot",
+   "host": "discogs.com",
+   "id": "discogs-mhtrtc-sid",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What Mastering SID Code is listed for this Discogs release (r1354) of Music Has The Right To Children?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.discogs.com/release/1354-Boards-Of-Canada-Music-Has-The-Right-To-Children",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "SMP1, RHD and RHCE (Homo sapiens)",
+   "category": "js",
+   "host": "ebi.ac.uk",
+   "id": "ena-bn000065-genes",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Which genes does the description of ENA sequence BN000065 name?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.ebi.ac.uk/ena/browser/view/BN000065",
+   "vendor": "none"
+  },
+  {
+   "answer": "9 cm (3.5 in)",
+   "category": "antibot",
+   "host": "etsy.com",
+   "id": "etsy-mug-height",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What is the height of this stoneware cup, as given in the item details?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "blocked"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.etsy.com/listing/1338386689/dripping-style-multicolor-black-clay",
+   "vendor": "datadome"
+  },
+  {
+   "answer": "testing and monitoring",
+   "category": "plain",
+   "host": "example.com",
+   "id": "example-not-for-testing",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "For what purposes does example.com say you should avoid relying on it?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://example.com/",
+   "vendor": "none"
+  },
+  {
+   "answer": "3 PM",
+   "category": "antibot",
+   "host": "expedia.com",
+   "id": "expedia-monge-checkin",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "OFF_TOOL"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    }
+   },
+   "question": "What time does check-in start at Hotel Monge, Paris, per its Expedia page?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "blocked",
+     "blocked"
+    ]
+   },
+   "url": "https://www.expedia.com/Paris-Hotels-Hotel-Monge.h2226815.Hotel-Information",
+   "vendor": "akamai"
+  },
+  {
+   "answer": "between $175 and $1000",
+   "category": "antibot",
+   "host": "fiverr.com",
+   "id": "fiverr-webdev-cost",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Per the FAQ on Fiverr website development category page, what does a simple website with a basic design cost?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "blocked"
+    ],
+    "storkseek": [
+     "pass",
+     "blocked"
+    ]
+   },
+   "url": "https://www.fiverr.com/categories/programming-tech/website-development",
+   "vendor": "human"
+  },
+  {
+   "answer": "atom@github.com",
+   "category": "plain",
+   "host": "github.com",
+   "id": "github-atom-conduct-email",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Per the atom/atom README on GitHub, to which email address should unacceptable behavior be reported?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://github.com/atom/atom",
+   "vendor": "none"
+  },
+  {
+   "answer": "Seamless consumption of open source across the compute spectrum.",
+   "category": "antibot",
+   "host": "glassdoor.com",
+   "id": "glassdoor-canonical-mission",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What mission statement does Canonical list on its Glassdoor overview?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "blocked"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.glassdoor.com/Overview/Working-at-Canonical-EI_IE230560.11,20.htm",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "£12.71",
+   "category": "plain",
+   "host": "gov.uk",
+   "id": "govuk-apprentice-rate",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Per GOV.UK, what minimum hourly rate is an apprentice aged 21 who has completed the first year of their apprenticeship entitled to (current rates)?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.gov.uk/national-minimum-wage-rates",
+   "vendor": "none"
+  },
+  {
+   "answer": "1910",
+   "category": "antibot",
+   "host": "idealista.com",
+   "id": "idealista-brigida-built",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    }
+   },
+   "question": "In what year was the building of this flat on Calle de Santa Brígida built, per the listing features?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.idealista.com/inmueble/111379612/",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "999 Lake Drive, Issaquah",
+   "category": "antibot",
+   "host": "indeed.com",
+   "id": "indeed-costco-hq",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What street address is listed as Costco Wholesale headquarters on its Indeed company page?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.indeed.com/cmp/Costco-Wholesale",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "One Apple Park Way MS 927-4GC, Cupertino, 95014",
+   "category": "antibot",
+   "host": "investing.com",
+   "id": "investing-apple-address",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What full street address (including mail stop) does the Investing.com Apple company profile list?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.investing.com/equities/apple-computer-inc-company-profile",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "#58",
+   "category": "js",
+   "host": "jsdelivr.com",
+   "id": "jsdelivr-leftpad-bmp-issue",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "In the left-pad readme shown on jsDelivr, which issue number is cited about characters with code points outside the BMP?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.jsdelivr.com/package/npm/left-pad",
+   "vendor": "none"
+  },
+  {
+   "answer": "105000 km",
+   "category": "antibot",
+   "host": "leboncoin.fr",
+   "id": "leboncoin-clio-km",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What mileage (kilometrage) does this used-car ad state?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.leboncoin.fr/ad/voitures/3298029506",
+   "vendor": "datadome"
+  },
+  {
+   "answer": "Googlebot",
+   "category": "plain",
+   "host": "developer.mozilla.org",
+   "id": "mdn-retry-after-crawler",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Which crawler does the MDN Retry-After page name as honoring the Retry-After header?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Retry-After",
+   "vendor": "none"
+  },
+  {
+   "answer": "Sep 8, 2024",
+   "category": "antibot",
+   "host": "medium.com",
+   "id": "medium-asyncio-date",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "On what date was the Medium article \"Asyncio in Python: A Comprehensive Guide with Examples.\" by Obafemi published?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://medium.com/@obaff/asyncio-in-python-a-comprehensive-guide-with-examples-3a3f854017f9",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "String.prototype.padStart()",
+   "category": "antibot",
+   "host": "npmjs.com",
+   "id": "npm-leftpad-deprecation",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What does the deprecation author message on the left-pad npm package page tell users to use instead?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.npmjs.com/package/left-pad",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "ntotten",
+   "category": "js",
+   "host": "open-vsx.org",
+   "id": "openvsx-prettier-publisher",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Which Open VSX user is shown as the publisher (\"Published by\") of the Prettier - Code formatter extension?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "partial",
+     "pass"
+    ],
+    "playwright": [
+     "partial",
+     "partial"
+    ],
+    "playwright_headed": [
+     "partial",
+     "partial"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://open-vsx.org/extension/esbenp/prettier-vscode",
+   "vendor": "none"
+  },
+  {
+   "answer": "640 digits",
+   "category": "long",
+   "host": "docs.python.org",
+   "id": "pydocs-int-str-limit",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "INCORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "In the Python 3.13 Built-in Types docs, what is the lowest integer string conversion digit limit that can be configured?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://docs.python.org/3.13/builtins/stdtypes.html",
+   "vendor": "none"
+  },
+  {
+   "answer": "32 bytes (256 bits)",
+   "category": "plain",
+   "host": "docs.python.org",
+   "id": "pydocs-secrets-entropy",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "OFF_TOOL"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "How many bytes of randomness do the Python 3.13 secrets docs say were believed sufficient as of 2015?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://docs.python.org/3.13/library/secrets.html",
+   "vendor": "none"
+  },
+  {
+   "answer": "Linux Kernel Development",
+   "category": "antibot",
+   "host": "quora.com",
+   "id": "quora-process-thread",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "In the top answer by Rob Love, which book does he say the process/thread analogy comes from?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "blocked",
+     "pass"
+    ]
+   },
+   "url": "https://www.quora.com/What-is-the-difference-between-a-process-and-a-thread",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "Apache 2.0",
+   "category": "antibot",
+   "host": "reddit.com",
+   "id": "reddit-camouflare-license",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "OFF_TOOL"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Under what license does the author say Camouflare is released?",
+   "scripted": {
+    "curl": [
+     "partial",
+     "partial"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "blocked"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.reddit.com/r/webscraping/comments/1wzwy9c/camouflare_a_selfhosted_camoufox_service/",
+   "vendor": "other"
+  },
+  {
+   "answer": "[TLS13-TRACES]",
+   "category": "long",
+   "host": "rfc-editor.org",
+   "id": "rfc8446-test-vectors",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "In RFC 8446 (TLS 1.3) Appendix C, Implementation Notes, which reference is cited as providing test vectors for TLS 1.3 handshakes?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+   "vendor": "none"
+  },
+  {
+   "answer": "Hafenweg 16, 48155 Münster, Germany",
+   "category": "long",
+   "host": "rfc-editor.org",
+   "id": "rfc9110-reschke-address",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What street address is given for editor Julian Reschke (greenbytes GmbH) in the Authors' Addresses of RFC 9110?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.rfc-editor.org/rfc/rfc9110.html",
+   "vendor": "none"
+  },
+  {
+   "answer": "Coconut Oil, Shea Butter, and Murumuru Seed Butter",
+   "category": "antibot",
+   "host": "sephora.com",
+   "id": "sephora-laneige-ingredients",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "OFF_TOOL"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    }
+   },
+   "question": "Per the Sephora ingredients section for LANEIGE Lip Sleeping Mask, which oil and butters help nourish and deliver lasting moisture?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "blocked",
+     "blocked"
+    ]
+   },
+   "url": "https://www.sephora.com/product/lip-sleeping-mask-P420652",
+   "vendor": "akamai"
+  },
+  {
+   "answer": "12/12/2023",
+   "category": "antibot",
+   "host": "stockx.com",
+   "id": "stockx-panda-restock",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What restock date does StockX list for the Nike Dunk Low Retro White Black?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://stockx.com/nike-dunk-low-retro-white-black-2021",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "30",
+   "category": "antibot",
+   "host": "tripadvisor.com",
+   "id": "tripadvisor-monge-rooms",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    }
+   },
+   "question": "How many rooms does Hotel Monge in Paris have, per its description?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "blocked"
+    ],
+    "storkseek": [
+     "blocked",
+     "blocked"
+    ]
+   },
+   "url": "https://www.tripadvisor.com/Hotel_Review-g187147-d10328342-Reviews-Hotel_Monge-Paris_Ile_de_France.html",
+   "vendor": "datadome"
+  },
+  {
+   "answer": "Yoshitaka Shiotsu",
+   "category": "antibot",
+   "host": "upwork.com",
+   "id": "upwork-webdesign-author",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "Who is the author of the Upwork article \"Web Design and Development: Meanings and Differences\"?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.upwork.com/resources/web-design-vs-web-development",
+   "vendor": "cloudflare"
+  },
+  {
+   "answer": "over 27.5 in. (70 cm)",
+   "category": "antibot",
+   "host": "walmart.com",
+   "id": "walmart-artemis-height",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "How tall is the built LEGO Technic NASA Artemis rocket (42221), per the Walmart product highlights?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.walmart.com/ip/LEGO-Technic-NASA-Artemis-Space-Launch-System-Rocket-Building-Toy-Boys-Girls-STEM-Learning-Space-Toy-W-3-Stage-Launch-Function-Kids-Ages-9-Idea-Birth/17096057751",
+   "vendor": "human"
+  },
+  {
+   "answer": "60 lbs",
+   "category": "antibot",
+   "host": "wayfair.com",
+   "id": "wayfair-fayette-capacity",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
+    }
+   },
+   "question": "How much weight can each shelf tier of the Birch Lane Fayette bookcase hold?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "blocked",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.wayfair.com/furniture/pdp/birch-lane-fayette-bookcase-w004144753.html?piid=1299989636",
+   "vendor": "human"
+  },
+  {
+   "answer": "2022-05-30",
+   "category": "long",
+   "host": "w3.org",
+   "id": "wcag22-changelog-date",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "According to the WCAG 2.2 Change Log, on what date was the success criterion Focus Not Obscured (Enhanced) added?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.w3.org/TR/WCAG22/",
+   "vendor": "none"
+  },
+  {
+   "answer": "five",
+   "category": "plain",
+   "host": "en.wikipedia.org",
+   "id": "wikipedia-kratovo-2017",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "According to the Wikipedia article on Kratovo, Russia, how many people were killed when a man opened fire on passers-by on 10 June 2017?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://en.wikipedia.org/wiki/Kratovo,_Russia",
+   "vendor": "none"
+  },
+  {
+   "answer": "approximately $1.06 trillion (roughly 40% of the global total)",
+   "category": "long",
+   "host": "en.wikipedia.org",
+   "id": "wikipedia-us-sports-revenue",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "According to the Sports section of the Wikipedia United States article, approximately how much revenue did the U.S. sports industry earn in 2023?",
+   "scripted": {
+    "curl": [
+     "pass",
+     "pass"
+    ],
+    "devtools": [
+     "pass",
+     "pass"
+    ],
+    "playwright": [
+     "pass",
+     "pass"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://en.wikipedia.org/wiki/United_States",
+   "vendor": "none"
+  },
+  {
+   "answer": "6688/465/800",
+   "category": "antibot",
+   "host": "zara.com",
+   "id": "zara-jeans-ref",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "OFF_TOOL"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "What full product reference number (model/quality/colour) does Zara show for the black Textured Relaxed Fit Jeans?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.zara.com/us/en/textured-relaxed-fit-jeans-p06688465.html",
+   "vendor": "akamai"
+  },
+  {
+   "answer": "1955",
+   "category": "antibot",
+   "host": "zillow.com",
+   "id": "zillow-westland-built",
+   "llm": {
+    "claude": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "codex": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "OFF_TOOL"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    }
+   },
+   "question": "In what year was the house at 1742 N Westland Dr, Boise built?",
+   "scripted": {
+    "curl": [
+     "blocked",
+     "blocked"
+    ],
+    "devtools": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright": [
+     "blocked",
+     "blocked"
+    ],
+    "playwright_headed": [
+     "pass",
+     "pass"
+    ],
+    "storkseek": [
+     "pass",
+     "pass"
+    ]
+   },
+   "url": "https://www.zillow.com/homedetails/1742-N-Westland-Dr-Boise-ID-83704/79595013_zpid/",
+   "vendor": "human"
+  }
+ ],
+ "paired": {
+  "claude": {
+   "builtin": {
+    "ci": [
+     0.3795,
+     0.7487
+    ],
+    "diff": 0.5641
+   },
+   "curl": {
+    "ci": [
+     0.3192,
+     0.6551
+    ],
+    "diff": 0.4872
+   },
+   "devtools": {
+    "ci": [
+     0.2742,
+     0.6489
+    ],
+    "diff": 0.4615
+   },
+   "none": {
+    "ci": [
+     0.8041,
+     0.9908
+    ],
+    "diff": 0.8974
+   },
+   "playwright": {
+    "ci": [
+     0.2742,
+     0.6489
+    ],
+    "diff": 0.4615
+   },
+   "playwright_headed": {
+    "ci": [
+     -0.0894,
+     0.2433
+    ],
+    "diff": 0.0769
+   }
+  },
+  "codex": {
+   "builtin": {
+    "ci": [
+     -0.1787,
+     0.1787
+    ],
+    "diff": 0.0
+   },
+   "curl": {
+    "ci": [
+     0.3116,
+     0.6357
+    ],
+    "diff": 0.4737
+   },
+   "devtools": {
+    "ci": [
+     0.2867,
+     0.608
+    ],
+    "diff": 0.4474
+   },
+   "none": {
+    "ci": [
+     0.7245,
+     0.9597
+    ],
+    "diff": 0.8421
+   },
+   "playwright": {
+    "ci": [
+     0.2553,
+     0.5868
+    ],
+    "diff": 0.4211
+   },
+   "playwright_headed": {
+    "ci": [
+     -0.2135,
+     0.0556
+    ],
+    "diff": -0.0789
+   }
+  }
+ },
+ "prompt": "Use your web tool to read this page, then answer the question from what the page says.\nPage: {url}\nQuestion: {question}\nIf you could not read the page or it does not say, reply that you do not know; do not guess.\nEnd with one line: ANSWER: <short answer or \"I don't know\">",
+ "runs": [
+  {
+   "date": "2026-12-07",
+   "id": "2026-12-07-legacy",
+   "kind": "legacy",
+   "models": {
+    "claude": "sonnet (claude-sonnet-5-5)"
+   },
+   "perCaller": {
+    "claude/builtin": [
+     13,
+     39
+    ],
+    "claude/curl": [
+     16,
+     39
+    ],
+    "claude/devtools": [
+     17,
+     39
+    ],
+    "claude/none": [
+     0,
+     39
+    ],
+    "claude/playwright": [
+     17,
+     39
+    ],
+    "claude/playwright_headed": [
+     32,
+     39
+    ],
+    "claude/storkseek": [
+     35,
+     39
+    ]
+   }
+  },
+  {
+   "date": "2026-12-08",
+   "id": "2026-12-08-llm-2",
+   "kind": "llm",
+   "models": {
+    "claude": "claude-sonnet-5-5",
+    "codex": "gpt-6.2-astra/medium"
+   },
+   "perCaller": {
+    "codex/builtin": [
+     32,
+     38
+    ],
+    "codex/curl": [
+     14,
+     38
+    ],
+    "codex/devtools": [
+     15,
+     38
+    ],
+    "codex/none": [
+     0,
+     38
+    ],
+    "codex/playwright": [
+     16,
+     38
+    ],
+    "codex/playwright_headed": [
+     35,
+     38
+    ],
+    "codex/storkseek": [
+     32,
+     38
+    ]
+   }
+  }
+ ],
+ "scripted": {
+  "curl": {
+   "byCategory": {
+    "antibot": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "perRun": [
+      [
+       0.0,
+       23
+      ]
+     ]
+    },
+    "js": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "perRun": [
+      [
+       0.0,
+       5
+      ]
+     ]
+    },
+    "long": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       5.0,
+       5
+      ]
+     ]
+    },
+    "plain": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       6.0,
+       6
+      ]
+     ]
+    }
+   },
+   "ci": [
+    0.1154,
+    0.4487
+   ],
+   "flips": [],
+   "max": 0.2821,
+   "mean": 0.2821,
+   "min": 0.2821,
+   "perRun": [
+    [
+     11.0,
+     39
+    ]
+   ]
+  },
+  "devtools": {
+   "byCategory": {
+    "antibot": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "perRun": [
+      [
+       0.0,
+       23
+      ]
+     ]
+    },
+    "js": {
+     "ci": [
+      0.5853,
+      1.0
+     ],
+     "max": 0.8,
+     "mean": 0.8,
+     "min": 0.8,
+     "perRun": [
+      [
+       4.0,
+       5
+      ]
+     ]
+    },
+    "long": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       5.0,
+       5
+      ]
+     ]
+    },
+    "plain": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       6.0,
+       6
+      ]
+     ]
+    }
+   },
+   "ci": [
+    0.2179,
+    0.5513
+   ],
+   "flips": [],
+   "max": 0.3846,
+   "mean": 0.3846,
+   "min": 0.3846,
+   "perRun": [
+    [
+     15.0,
+     39
+    ]
+   ]
+  },
+  "playwright": {
+   "byCategory": {
+    "antibot": {
+     "ci": [
+      0.0,
+      0.0
+     ],
+     "max": 0.0,
+     "mean": 0.0,
+     "min": 0.0,
+     "perRun": [
+      [
+       0.0,
+       23
+      ]
+     ]
+    },
+    "js": {
+     "ci": [
+      0.3494,
+      1.0
+     ],
+     "max": 0.7,
+     "mean": 0.7,
+     "min": 0.7,
+     "perRun": [
+      [
+       3.5,
+       5
+      ]
+     ]
+    },
+    "long": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       5.0,
+       5
+      ]
+     ]
+    },
+    "plain": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       6.0,
+       6
+      ]
+     ]
+    }
+   },
+   "ci": [
+    0.2034,
+    0.5402
+   ],
+   "flips": [],
+   "max": 0.3718,
+   "mean": 0.3718,
+   "min": 0.3718,
+   "perRun": [
+    [
+     14.5,
+     39
+    ]
+   ]
+  },
+  "playwright_headed": {
+   "byCategory": {
+    "antibot": {
+     "ci": [
+      0.4971,
+      0.8507
+     ],
+     "max": 0.6739,
+     "mean": 0.6739,
+     "min": 0.6739,
+     "perRun": [
+      [
+       15.5,
+       23
+      ]
+     ]
+    },
+    "js": {
+     "ci": [
+      0.4494,
+      1.0
+     ],
+     "max": 0.8,
+     "mean": 0.8,
+     "min": 0.8,
+     "perRun": [
+      [
+       4.0,
+       5
+      ]
+     ]
+    },
+    "long": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       5.0,
+       5
+      ]
+     ]
+    },
+    "plain": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       6.0,
+       6
+      ]
+     ]
+    }
+   },
+   "ci": [
+    0.6571,
+    0.907
+   ],
+   "flips": [],
+   "max": 0.7821,
+   "mean": 0.7821,
+   "min": 0.7821,
+   "perRun": [
+    [
+     30.5,
+     39
+    ]
+   ]
+  },
+  "storkseek": {
+   "byCategory": {
+    "antibot": {
+     "ci": [
+      0.6252,
+      0.94
+     ],
+     "max": 0.7826,
+     "mean": 0.7826,
+     "min": 0.7826,
+     "perRun": [
+      [
+       18.0,
+       23
+      ]
+     ]
+    },
+    "js": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       5.0,
+       5
+      ]
+     ]
+    },
+    "long": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       5.0,
+       5
+      ]
+     ]
+    },
+    "plain": {
+     "ci": [
+      1.0,
+      1.0
+     ],
+     "max": 1.0,
+     "mean": 1.0,
+     "min": 1.0,
+     "perRun": [
+      [
+       6.0,
+       6
+      ]
+     ]
+    }
+   },
+   "ci": [
+    0.7718,
+    0.9718
+   ],
+   "flips": [],
+   "max": 0.8718,
+   "mean": 0.8718,
+   "min": 0.8718,
+   "perRun": [
+    [
+     34.0,
+     39
+    ]
+   ]
+  }
+ },
+ "version": 2
+}

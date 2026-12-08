@@ -1,0 +1,61 @@
+/* A past tab's Network, Console and Files panes; each scrolls on its own. */
+.scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.scroll[hidden] {
+  display: none;
+}
+/* the console: its log pane fills the column (and scrolls), so an empty state centres in it */
+.log:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+}
+.muted {
+  color: var(--fgColor-muted);
+}
+/* thousands of rows: the browser skips layout and paint of rows off screen */
+.net th:nth-child(5) {
+  width: 100%;
+}
+.net tbody tr {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 25px;
+}
+/* empty states sit in a table cell and a list item: no row lines, no cell padding */
+.emptyCell {
+  padding: 0;
+  border-bottom: 0;
+  white-space: normal;
+}
+.files li.emptyItem {
+  display: block;
+  height: 100%;
+  padding: 0;
+  border-bottom: 0;
+}
+/* no rows: the table fills the pane under the filter row, so its one cell (vertical-align:
+   middle) centres the art */
+.scroll:not([hidden]):has(.emptyCell) {
+  display: flex;
+  flex-direction: column;
+}
+.net:has(.emptyCell) {
+  flex: 1;
+}
+.failure {
+  color: var(--fgColor-danger);
+}
+.files {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.files li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--borderColor-muted);
+}

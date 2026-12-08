@@ -1,0 +1,46 @@
+.table th:nth-child(4) {
+  width: 100%;
+}
+.row {
+  cursor: pointer;
+}
+.row:hover {
+  background: var(--bgColor-muted);
+}
+.row:has(.s4, .s5, .fail) {
+  background: var(--hi-bg);
+}
+.s2,
+.s3,
+.s4,
+.s5,
+.fail {
+  display: inline-block;
+  min-width: 38px;
+  padding: 0 6px;
+  border-radius: var(--borderRadius-full);
+  text-align: center;
+  font-weight: var(--base-text-weight-semibold);
+}
+.s2 {
+  background: var(--bgColor-success-muted);
+  color: var(--fgColor-success);
+}
+.s3 {
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-muted);
+}
+.s4,
+.s5,
+.fail {
+  background: var(--bgColor-danger-muted);
+  color: var(--fgColor-danger);
+}
+.detail td {
+  white-space: normal;
+  color: var(--fgColor-muted);
+  background: var(--bgColor-inset);
+  line-height: 1.6;
+  padding: 8px 12px;
+  font-family: var(--fontStack-monospace);
+}

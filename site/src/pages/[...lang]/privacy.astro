@@ -1,0 +1,22 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, localePaths, type Locale } from '../../i18n';
+
+export const getStaticPaths = localePaths;
+
+const { lang } = Astro.props as { lang: Locale };
+const t = dict[lang].privacy;
+---
+<Base lang={lang} title={t.title} description={t.description} path="/privacy/">
+  <div class="prose">
+    <h1>{t.h1}</h1>
+    <Fragment set:html={t.html} />
+    {import.meta.env.PUBLIC_GA4_ID ? (
+      <>
+        <Fragment set:html={t.analytics} />
+        <button type="button" class="btn" data-consent-open>{dict[lang].consent.settings}</button>
+      </>
+    ) : <p>{t.noAnalytics}</p>}
+    <Fragment set:html={t.rights} />
+  </div>
+</Base>

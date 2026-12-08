@@ -1,0 +1,46 @@
+/* Primer Dialog look: overlay card, title row with a close x, body, right-aligned buttons.
+   Shared by ConfirmDialog and the timeline's screenshot viewer (.wide). */
+.dialog {
+  width: min(var(--overlay-width-medium, 30rem), calc(100vw - 32px));
+  padding: 0;
+  border: 1px solid var(--overlay-borderColor);
+  border-radius: var(--overlay-borderRadius);
+  background: var(--overlay-bgColor);
+  color: var(--fgColor-default);
+  box-shadow: var(--shadow-floating-large);
+}
+.wide {
+  width: min(1200px, calc(100vw - 32px));
+}
+.dialog::backdrop {
+  background: var(--overlay-backdrop-bgColor);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px var(--overlay-padding-normal);
+  border-bottom: 1px solid var(--borderColor-default);
+}
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--text-title-size-small);
+  font-weight: var(--base-text-weight-semibold);
+}
+.x {
+  padding: 0;
+  width: var(--control-medium-size);
+}
+.body {
+  padding: var(--overlay-padding-normal);
+  font-size: var(--text-body-size-medium);
+  line-height: 1.5;
+}
+.foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: var(--overlay-padding-normal);
+  border-top: 1px solid var(--borderColor-default);
+}

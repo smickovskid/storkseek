@@ -1,0 +1,24 @@
+{
+  "path": [
+    "src/storkseek"
+  ],
+  "gitignore": true,
+  "minTokens": 50,
+  "minLines": 5,
+  "ignoreIdentifiers": true,
+  "ignore": [
+    "**/js/**",
+    "src/storkseek/web/**",
+    "**/*.test.*",
+    "**/fixtures.ts",
+    "**/testing.tsx"
+  ],
+  "ignorePattern": [
+    "(?ms)^from [\\w.]+ import \\(.*?^\\)",
+    "(?m)^(?:from [\\w.]+ )?import .*$"
+  ],
+  "reporters": [
+    "console"
+  ],
+  "noTips": true
+}

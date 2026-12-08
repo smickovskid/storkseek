@@ -1,0 +1,241 @@
+/* Past sessions: a filter bar, day headings, one box per session holding its tab rows. */
+/* grid, not a flex column: flex items with overflow: hidden (the boxes) shrink below their content */
+.main {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-auto-rows: max-content; /* rows never shrink below their content on a tall page */
+  align-content: start;
+  gap: 12px;
+  padding: 16px;
+}
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+/* Primer TextInput with a leading visual, large size */
+.search {
+  flex: 1 1 320px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control-large-size);
+  padding: 0 12px;
+  background: var(--bgColor-default);
+  border: 1px solid var(--control-borderColor-rest);
+  border-radius: var(--borderRadius-medium);
+  color: var(--fgColor-muted);
+}
+.search:focus-within {
+  border-color: var(--focus-outlineColor);
+  outline: 1px solid var(--focus-outlineColor);
+}
+.search input {
+  flex: 1;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--text-body-size-medium);
+}
+.search input:focus-visible {
+  outline: none;
+}
+/* Primer SegmentedControl: a track holding buttons; the pressed one is the raised knob */
+.segments {
+  margin: 0;
+  min-inline-size: 0;
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  height: var(--control-large-size);
+  background: var(--controlTrack-bgColor-rest);
+  border: 1px solid var(--controlTrack-borderColor-rest);
+  border-radius: var(--borderRadius-medium);
+}
+.segments button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--borderRadius-medium);
+  background: none;
+  color: var(--controlTrack-fgColor-rest);
+  cursor: pointer;
+}
+.segments button:hover {
+  background: var(--controlTrack-bgColor-hover);
+}
+.segments [aria-pressed="true"] {
+  background: var(--controlKnob-bgColor-rest);
+  border-color: var(--controlKnob-borderColor-rest);
+  font-weight: var(--base-text-weight-semibold);
+}
+.day:not([hidden]) {
+  display: grid;
+  gap: 12px;
+}
+.dayHead {
+  display: flex;
+  gap: 12px;
+  margin: 4px 0 0;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+}
+/* the session card (SessionCard.module.css), wider and on the page background; two-class
+   selectors, so these win whichever of the two files loads first */
+.day .group {
+  background: var(--bgColor-default);
+}
+.group > .head {
+  flex-wrap: nowrap;
+  padding: 10px 16px;
+}
+.group[open] > .head {
+  border-bottom: 1px solid var(--borderColor-default);
+}
+.group .chev {
+  align-self: center;
+  margin-top: 0;
+}
+.name {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--text-body-size-large);
+  font-weight: var(--base-text-weight-semibold);
+}
+/* the session id after the client name, quieter */
+.sid {
+  margin-left: 8px;
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-normal);
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* status | title, url, why, error (the numbers are on the session head); the whole row opens the tab's page (.link::after) */
+.row {
+  position: relative;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 16px;
+  padding: 10px 16px;
+}
+.row:hover {
+  background: var(--control-transparent-bgColor-hover);
+}
+.row + .row {
+  border-top: 1px solid var(--borderColor-muted);
+}
+.status {
+  display: grid;
+  place-items: center;
+}
+.status svg {
+  width: 20px;
+  height: 20px;
+}
+.ok {
+  color: var(--fgColor-success);
+}
+.failed {
+  color: var(--fgColor-danger);
+}
+.open {
+  color: var(--fgColor-attention);
+}
+.unknown {
+  color: var(--fgColor-muted);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.what {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.link {
+  color: var(--fgColor-default);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: var(--base-text-weight-semibold);
+}
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  min-width: 0;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+}
+.url {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.error {
+  color: var(--fgColor-danger);
+  font-size: var(--text-body-size-small);
+  overflow-wrap: anywhere;
+}
+.note,
+.empty {
+  margin: 0;
+  padding: 12px 16px;
+  color: var(--fgColor-muted);
+}
+.empty {
+  text-align: center;
+}
+.more {
+  justify-self: center;
+}
+@media (max-width: 800px) {
+  .main {
+    padding: 8px;
+  }
+  /* session head: chevron + name on the first line, the rest wraps below */
+  .group > .head {
+    flex-wrap: wrap;
+  }
+  .name {
+    flex: 1 1 calc(100% - 32px);
+  }
+  .head > ul {
+    margin-left: 0;
+  }
+  .head > ul > li:first-child {
+    padding-left: 0;
+  }
+}

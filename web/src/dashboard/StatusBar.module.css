@@ -1,0 +1,37 @@
+.footer {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 16px; /* same inset as the header, so Kill browser lines up under the account button */
+  background: var(--bgColor-inset);
+  border-top: 1px solid var(--borderColor-default);
+}
+.grid {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 0;
+  min-height: 32px;
+  padding: 0 8px;
+}
+.grid > div + div {
+  border-left: 1px solid var(--borderColor-muted);
+}
+/* Kill browser at the right end; at the page's bottom edge its tooltip opens upward */
+.kill {
+  margin: 4px 0;
+}
+.footer .kill[aria-label]:is(:hover, :focus-visible)::after {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+@media (max-width: 800px) {
+  .grid {
+    padding: 4px 0;
+  }
+  .grid > div {
+    padding: 4px 14px;
+  }
+}

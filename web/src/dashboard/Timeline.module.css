@@ -1,0 +1,167 @@
+/* Playwright-trace-style timeline: ruler, call bars, filmstrip; a hover preview spills below. */
+.card {
+  position: relative;
+  z-index: 1; /* the hover preview floats over the panes below */
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+.card > h2 {
+  border-radius: var(--borderRadius-medium) var(--borderRadius-medium) 0 0;
+}
+.legend {
+  display: flex;
+  gap: 16px;
+  margin-left: auto;
+  color: var(--fgColor-muted);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-normal);
+}
+.legend > span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 4px;
+  margin-right: 6px;
+  vertical-align: middle;
+  border-radius: 2px;
+  background: var(--bgColor-neutral-emphasis);
+}
+.legend > .nav::before {
+  background: var(--bgColor-accent-emphasis);
+}
+.legend > .act::before {
+  background: var(--bgColor-done-emphasis);
+}
+.legend > .fail::before {
+  background: var(--bgColor-danger-emphasis);
+}
+.body {
+  position: relative;
+  margin: 0 16px;
+  padding: 8px 0 12px;
+  cursor: pointer;
+}
+.ruler,
+.lane {
+  position: relative;
+}
+.ruler {
+  height: 22px;
+  border-bottom: 1px solid var(--borderColor-muted);
+}
+.tick {
+  position: absolute;
+  bottom: 0;
+  padding: 0 0 4px 4px;
+  border-left: 1px solid var(--borderColor-default);
+  color: var(--fgColor-muted);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+  white-space: nowrap;
+}
+.lane {
+  height: 22px;
+  margin: 8px 0;
+  overflow: hidden;
+}
+/* label shows only where the bar is wide enough */
+.bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  box-sizing: border-box;
+  min-width: 2px;
+  overflow: hidden;
+  padding: 0 4px;
+  border-radius: var(--borderRadius-small);
+  background: var(--bgColor-neutral-emphasis);
+  color: var(--fgColor-onEmphasis);
+  font-family: var(--fontStack-monospace);
+  font-size: var(--text-body-size-small);
+  line-height: 22px;
+  text-align: center;
+  white-space: nowrap;
+}
+.bar.nav {
+  background: var(--bgColor-accent-emphasis);
+}
+.bar.act {
+  background: var(--bgColor-done-emphasis);
+}
+.bar.fail {
+  background: var(--bgColor-danger-emphasis);
+}
+/* a folded idle gap: a narrow bar however long the wait */
+.bar.idle {
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-muted);
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 4px;
+}
+.frame {
+  aspect-ratio: 16 / 10;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--borderColor-muted);
+  border-radius: var(--borderRadius-small);
+  background: var(--bgColor-inset);
+  cursor: pointer;
+}
+.frame img,
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--fgColor-accent);
+  pointer-events: none;
+}
+.preview {
+  position: absolute;
+  top: calc(100% - 4px);
+  width: 360px;
+  overflow: hidden;
+  border: 1px solid var(--overlay-borderColor);
+  border-radius: var(--borderRadius-medium);
+  background: var(--overlay-bgColor);
+  box-shadow: var(--shadow-floating-large);
+  pointer-events: none;
+}
+.preview img {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+/* History's Facts line under a frame: from the left, filling the row, cells left-aligned */
+.facts {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+}
+dialog .facts {
+  padding: 0;
+}
+.facts > ul {
+  margin-left: 0;
+}
+.facts > ul > li:first-child {
+  padding-left: 0;
+}
+.full {
+  display: block;
+  width: 100%;
+  max-height: 72dvh;
+  object-fit: contain;
+  background: var(--bgColor-inset);
+}

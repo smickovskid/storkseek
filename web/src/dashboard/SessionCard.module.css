@@ -1,0 +1,40 @@
+/* A session box: a <details> card whose <summary> head carries a chevron. Shared by the sidebar and the history page. */
+.card {
+  flex: none;
+  background: var(--bgColor-inset);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  list-style: none;
+  background: var(--bgColor-muted);
+}
+.head::-webkit-details-marker {
+  display: none;
+}
+.head:hover {
+  background: var(--control-transparent-bgColor-hover);
+}
+/* chevron at the right end of the title row (placement NN/g's accordion-icons study tested); points right when collapsed */
+.chev {
+  align-self: flex-start;
+  margin-top: 2px;
+  color: var(--fgColor-muted);
+  transition: transform 80ms;
+}
+.card:not([open]) .chev {
+  transform: rotate(-90deg);
+}
+.head:hover .chev {
+  color: var(--fgColor-default);
+}
+.head > em:last-child {
+  margin-left: auto;
+}

@@ -1,0 +1,30 @@
+# docker compose up -d, then connect an MCP client to http://localhost:8931/mcp. This file alone is enough:
+# Compose pulls the published image (the build context is only read when building). From a checkout,
+# docker compose up -d --build builds this source instead. Nothing to set locally. Behind your own
+# HTTPS proxy: in .env, PUBLIC_URL=https://your.domain, the proxy forwarding to port 8931.
+# Optional .env (never commit it): PUBLIC_URL, DASH_USER, DASH_PASSWORD, ALLOWED_HOSTS. With no
+# DASH_PASSWORD, the first start makes one: docker compose logs storkseek | grep "login made".
+services:
+  storkseek:
+    build: .
+    image: ghcr.io/smickovskid/storkseek-mcp:latest
+    container_name: storkseek
+    init: true
+    restart: unless-stopped
+    shm_size: 1gb
+    mem_limit: 3g
+    ports: ["8931:8931"]
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - profile:/data/profile
+      - files:/data/files
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8931/healthz', timeout=3)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+volumes:
+  profile:
+  files:

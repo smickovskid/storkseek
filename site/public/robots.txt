@@ -1,0 +1,6 @@
+# Every crawler, AI crawlers included, is welcome. A bot with no group of its own follows
+# this one (RFC 9309 2.2.1), so per-bot Allow groups would add nothing.
+User-agent: *
+Allow: /
+
+Sitemap: https://storkseek.com/sitemap-index.xml

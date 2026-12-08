@@ -1,0 +1,121 @@
+/* Primer Button: default, primary, danger, invisible. Also used on <a> and <summary> (import this module). */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--base-size-8);
+  height: var(--control-medium-size);
+  padding: 0 var(--control-medium-paddingInline-normal);
+  border: 1px solid var(--button-default-borderColor-rest);
+  border-radius: var(--borderRadius-medium);
+  background: var(--button-default-bgColor-rest);
+  color: var(--button-default-fgColor-rest);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: var(--button-default-shadow-resting);
+  transition: background-color 80ms;
+}
+.btn:hover {
+  background: var(--button-default-bgColor-hover);
+  border-color: var(--button-default-borderColor-hover);
+  text-decoration: none;
+}
+.btn:active {
+  background: var(--button-default-bgColor-active);
+}
+.primary {
+  background: var(--button-primary-bgColor-rest);
+  border-color: var(--button-primary-borderColor-rest);
+  color: var(--button-primary-fgColor-rest);
+}
+.primary:hover {
+  background: var(--button-primary-bgColor-hover);
+  border-color: var(--button-primary-borderColor-hover);
+}
+.danger {
+  color: var(--button-danger-fgColor-rest);
+}
+.danger:hover,
+.armed {
+  background: var(--button-danger-bgColor-hover);
+  border-color: var(--button-danger-borderColor-hover);
+  color: var(--button-danger-fgColor-hover);
+}
+.invisible {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--button-invisible-fgColor-rest);
+}
+.invisible:hover {
+  background: var(--button-invisible-bgColor-hover);
+  border-color: transparent;
+}
+.btn:disabled {
+  cursor: default;
+  background: var(--button-default-bgColor-disabled);
+  border-color: var(--button-default-borderColor-disabled);
+  color: var(--button-default-fgColor-disabled);
+  box-shadow: none;
+}
+.primary:disabled {
+  background: var(--button-primary-bgColor-disabled);
+  border-color: var(--button-primary-borderColor-disabled);
+  color: var(--button-primary-fgColor-disabled);
+}
+/* Primer IconButton: square; the aria-label is the tooltip (Primer tooltip tokens), shown under the button and
+   right-aligned to it so it stays inside a card that clips overflow */
+.iconOnly {
+  position: relative;
+  flex: none;
+  width: var(--control-medium-size);
+  padding: 0;
+}
+/* every icon button has the same default box (border, hover, active, disabled); a variant only colours the icon.
+   Danger keeps the box on hover and while armed (no red fill); the tooltip carries the confirm prompt. */
+.accent {
+  color: var(--fgColor-accent);
+}
+.iconOnly.danger {
+  color: var(--fgColor-danger);
+}
+.iconOnly.danger:not(:disabled):hover,
+.iconOnly.armed {
+  background: var(--button-default-bgColor-hover);
+  border-color: var(--button-default-borderColor-hover);
+  color: var(--fgColor-danger);
+}
+.iconOnly.danger:disabled {
+  color: var(--button-default-fgColor-disabled);
+}
+.iconOnly[aria-label]:is(:hover, :focus-visible)::after {
+  content: attr(aria-label);
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 10;
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* the tooltip look, for the icon button's tooltip and for any element given .tooltip */
+.iconOnly[aria-label]:is(:hover, :focus-visible)::after,
+.tooltip {
+  padding: 4px 8px;
+  border-radius: var(--borderRadius-medium);
+  background: var(--tooltip-bgColor);
+  color: var(--tooltip-fgColor);
+  font-size: var(--text-body-size-small);
+  font-weight: var(--base-text-weight-normal);
+}
+@media (max-width: 800px) {
+  .btn {
+    height: 40px;
+  }
+  .iconOnly {
+    width: 40px;
+  }
+}

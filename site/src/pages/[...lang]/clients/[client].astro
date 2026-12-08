@@ -1,0 +1,24 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Sections from '../../../components/Sections.astro';
+import { dict, langParam, localePath, LOCALES, type Locale } from '../../../i18n';
+
+export const getStaticPaths = () =>
+  LOCALES.flatMap((lang) =>
+    dict[lang].clients.map((c) => ({ params: { lang: langParam(lang), client: c.slug }, props: { lang, slug: c.slug } })),
+  );
+
+const { lang, slug } = Astro.props as { lang: Locale; slug: string };
+const t = dict[lang];
+const c = t.clients.find((x) => x.slug === slug)!;
+---
+<Base lang={lang} title={c.title} description={c.description} path={`/clients/${slug}/`}>
+  <div class="prose">
+    <h1>{c.h1}</h1>
+    <Sections lang={lang} sections={c.sections} />
+    <h2>{t.clientPage.otherClients}</h2>
+    <ul>
+      {t.clients.filter((x) => x.slug !== slug).map((x) => <li><a href={localePath(lang, `/clients/${x.slug}/`)}>{x.name}</a></li>)}
+    </ul>
+  </div>
+</Base>

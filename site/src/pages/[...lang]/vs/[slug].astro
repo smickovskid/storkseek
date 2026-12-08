@@ -1,0 +1,19 @@
+---
+import Base from '../../../layouts/Base.astro';
+import Sections from '../../../components/Sections.astro';
+import { dict, langParam, LOCALES, type Locale } from '../../../i18n';
+
+export const getStaticPaths = () =>
+  LOCALES.flatMap((lang) =>
+    dict[lang].vs.map((v) => ({ params: { lang: langParam(lang), slug: v.slug }, props: { lang, slug: v.slug } })),
+  );
+
+const { lang, slug } = Astro.props as { lang: Locale; slug: string };
+const v = dict[lang].vs.find((x) => x.slug === slug)!;
+---
+<Base lang={lang} title={v.title} description={v.description} path={`/vs/${slug}/`}>
+  <div class="prose">
+    <h1>{v.h1}</h1>
+    <Sections lang={lang} sections={v.sections} />
+  </div>
+</Base>

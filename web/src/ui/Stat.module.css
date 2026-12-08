@@ -1,0 +1,51 @@
+/* Labelled numbers: muted label, default-colour value, muted unit. */
+.lab {
+  display: block;
+  font-size: var(--text-body-size-small);
+  line-height: 1;
+  color: var(--fgColor-muted);
+}
+.num {
+  font-weight: var(--base-text-weight-semibold);
+  line-height: 1;
+}
+.num i {
+  font-style: normal;
+  font-weight: 400;
+  color: var(--fgColor-muted);
+  margin-left: 2px;
+}
+.bar {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 0 16px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.bar .num {
+  font-size: var(--text-body-size-small);
+}
+.tile {
+  display: grid;
+  gap: 8px;
+  padding: 12px 20px;
+  min-width: 0;
+}
+.tile .num {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-body-size-large);
+}
+.bad {
+  color: var(--hi-fg);
+}
+.stale {
+  color: var(--med-fg);
+}
+.wait {
+  color: var(--fgColor-muted);
+  font-weight: 400;
+}

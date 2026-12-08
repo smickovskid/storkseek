@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="96" viewBox="0 7 128 74">
+  <title>Empty files</title>
+  <g fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M42 12h32l16 16v44a4 4 0 0 1-4 4H42a4 4 0 0 1-4-4V16a4 4 0 0 1 4-4ZM74 12v16h16M64 36v21m-8-8 8 8 8-8"/>
+    <path opacity=".45" d="M52 62v3h24v-3"/>
+  </g>
+</svg>

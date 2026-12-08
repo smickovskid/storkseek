@@ -1,0 +1,35 @@
+{
+  "name": "storkseek-web",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=26.14.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -p . && vite build",
+    "test": "vitest run",
+    "lint": "biome lint .",
+    "format:check": "biome format .",
+    "typecheck": "tsc -p . --noEmit"
+  },
+  "dependencies": {
+    "@primer/primitives": "11.10.0",
+    "@solidjs/web": "2.0.4",
+    "solid-js": "2.0.4"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@solidjs/vite-plugin": "3.0.1",
+    "aislop": "0.22.1",
+    "jsdom": "31.0.1",
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  },
+  "overrides": {
+    "aislop": {
+      "tar": "8.1.0"
+    }
+  }
+}

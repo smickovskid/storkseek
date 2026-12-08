@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import { dict, localePaths, type Locale } from '../../i18n';
+import { site } from '../../data/site';
+
+export const getStaticPaths = localePaths;
+
+const { lang } = Astro.props as { lang: Locale };
+const t = dict[lang].contact;
+---
+<Base lang={lang} title={t.title} description={t.description} path="/contact/">
+  <div class="prose">
+    <h1>{t.h1}</h1>
+    <Fragment set:html={t.html.replace('{repo}', site.repo)} />
+  </div>
+</Base>

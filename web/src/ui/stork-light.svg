@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 120">
+  <title>Storkseek</title>
+  <path fill="#ac402e" d="M32 58h6l-7 24-18 9 5 7-4 3-9-12 21-11Z"/>
+  <path fill="#cc4a30" d="M46 58h6l5 41h12v5H52Z"/>
+  <path fill="#f7f6ee" stroke="#727871" stroke-width="3" stroke-linejoin="round"
+        d="m7 61 23-23h17l6-26h16l2 12h-6l-5 27-15 14H29l-11 7Z"/>
+  <path fill="#262b30" d="m7 61 12-12h21L22 66l-4 6Z"/>
+  <path fill="#d55235" d="m69 12 25 12H68Z"/>
+  <circle fill="#262b30" cx="63.5" cy="17.8" r="1.7"/>
+</svg>

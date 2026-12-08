@@ -1,0 +1,129 @@
+/* Layout like the Playwright trace viewer, in Primer boxes: tab list | header card, live view, inspector. */
+.main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 354px minmax(0, 1fr);
+  gap: 8px;
+  padding: 8px;
+  min-height: 0;
+}
+.focus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) minmax(120px, 30%);
+  row-gap: 8px;
+  min-height: 0;
+  min-width: 0;
+}
+.noInspector {
+  grid-template-rows: minmax(0, 1fr) 0;
+}
+/* parent card: the tab's header, tool calls and screen in one box; the inspector sits below it */
+.panel {
+  display: grid;
+  grid-template-rows: auto minmax(160px, 1fr);
+  gap: 8px;
+  min-height: 0;
+  padding: 0 8px 8px;
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+.noInspector .inspectorPart {
+  visibility: hidden;
+  overflow: hidden;
+}
+@media (max-width: 800px) {
+  .main {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+  .focus {
+    grid-template-rows: auto minmax(240px, 40dvh);
+  }
+  .noInspector {
+    grid-template-rows: auto 0;
+  }
+  .panel {
+    grid-template-rows: auto minmax(240px, 45dvh);
+  }
+  .noInspector .panel {
+    grid-template-rows: auto minmax(240px, 60dvh);
+  }
+}
+/* Middle row of the focus column: tool calls card | screen card */
+.stage {
+  display: grid;
+  grid-template-columns: 503px minmax(0, 1fr);
+  gap: 8px;
+  min-height: 0;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  border-radius: var(--borderRadius-medium);
+}
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  min-height: 40px;
+  padding: 0 12px;
+  flex: none;
+  background: var(--bgColor-muted);
+  border-bottom: 1px solid var(--borderColor-default);
+  font-size: var(--text-body-size-medium);
+  font-weight: var(--base-text-weight-semibold);
+}
+/* the address field: lock (https) and url in a rounded box; after it the tab's icon buttons */
+.addr {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: var(--borderRadius-medium);
+  background: var(--bgColor-default);
+  border: 1px solid var(--borderColor-default);
+  color: var(--fgColor-default);
+  font-weight: 400;
+  font-size: var(--text-body-size-small);
+}
+.addr svg {
+  color: var(--fgColor-muted);
+}
+.addr span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.screen {
+  background: var(--bgColor-inset);
+}
+.screenBody {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+.badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  box-shadow: var(--shadow-resting-small);
+}
+@media (max-width: 800px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+}

@@ -1,0 +1,18 @@
+---
+// Prose sections from the dictionary: an h2, then either an ordered list of steps or an html block.
+import { withBase, type Locale } from '../i18n';
+import type { Section } from '../i18n/types';
+import { fillBench } from '../data/results';
+import ClientTabs from './ClientTabs.astro';
+
+export interface Props { lang: Locale; sections: readonly Section[] }
+const { lang, sections } = Astro.props;
+const html = (s: string) => fillBench(withBase(s, lang));
+---
+{sections.map((s) => (
+  <>
+    <h2>{s.h2}</h2>
+    {s.steps ? <ol class="setup">{s.steps.map((step) => <li set:html={html(step)} />)}</ol> : <Fragment set:html={html(s.html ?? '')} />}
+    {s.clientTabs && <ClientTabs lang={lang} />}
+  </>
+))}

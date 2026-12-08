@@ -1,0 +1,117 @@
+.header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0 16px;
+  background: var(--bgColor-inset);
+  border-bottom: 1px solid var(--borderColor-default);
+  flex-wrap: wrap;
+}
+.brand {
+  margin: 0 12px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: var(--text-title-size-large);
+  font-weight: var(--base-text-weight-semibold);
+  letter-spacing: -0.02em;
+}
+.brand img {
+  width: 32px;
+  height: 40px;
+  flex: none;
+}
+/* Primer UnderlineNav-like page links; the current page is a filled pill */
+.nav {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  padding-left: 12px;
+  border-left: 1px solid var(--borderColor-default);
+}
+.nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: var(--control-medium-size);
+  padding: 0 12px;
+  border-radius: var(--borderRadius-medium);
+  color: var(--fgColor-muted);
+  font-weight: var(--base-text-weight-medium);
+}
+.nav a:hover {
+  background: var(--control-transparent-bgColor-hover);
+  color: var(--fgColor-default);
+  text-decoration: none;
+}
+.nav a[aria-current="page"] {
+  background: var(--control-bgColor-active);
+  color: var(--fgColor-default);
+  font-weight: var(--base-text-weight-semibold);
+}
+/* round account button, Primer avatar size 40, 20px glyph */
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid var(--borderColor-default);
+  border-radius: 50%;
+  background: var(--bgColor-neutral-muted);
+  color: var(--fgColor-muted);
+  cursor: pointer;
+}
+.avatar svg {
+  width: 20px;
+  height: 20px;
+}
+.avatar:hover {
+  color: var(--fgColor-default);
+  border-color: var(--borderColor-emphasis);
+}
+.avatar:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: 2px;
+}
+/* Primer ActionMenu look, pinned under the account button (header is 64px, 48px on narrow screens).
+   display only while open: an author display rule would override the UA's [popover] hiding */
+.menu {
+  position: fixed;
+  inset: 60px 16px auto auto;
+  margin: 0;
+  min-width: 180px;
+  padding: 8px;
+  background: var(--overlay-bgColor);
+  border: 1px solid var(--overlay-borderColor);
+  border-radius: var(--borderRadius-large);
+  box-shadow: var(--shadow-floating-small);
+  color: var(--fgColor-default);
+}
+.menu:popover-open {
+  display: grid;
+  gap: 2px;
+}
+.menu > :is(a, button) {
+  justify-content: flex-start;
+  width: 100%;
+}
+@media (max-width: 800px) {
+  .header {
+    min-height: 48px;
+  }
+  /* the page links get their own row under logo and account button */
+  .brand {
+    flex: 1;
+  }
+  .nav {
+    order: 1;
+    flex-basis: 100%;
+    padding: 0 0 8px;
+    border-left: 0;
+  }
+  .menu {
+    top: 44px;
+  }
+}

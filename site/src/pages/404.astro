@@ -1,0 +1,12 @@
+---
+import Base from '../layouts/Base.astro';
+import { dict } from '../i18n';
+
+const t = dict.en.notFound;
+---
+<Base lang="en" title={t.title} noindex>
+  <div class="prose">
+    <h1>{t.h1}</h1>
+    <p>{t.body} <a href="/">{t.home}</a></p>
+  </div>
+</Base>

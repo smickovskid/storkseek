@@ -1,0 +1,98 @@
+@import "./tokens.css";
+/* Element defaults for the whole app. Native inputs are styled here once, as Primer's TextInput/Select/Checkbox. */
+* {
+  box-sizing: border-box;
+}
+html {
+  scrollbar-color: var(--borderColor-default) transparent;
+}
+[data-color-mode="light"] .stork-logo {
+  content: url("../ui/stork-light.svg");
+}
+::selection {
+  background: var(--bgColor-accent-muted);
+}
+::placeholder {
+  color: var(--control-fgColor-placeholder);
+  opacity: 1;
+}
+a {
+  color: var(--fgColor-link);
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}
+:focus-visible {
+  outline: 2px solid var(--focus-outlineColor);
+  outline-offset: -2px;
+}
+body {
+  margin: 0;
+  background: var(--bgColor-inset);
+  color: var(--fgColor-default);
+  font: var(--text-body-shorthand-medium);
+  font-variant-numeric: tabular-nums;
+}
+#root {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+dl,
+dd {
+  margin: 0;
+}
+input:not([type="checkbox"]),
+select {
+  height: var(--control-small-size);
+  padding: 0 var(--control-medium-paddingInline-condensed);
+  min-width: 0;
+  max-width: 100%;
+  background: var(--bgColor-default);
+  color: var(--control-fgColor-rest);
+  border: 1px solid var(--control-borderColor-rest);
+  border-radius: var(--borderRadius-medium);
+  font-size: var(--text-body-size-small);
+}
+input:focus-visible,
+select:focus-visible {
+  outline-offset: -1px;
+  border-color: var(--focus-outlineColor);
+}
+input[type="checkbox"] {
+  accent-color: var(--control-checked-bgColor-rest);
+  margin: 0;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+td,
+th {
+  padding: 4px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--borderColor-muted);
+}
+th {
+  position: sticky;
+  top: 0;
+  /* opaque (sticky over scrolling rows) and darker than --bgColor-muted, which sits too close to the row background */
+  background: var(--control-bgColor-active);
+  font-weight: var(--base-text-weight-semibold);
+  color: var(--fgColor-default);
+  border-bottom-color: var(--borderColor-default);
+}
+@media (max-width: 800px) {
+  #root {
+    height: auto;
+    min-height: 100dvh;
+  }
+}

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en" data-light-theme="light" data-dark-theme="dark">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>(() => { let t = null; try { t = localStorage.getItem('theme'); } catch {}
+  document.documentElement.dataset.colorMode = t || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); })();</script>
+<title>Storkseek · log in</title>
+<link rel="icon" type="image/svg+xml" href="./src/ui/stork-light.svg">
+<link rel="stylesheet" href="/src/styles/login.css">
+<body>
+<!-- No action: the form posts back to this URL, so ?next= reaches the server unchanged. -->
+<form method="post">
+  <h1 class="brand"><img class="stork-logo" src="./src/ui/stork.png" alt="">Storkseek</h1>
+  <p id="wrong" role="alert" hidden>Wrong username or password. Try again.</p>
+  <label>Username <input name="username" autocomplete="username" autocapitalize="none" required autofocus></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button>Log in</button>
+</form>
+<script>document.getElementById("wrong").hidden = !new URLSearchParams(location.search).has("bad");</script>
+</body>
+</html>

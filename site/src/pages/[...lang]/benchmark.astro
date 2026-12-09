@@ -72,6 +72,7 @@ const siteTools = (p: string) => toolOrder.filter((tool) => llm[p][tool]);
         ))}
       </table>
     </div>
+    {agents.some(([p]) => p === 'codex') && <p class="bench-note">{t.hostedNote}</p>}
 
     <h2>{t.sitesH}</h2>
     <p class="bench-note">{t.sitesNote.replace('{runs}', runs)}</p>

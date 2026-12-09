@@ -476,6 +476,8 @@ export const en = {
     chartNote: 'Mean over {runs}.',
     sitesH: 'Results per site',
     sitesNote: 'Correct answers out of {runs}. Hover a site for the question.',
+    hostedNote:
+      "Codex web search runs on OpenAI's servers: the page is fetched from there, not from the machine running the benchmark, and only result titles and snippets reach the agent's log.",
     cols: {
       tool: 'Tool',
       site: 'Site',

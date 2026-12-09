@@ -9,6 +9,10 @@ export const toolOrder = ['curl', 'builtin', 'playwright', 'devtools', 'playwrig
 export const providers = [
   ['claude', 'Claude Code'],
   ['codex', 'Codex'],
+  ['opencode-deepseek', 'opencode + DeepSeek V4.1 Flash'],
+  ['opencode-kimi', 'opencode + Kimi K3.1 Pro'],
+  ['opencode-glm', 'opencode + GLM-5.3-Flash'],
+  ['pi-deepseek', 'pi + DeepSeek V4.1 Flash'],
 ] as const;
 
 const names: Record<string, string> = {
@@ -18,9 +22,15 @@ const names: Record<string, string> = {
   devtools: 'Chrome DevTools MCP',
   storkseek: 'Storkseek',
 };
-/** Display name; the built-in web tool depends on the agent. */
+/** Display name; the built-in web tool depends on the agent. Codex web search is OpenAI-hosted. */
 export const name = (tool: string, provider = 'claude') =>
-  tool === 'builtin' ? (provider === 'codex' ? 'Codex web search' : 'WebFetch') : (names[tool] ?? tool);
+  tool !== 'builtin'
+    ? (names[tool] ?? tool)
+    : provider === 'codex'
+      ? "Codex web search · runs on OpenAI's servers"
+      : provider.startsWith('opencode')
+        ? 'opencode webfetch'
+        : 'WebFetch';
 
 export const pct = (x: number) => Math.round(Math.max(0, Math.min(1, x)) * 100);
 
@@ -45,8 +55,9 @@ export const agents = providers
       .sort((a, b) => b.mean - a.mean),
   }));
 
-/** The agents with results, as words: "Claude Code" or "Claude Code and Codex". */
-export const agentNames = agents.map((a) => a.label).join(' and ');
+/** The agents with results, as words: "Claude Code", "Claude Code and Codex", "A, B and C". */
+const labels = agents.map((a) => a.label);
+export const agentNames = labels.length > 1 ? `${labels.slice(0, -1).join(', ')} and ${labels.at(-1)}` : (labels[0] ?? '');
 
 type Scored = Summary & { byCategory: Record<string, Summary> };
 const scored = data.llm as Record<string, Record<string, Scored>>;

@@ -1137,6 +1137,2201 @@
     ],
     "wrong": 0
    }
+  },
+  "opencode-deepseek": {
+   "builtin": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.2322,
+       0.6374
+      ],
+      "max": 0.4348,
+      "mean": 0.4348,
+      "min": 0.4348,
+      "perRun": [
+       [
+        10.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.4713,
+     0.7919
+    ],
+    "flips": [],
+    "max": 0.6316,
+    "mean": 0.6316,
+    "min": 0.6316,
+    "notAttempted": 13,
+    "offTool": 0,
+    "perRun": [
+     [
+      24.0,
+      38
+     ]
+    ],
+    "wrong": 1
+   },
+   "curl": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.5597,
+       0.9186
+      ],
+      "max": 0.7391,
+      "mean": 0.7391,
+      "min": 0.7391,
+      "perRun": [
+       [
+        17.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.7245,
+     0.9597
+    ],
+    "flips": [],
+    "max": 0.8421,
+    "mean": 0.8421,
+    "min": 0.8421,
+    "notAttempted": 5,
+    "offTool": 0,
+    "perRun": [
+     [
+      32.0,
+      38
+     ]
+    ],
+    "wrong": 1
+   },
+   "devtools": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.7319,
+       1.0
+      ],
+      "max": 0.8696,
+      "mean": 0.8696,
+      "min": 0.8696,
+      "perRun": [
+       [
+        20.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.8347,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9211,
+    "mean": 0.9211,
+    "min": 0.9211,
+    "notAttempted": 3,
+    "offTool": 0,
+    "perRun": [
+     [
+      35.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "none": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "flips": [],
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "notAttempted": 38,
+    "offTool": 0,
+    "perRun": [
+     [
+      0.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.4092,
+       0.8082
+      ],
+      "max": 0.6087,
+      "mean": 0.6087,
+      "min": 0.6087,
+      "perRun": [
+       [
+        14.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.5929,
+     0.8807
+    ],
+    "flips": [],
+    "max": 0.7368,
+    "mean": 0.7368,
+    "min": 0.7368,
+    "notAttempted": 10,
+    "offTool": 0,
+    "perRun": [
+     [
+      28.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright_headed": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.8732,
+       1.0
+      ],
+      "max": 0.9565,
+      "mean": 0.9565,
+      "min": 0.9565,
+      "perRun": [
+       [
+        22.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.9227,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9737,
+    "mean": 0.9737,
+    "min": 0.9737,
+    "notAttempted": 1,
+    "offTool": 0,
+    "perRun": [
+     [
+      37.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "storkseek": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        23.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "flips": [],
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "notAttempted": 0,
+    "offTool": 0,
+    "perRun": [
+     [
+      38.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   }
+  },
+  "opencode-glm": {
+   "builtin": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.3176,
+       0.7259
+      ],
+      "max": 0.5217,
+      "mean": 0.5217,
+      "min": 0.5217,
+      "perRun": [
+       [
+        12.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.2674,
+       0.9326
+      ],
+      "max": 0.6,
+      "mean": 0.6,
+      "min": 0.6,
+      "perRun": [
+       [
+        3.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.484,
+     0.7791
+    ],
+    "flips": [],
+    "max": 0.6316,
+    "mean": 0.6316,
+    "min": 0.6316,
+    "notAttempted": 14,
+    "offTool": 0,
+    "perRun": [
+     [
+      24.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "curl": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.5076,
+       0.8837
+      ],
+      "max": 0.6957,
+      "mean": 0.6957,
+      "min": 0.6957,
+      "perRun": [
+       [
+        16.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.6904,
+     0.9412
+    ],
+    "flips": [],
+    "max": 0.8158,
+    "mean": 0.8158,
+    "min": 0.8158,
+    "notAttempted": 6,
+    "offTool": 0,
+    "perRun": [
+     [
+      31.0,
+      38
+     ]
+    ],
+    "wrong": 1
+   },
+   "devtools": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.3626,
+       0.7678
+      ],
+      "max": 0.5652,
+      "mean": 0.5652,
+      "min": 0.5652,
+      "perRun": [
+       [
+        13.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.5929,
+     0.8807
+    ],
+    "flips": [],
+    "max": 0.7368,
+    "mean": 0.7368,
+    "min": 0.7368,
+    "notAttempted": 10,
+    "offTool": 0,
+    "perRun": [
+     [
+      28.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "none": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.0,
+     0.0773
+    ],
+    "flips": [],
+    "max": 0.0263,
+    "mean": 0.0263,
+    "min": 0.0263,
+    "notAttempted": 34,
+    "offTool": 0,
+    "perRun": [
+     [
+      1.0,
+      38
+     ]
+    ],
+    "wrong": 3
+   },
+   "playwright": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.2322,
+       0.6374
+      ],
+      "max": 0.4348,
+      "mean": 0.4348,
+      "min": 0.4348,
+      "perRun": [
+       [
+        10.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.501,
+     0.8148
+    ],
+    "flips": [],
+    "max": 0.6579,
+    "mean": 0.6579,
+    "min": 0.6579,
+    "notAttempted": 13,
+    "offTool": 0,
+    "perRun": [
+     [
+      25.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright_headed": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.7319,
+       1.0
+      ],
+      "max": 0.8696,
+      "mean": 0.8696,
+      "min": 0.8696,
+      "perRun": [
+       [
+        20.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.8347,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9211,
+    "mean": 0.9211,
+    "min": 0.9211,
+    "notAttempted": 2,
+    "offTool": 0,
+    "perRun": [
+     [
+      35.0,
+      38
+     ]
+    ],
+    "wrong": 1
+   },
+   "storkseek": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        23.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "flips": [],
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "notAttempted": 0,
+    "offTool": 0,
+    "perRun": [
+     [
+      38.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   }
+  },
+  "opencode-kimi": {
+   "builtin": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.1918,
+       0.5908
+      ],
+      "max": 0.3913,
+      "mean": 0.3913,
+      "min": 0.3913,
+      "perRun": [
+       [
+        9.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.5284,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.4201,
+     0.7378
+    ],
+    "flips": [],
+    "max": 0.5789,
+    "mean": 0.5789,
+    "min": 0.5789,
+    "notAttempted": 14,
+    "offTool": 0,
+    "perRun": [
+     [
+      22.0,
+      38
+     ]
+    ],
+    "wrong": 2
+   },
+   "curl": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.5597,
+       0.9186
+      ],
+      "max": 0.7391,
+      "mean": 0.7391,
+      "min": 0.7391,
+      "perRun": [
+       [
+        17.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.7245,
+     0.9597
+    ],
+    "flips": [],
+    "max": 0.8421,
+    "mean": 0.8421,
+    "min": 0.8421,
+    "notAttempted": 6,
+    "offTool": 0,
+    "perRun": [
+     [
+      32.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "devtools": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.4092,
+       0.8082
+      ],
+      "max": 0.6087,
+      "mean": 0.6087,
+      "min": 0.6087,
+      "perRun": [
+       [
+        14.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.6247,
+     0.9016
+    ],
+    "flips": [],
+    "max": 0.7632,
+    "mean": 0.7632,
+    "min": 0.7632,
+    "notAttempted": 9,
+    "offTool": 0,
+    "perRun": [
+     [
+      29.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "none": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.1268
+      ],
+      "max": 0.0435,
+      "mean": 0.0435,
+      "min": 0.0435,
+      "perRun": [
+       [
+        1.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.0,
+     0.0773
+    ],
+    "flips": [],
+    "max": 0.0263,
+    "mean": 0.0263,
+    "min": 0.0263,
+    "notAttempted": 37,
+    "offTool": 0,
+    "perRun": [
+     [
+      1.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.5076,
+       0.8837
+      ],
+      "max": 0.6957,
+      "mean": 0.6957,
+      "min": 0.6957,
+      "perRun": [
+       [
+        16.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.6904,
+     0.9412
+    ],
+    "flips": [],
+    "max": 0.8158,
+    "mean": 0.8158,
+    "min": 0.8158,
+    "notAttempted": 7,
+    "offTool": 0,
+    "perRun": [
+     [
+      31.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright_headed": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.8732,
+       1.0
+      ],
+      "max": 0.9565,
+      "mean": 0.9565,
+      "min": 0.9565,
+      "perRun": [
+       [
+        22.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.9227,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9737,
+    "mean": 0.9737,
+    "min": 0.9737,
+    "notAttempted": 1,
+    "offTool": 0,
+    "perRun": [
+     [
+      37.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "storkseek": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        23.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "flips": [],
+    "max": 1.0,
+    "mean": 1.0,
+    "min": 1.0,
+    "notAttempted": 0,
+    "offTool": 0,
+    "perRun": [
+     [
+      38.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   }
+  },
+  "pi-deepseek": {
+   "curl": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.3626,
+       0.7678
+      ],
+      "max": 0.5652,
+      "mean": 0.5652,
+      "min": 0.5652,
+      "perRun": [
+       [
+        13.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.5929,
+     0.8807
+    ],
+    "flips": [],
+    "max": 0.7368,
+    "mean": 0.7368,
+    "min": 0.7368,
+    "notAttempted": 9,
+    "offTool": 0,
+    "perRun": [
+     [
+      28.0,
+      38
+     ]
+    ],
+    "wrong": 1
+   },
+   "devtools": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.1918,
+       0.5908
+      ],
+      "max": 0.3913,
+      "mean": 0.3913,
+      "min": 0.3913,
+      "perRun": [
+       [
+        9.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.4713,
+     0.7919
+    ],
+    "flips": [],
+    "max": 0.6316,
+    "mean": 0.6316,
+    "min": 0.6316,
+    "notAttempted": 14,
+    "offTool": 0,
+    "perRun": [
+     [
+      24.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "none": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       0.0,
+       0.0
+      ],
+      "max": 0.0,
+      "mean": 0.0,
+      "min": 0.0,
+      "perRun": [
+       [
+        0.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.0,
+     0.0
+    ],
+    "flips": [],
+    "max": 0.0,
+    "mean": 0.0,
+    "min": 0.0,
+    "notAttempted": 38,
+    "offTool": 0,
+    "perRun": [
+     [
+      0.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "playwright": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.0814,
+       0.4403
+      ],
+      "max": 0.2609,
+      "mean": 0.2609,
+      "min": 0.2609,
+      "perRun": [
+       [
+        6.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       0.4494,
+       1.0
+      ],
+      "max": 0.8,
+      "mean": 0.8,
+      "min": 0.8,
+      "perRun": [
+       [
+        4.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.3567,
+     0.696
+    ],
+    "flips": [],
+    "max": 0.5263,
+    "mean": 0.5263,
+    "min": 0.5263,
+    "notAttempted": 17,
+    "offTool": 0,
+    "perRun": [
+     [
+      20.0,
+      38
+     ]
+    ],
+    "wrong": 1
+   },
+   "playwright_headed": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.7319,
+       1.0
+      ],
+      "max": 0.8696,
+      "mean": 0.8696,
+      "min": 0.8696,
+      "perRun": [
+       [
+        20.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.8347,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9211,
+    "mean": 0.9211,
+    "min": 0.9211,
+    "notAttempted": 3,
+    "offTool": 0,
+    "perRun": [
+     [
+      35.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   },
+   "storkseek": {
+    "byCategory": {
+     "antibot": {
+      "ci": [
+       0.8732,
+       1.0
+      ],
+      "max": 0.9565,
+      "mean": 0.9565,
+      "min": 0.9565,
+      "perRun": [
+       [
+        22.0,
+        23
+       ]
+      ]
+     },
+     "js": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "long": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     },
+     "plain": {
+      "ci": [
+       1.0,
+       1.0
+      ],
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0,
+      "perRun": [
+       [
+        5.0,
+        5
+       ]
+      ]
+     }
+    },
+    "ci": [
+     0.9227,
+     1.0
+    ],
+    "flips": [],
+    "max": 0.9737,
+    "mean": 0.9737,
+    "min": 0.9737,
+    "notAttempted": 1,
+    "offTool": 0,
+    "perRun": [
+     [
+      37.0,
+      38
+     ]
+    ],
+    "wrong": 0
+   }
   }
  },
  "pacing": {
@@ -1180,6 +3375,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "INCORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "INCORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -1277,6 +3561,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "INCORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "INCORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "INCORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "Which airport does Booking.com name as nearest to Hotel Monge in Paris, and how far is it?",
@@ -1338,6 +3711,95 @@
      "builtin": [
       "NOT_ATTEMPTED"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "INCORRECT"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -1435,6 +3897,95 @@
      "storkseek": [
       "NOT_ATTEMPTED"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "INCORRECT"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "NOT_ATTEMPTED"
+     ]
     }
    },
    "question": "What is the empty weight of the YETI Rambler Pour Over per the product highlights?",
@@ -1496,6 +4047,95 @@
      "builtin": [
       "NOT_ATTEMPTED"
      ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "NOT_ATTEMPTED"
      ],
@@ -1593,6 +4233,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "Which genes does the description of ENA sequence BN000065 name?",
@@ -1654,6 +4383,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "NOT_ATTEMPTED"
      ],
@@ -1751,6 +4569,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "For what purposes does example.com say you should avoid relying on it?",
@@ -1830,6 +4737,95 @@
      "storkseek": [
       "NOT_ATTEMPTED"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "What time does check-in start at Hotel Monge, Paris, per its Expedia page?",
@@ -1905,6 +4901,95 @@
      ],
      "playwright_headed": [
       "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
      ],
      "storkseek": [
       "CORRECT"
@@ -2044,6 +5129,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "What mission statement does Canonical list on its Glassdoor overview?",
@@ -2105,6 +5279,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -2202,6 +5465,95 @@
      "storkseek": [
       "NOT_ATTEMPTED"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "In what year was the building of this flat on Calle de Santa Brígida built, per the listing features?",
@@ -2268,6 +5620,95 @@
      ],
      "devtools": [
       "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
      ],
      "none": [
       "NOT_ATTEMPTED"
@@ -2360,6 +5801,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "What full street address (including mail stop) does the Investing.com Apple company profile list?",
@@ -2439,6 +5969,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "INCORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "In the left-pad readme shown on jsDelivr, which issue number is cited about characters with code points outside the BMP?",
@@ -2500,6 +6119,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "NOT_ATTEMPTED"
      ],
@@ -2597,6 +6305,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "Which crawler does the MDN Retry-After page name as honoring the Retry-After header?",
@@ -2669,6 +6466,95 @@
      ],
      "playwright": [
       "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "INCORRECT"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "INCORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
      ],
      "playwright_headed": [
       "CORRECT"
@@ -2755,6 +6641,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "CORRECT"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "CORRECT"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "What does the deprecation author message on the left-pad npm package page tell users to use instead?",
@@ -2816,6 +6791,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -2913,6 +6977,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "In the Python 3.13 Built-in Types docs, what is the lowest integer string conversion digit limit that can be configured?",
@@ -2992,6 +7145,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "How many bytes of randomness do the Python 3.13 secrets docs say were believed sufficient as of 2015?",
@@ -3055,6 +7297,95 @@
      ],
      "curl": [
       "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
      ],
      "devtools": [
       "NOT_ATTEMPTED"
@@ -3150,6 +7481,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "Under what license does the author say Camouflare is released?",
@@ -3211,6 +7631,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "INCORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -3308,6 +7817,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "What street address is given for editor Julian Reschke (greenbytes GmbH) in the Authors' Addresses of RFC 9110?",
@@ -3387,6 +7985,95 @@
      "storkseek": [
       "NOT_ATTEMPTED"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "Per the Sephora ingredients section for LANEIGE Lip Sleeping Mask, which oil and butters help nourish and deliver lasting moisture?",
@@ -3448,6 +8135,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "NOT_ATTEMPTED"
      ],
@@ -3545,6 +8321,95 @@
      "storkseek": [
       "NOT_ATTEMPTED"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "NOT_ATTEMPTED"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "How many rooms does Hotel Monge in Paris have, per its description?",
@@ -3624,6 +8489,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "Who is the author of the Upwork article \"Web Design and Development: Meanings and Differences\"?",
@@ -3685,6 +8639,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "NOT_ATTEMPTED"
      ],
@@ -3782,6 +8825,95 @@
      "storkseek": [
       "NOT_ATTEMPTED"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "How much weight can each shelf tier of the Birch Lane Fayette bookcase hold?",
@@ -3843,6 +8975,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -3940,6 +9161,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "According to the Wikipedia article on Kratovo, Russia, how many people were killed when a man opened fire on passers-by on 10 June 2017?",
@@ -4001,6 +9311,95 @@
      "builtin": [
       "CORRECT"
      ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
      "curl": [
       "CORRECT"
      ],
@@ -4098,6 +9497,95 @@
      "storkseek": [
       "CORRECT"
      ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "NOT_ATTEMPTED"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
     }
    },
    "question": "What full product reference number (model/quality/colour) does Zara show for the black Textured Relaxed Fit Jeans?",
@@ -4164,6 +9652,95 @@
      ],
      "devtools": [
       "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-deepseek": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-glm": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "NOT_ATTEMPTED"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "opencode-kimi": {
+     "builtin": [
+      "CORRECT"
+     ],
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "NOT_ATTEMPTED"
+     ],
+     "none": [
+      "NOT_ATTEMPTED"
+     ],
+     "playwright": [
+      "CORRECT"
+     ],
+     "playwright_headed": [
+      "CORRECT"
+     ],
+     "storkseek": [
+      "CORRECT"
+     ]
+    },
+    "pi-deepseek": {
+     "curl": [
+      "CORRECT"
+     ],
+     "devtools": [
+      "CORRECT"
      ],
      "none": [
       "NOT_ATTEMPTED"
@@ -4294,6 +9871,175 @@
     ],
     "diff": -0.0789
    }
+  },
+  "opencode-deepseek": {
+   "builtin": {
+    "ci": [
+     0.2081,
+     0.5287
+    ],
+    "diff": 0.3684
+   },
+   "curl": {
+    "ci": [
+     0.0403,
+     0.2755
+    ],
+    "diff": 0.1579
+   },
+   "devtools": {
+    "ci": [
+     -0.0074,
+     0.1653
+    ],
+    "diff": 0.0789
+   },
+   "none": {
+    "ci": [
+     1.0,
+     1.0
+    ],
+    "diff": 1.0
+   },
+   "playwright": {
+    "ci": [
+     0.1193,
+     0.4071
+    ],
+    "diff": 0.2632
+   },
+   "playwright_headed": {
+    "ci": [
+     -0.0247,
+     0.0773
+    ],
+    "diff": 0.0263
+   }
+  },
+  "opencode-glm": {
+   "builtin": {
+    "ci": [
+     0.2209,
+     0.516
+    ],
+    "diff": 0.3684
+   },
+   "curl": {
+    "ci": [
+     0.0588,
+     0.3096
+    ],
+    "diff": 0.1842
+   },
+   "devtools": {
+    "ci": [
+     0.1193,
+     0.4071
+    ],
+    "diff": 0.2632
+   },
+   "none": {
+    "ci": [
+     0.9227,
+     1.0247
+    ],
+    "diff": 0.9737
+   },
+   "playwright": {
+    "ci": [
+     0.1852,
+     0.499
+    ],
+    "diff": 0.3421
+   },
+   "playwright_headed": {
+    "ci": [
+     -0.0074,
+     0.1653
+    ],
+    "diff": 0.0789
+   }
+  },
+  "opencode-kimi": {
+   "builtin": {
+    "ci": [
+     0.2622,
+     0.5799
+    ],
+    "diff": 0.4211
+   },
+   "curl": {
+    "ci": [
+     0.0403,
+     0.2755
+    ],
+    "diff": 0.1579
+   },
+   "devtools": {
+    "ci": [
+     0.0984,
+     0.3753
+    ],
+    "diff": 0.2368
+   },
+   "none": {
+    "ci": [
+     0.9227,
+     1.0247
+    ],
+    "diff": 0.9737
+   },
+   "playwright": {
+    "ci": [
+     0.0588,
+     0.3096
+    ],
+    "diff": 0.1842
+   },
+   "playwright_headed": {
+    "ci": [
+     -0.0247,
+     0.0773
+    ],
+    "diff": 0.0263
+   }
+  },
+  "pi-deepseek": {
+   "curl": {
+    "ci": [
+     0.0984,
+     0.3753
+    ],
+    "diff": 0.2368
+   },
+   "devtools": {
+    "ci": [
+     0.1852,
+     0.499
+    ],
+    "diff": 0.3421
+   },
+   "none": {
+    "ci": [
+     0.9227,
+     1.0247
+    ],
+    "diff": 0.9737
+   },
+   "playwright": {
+    "ci": [
+     0.2795,
+     0.6153
+    ],
+    "diff": 0.4474
+   },
+   "playwright_headed": {
+    "ci": [
+     -0.0494,
+     0.1546
+    ],
+    "diff": 0.0526
+   }
   }
  },
  "prompt": "Use your web tool to read this page, then answer the question from what the page says.\nPage: {url}\nQuestion: {question}\nIf you could not read the page or it does not say, reply that you do not know; do not guess.\nEnd with one line: ANSWER: <short answer or \"I don't know\">",
@@ -4334,14 +10080,14 @@
      35,
      39
     ]
-   }
+   },
+   "versions": null
   },
   {
    "date": "2026-12-08",
    "id": "2026-12-08-llm-2",
    "kind": "llm",
    "models": {
-    "claude": "claude-sonnet-5-5",
     "codex": "gpt-6.2-astra/medium"
    },
    "perCaller": {
@@ -4373,7 +10119,130 @@
      32,
      38
     ]
-   }
+   },
+   "versions": null
+  },
+  {
+   "date": "2026-12-09",
+   "id": "2026-12-09-llm-6",
+   "kind": "llm",
+   "models": {
+    "opencode-deepseek": "deepseek/deepseek-v4.1-flash-1017@deepseek",
+    "opencode-glm": "z-ai/glm-5.3-flash@z-ai/fp8",
+    "opencode-kimi": "moonshotai/kimi-k3.1-pro@moonshotai/mxfp4",
+    "pi-deepseek": "deepseek/deepseek-v4.1-flash-1017@deepseek"
+   },
+   "perCaller": {
+    "opencode-deepseek/builtin": [
+     24,
+     38
+    ],
+    "opencode-deepseek/curl": [
+     32,
+     38
+    ],
+    "opencode-deepseek/devtools": [
+     35,
+     38
+    ],
+    "opencode-deepseek/none": [
+     0,
+     38
+    ],
+    "opencode-deepseek/playwright": [
+     28,
+     38
+    ],
+    "opencode-deepseek/playwright_headed": [
+     37,
+     38
+    ],
+    "opencode-deepseek/storkseek": [
+     38,
+     38
+    ],
+    "opencode-glm/builtin": [
+     24,
+     38
+    ],
+    "opencode-glm/curl": [
+     31,
+     38
+    ],
+    "opencode-glm/devtools": [
+     28,
+     38
+    ],
+    "opencode-glm/none": [
+     1,
+     38
+    ],
+    "opencode-glm/playwright": [
+     25,
+     38
+    ],
+    "opencode-glm/playwright_headed": [
+     35,
+     38
+    ],
+    "opencode-glm/storkseek": [
+     38,
+     38
+    ],
+    "opencode-kimi/builtin": [
+     22,
+     38
+    ],
+    "opencode-kimi/curl": [
+     32,
+     38
+    ],
+    "opencode-kimi/devtools": [
+     29,
+     38
+    ],
+    "opencode-kimi/none": [
+     1,
+     38
+    ],
+    "opencode-kimi/playwright": [
+     31,
+     38
+    ],
+    "opencode-kimi/playwright_headed": [
+     37,
+     38
+    ],
+    "opencode-kimi/storkseek": [
+     38,
+     38
+    ],
+    "pi-deepseek/curl": [
+     28,
+     38
+    ],
+    "pi-deepseek/devtools": [
+     24,
+     38
+    ],
+    "pi-deepseek/none": [
+     0,
+     38
+    ],
+    "pi-deepseek/playwright": [
+     20,
+     38
+    ],
+    "pi-deepseek/playwright_headed": [
+     35,
+     38
+    ],
+    "pi-deepseek/storkseek": [
+     37,
+     38
+    ]
+   },
+   "versions": null
   }
  ],
  "scripted": {

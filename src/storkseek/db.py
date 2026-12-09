@@ -26,6 +26,7 @@ ARG_KEYS = (
     "url",
     "query",
     "engine",
+    "action",
     "tab",
     "ref",
     "filter",

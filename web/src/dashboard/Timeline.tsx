@@ -13,7 +13,10 @@ import s from "./Timeline.module.css";
 const SLOTS = 12; // filmstrip frames across the full width, as in Playwright's trace viewer
 const STEPS = [1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600, 7200]; // ruler ticks, s
 const KIND: Record<string, string> = Object.fromEntries([
-  ...["browse", "search", "back", "forward", "reload", "tab_new"].map((t) => [t, s.nav]),
+  ...["browse", "search", "page_navigation", "back", "forward", "reload", "tab_new"].map((t) => [
+    t,
+    s.nav,
+  ]),
   ...["click", "type", "press", "fill_form", "select_option", "mouse", "upload", "evaluate"].map(
     (t) => [t, s.act],
   ),
@@ -142,7 +145,7 @@ export function Timeline(props: {
                 }}
                 title={`${callText(c)}, at +${rel(c.at - start())}`}
               >
-                {c.tool}
+                {c.tool === "page_navigation" ? String(c.args.action ?? c.tool) : c.tool}
               </span>
             )}
           </For>

@@ -6,6 +6,7 @@ must go through the protocol, not through direct calls of the tool functions.
 
 import asyncio
 import logging
+import os
 import socket
 import time
 from contextlib import asynccontextmanager
@@ -15,9 +16,11 @@ from unittest.mock import AsyncMock
 import httpx2
 import pytest
 import uvicorn
+from camoufox.pkgman import launch_path
 from mcp.client.session import ClientSession
 from mcp.client.streamable_http import streamable_http_client
 from mcp.types import Implementation
+from playwright.async_api import async_playwright
 
 from storkseek import app as web
 from storkseek import db
@@ -97,6 +100,68 @@ def test_stale_ref_reaches_the_agent(b):
 def test_unknown_tab_reaches_the_agent(b):
     error, text = call("snapshot", {"tab": "bogus"})
     assert error and "No tab 'bogus' (unknown id). Call tab_new." in text
+
+
+def test_page_navigation_validates_before_attempting_the_action(b):
+    b.tabs["t1"] = Tab("t1", "s", page())
+    b.cooldowns["https://example.test"] = time.monotonic() + 100
+    for args, expected in [
+        ({"tab": "t1"}, "action"),
+        ({"tab": "t1", "action": "go_back"}, "action"),
+        ({"action": "back"}, "tab"),
+        ({"tab": "missing", "action": "back"}, "unknown id"),
+        ({"tab": "t1", "action": "reload"}, "Host cooldown"),
+    ]:
+        error, text = call("page_navigation", args)
+        assert error and expected in text
+
+
+@pytest.mark.skipif(os.environ.get("CAMOUFOX_STAGING") != "1", reason="opt-in disposable browser")
+@pytest.mark.anyio
+@pytest.mark.parametrize("anyio_backend", ["asyncio"])
+async def test_page_navigation_over_mcp_in_disposable_browser(b, tmp_path, anyio_backend):
+    async with async_playwright() as pw, client() as session:
+        firefox = await pw.firefox.launch(executable_path=launch_path(), headless=True)
+        live = await firefox.new_page()
+        b.tabs["t1"] = Tab("t1", "s", live)
+
+        async def invoke(name, **args):
+            result = await session.call_tool(name, {"tab": "t1", **args})
+            assert not result.is_error, result.content
+            return result.content[0].text
+
+        for title in ("First", "Second"):
+            (tmp_path / f"{title}.html").write_text(
+                f"<title>{title}</title><button>Target</button>"
+            )
+        await live.goto((tmp_path / "First.html").as_uri())
+        for step, (action, title) in enumerate(
+            [
+                ("back", "First"),  # first history entry
+                ("back", "First"),  # from Second
+                ("forward", "Second"),
+                ("forward", "Second"),  # last history entry
+                ("reload", "Second"),
+            ]
+        ):
+            if step == 1:
+                await live.goto((tmp_path / "Second.html").as_uri())
+            assert "Target" in await invoke("snapshot")
+            if action == "reload":
+                await live.evaluate("document.querySelector('button').remove()")
+            summary = await invoke("page_navigation", action=action)
+            assert f"url: {(tmp_path / f'{title}.html').as_uri()}" in summary
+            assert f"title: {title}" in summary
+            stale = await session.call_tool("hover", {"tab": "t1", "ref": 1})
+            assert stale.is_error and "missing or stale" in stale.content[0].text
+            assert "Target" in await invoke("snapshot")
+            await invoke("hover", ref=1)
+        recorded = await history_db.read(
+            "SELECT json_extract(args, '$.action') FROM action "
+            "WHERE tool = 'page_navigation' AND ok = 1 ORDER BY id"
+        )
+        assert [row[0] for row in recorded] == ["back", "back", "forward", "forward", "reload"]
+        await firefox.close()
 
 
 def test_lost_tab_names_the_cause_and_last_url(b):

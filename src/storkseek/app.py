@@ -115,9 +115,9 @@ mcp = MCPServer(
         "Stealth research browser. Every call names its tab: browse/search"
         " without tab, or tab_new, "
         "returns a tab id; pass tab=<id> on every later call and tab_close"
-        " it when done. snapshot numbers interactive "
-        "elements; click/type/fill_form take those refs. Downloads land in"
-        " the exchange dir; each "
+        " it when done. Use page_navigation for back, forward or reload. "
+        "snapshot numbers interactive elements; click/type/fill_form take those refs. "
+        "Downloads land in the exchange dir; each "
         "comes back as metadata with a signed url: curl it and parse the "
         "file locally. On a "
         "'challenge:' line, follow its hint."
@@ -257,9 +257,7 @@ FILM_TOOLS = frozenset(
     (
         "browse",
         "search",
-        "back",
-        "forward",
-        "reload",
+        "page_navigation",
         "wait_for",
         "click",
         "type",
@@ -815,36 +813,24 @@ async def links(ctx: Context, filter: str | None = None, *, tab: TabId) -> str:
         return f"{await head(t)}\n\n" + (untrusted("\n".join(out)) if out else "(no links)")
 
 
-async def history_step(tab: str, action: Literal["go_back", "go_forward", "reload"]) -> str:
+@tool(annotations=STEP)
+async def page_navigation(
+    ctx: Context,
+    *,
+    tab: TabId,
+    action: Annotated[
+        Literal["back", "forward", "reload"], Field(description="History direction or page reload.")
+    ],
+) -> str:
+    """Move through this tab's history or reload its current URL. At either history boundary
+    the page stays in place. Every action clears element refs and returns the tab ID, URL and
+    title. Use snapshot to get fresh refs before interacting.
+    """
+    method = {"back": "go_back", "forward": "go_forward", "reload": "reload"}[action]
     async with browser.use(tab) as t, browser.navigation(t.page.url):
         await t.clear_refs()
-        await getattr(t.page, action)(wait_until="domcontentloaded", timeout=60_000)
+        await getattr(t.page, method)(wait_until="domcontentloaded", timeout=60_000)
         return await head(t)
-
-
-@tool(annotations=STEP)
-async def back(ctx: Context, *, tab: TabId) -> str:
-    """Revisit the previous history entry in this tab. At the first entry the page stays in place.
-    Returns the tab ID, URL and title. Either way, refs are cleared. Get fresh refs with snapshot.
-    """
-    return await history_step(tab, "go_back")
-
-
-@tool(annotations=STEP)
-async def forward(ctx: Context, *, tab: TabId) -> str:
-    """After back, revisit the next history entry in this tab. With no next entry the page stays
-    in place. Either way, this clears refs and returns the tab ID, URL and title. Use snapshot
-    for fresh refs before interacting.
-    """
-    return await history_step(tab, "go_forward")
-
-
-@tool(annotations=NAVIGATE)
-async def reload(ctx: Context, *, tab: TabId) -> str:
-    """Reload the current URL to load the page afresh. This clears element refs and returns the
-    tab ID, URL and title. Use snapshot to get fresh refs or to read the page without reloading.
-    """
-    return await history_step(tab, "reload")
 
 
 @tool(annotations=READ)

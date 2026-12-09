@@ -389,9 +389,9 @@ ANNOTATIONS = {  # (read_only, destructive, idempotent, open_world); None is uns
         (True, None, True, True),
     ),
     **dict.fromkeys(["tabs", "status", "files"], (True, None, True, False)),
-    **dict.fromkeys(["browse", "search", "reload", "set_viewport"], (False, False, True, True)),
+    **dict.fromkeys(["browse", "search", "set_viewport"], (False, False, True, True)),
     **dict.fromkeys(
-        ["back", "forward", "scroll", "hover", "tab_new", "download", "network_body", "live_view"],
+        ["page_navigation", "scroll", "hover", "tab_new", "download", "network_body", "live_view"],
         (False, False, False, True),
     ),
     "put_file": (False, False, False, False),
@@ -626,13 +626,13 @@ def test_history_navigation_clears_refs_and_observes_cooldown(monkeypatch, tool_
     t = tab(page)
     t.refs[1] = handle
     on_tab(monkeypatch, t)
-    assert asyncio.run(getattr(app, tool_name)(CTX, tab=t.id)) == "tab: t1"
+    assert asyncio.run(app.page_navigation(CTX, tab=t.id, action=tool_name)) == "tab: t1"
     handle.dispose.assert_awaited_once()
     assert not t.refs
     getattr(page, method).assert_awaited_once_with(wait_until="domcontentloaded", timeout=60_000)
     monkeypatch.setattr(app.browser, "cooldowns", {"https://history.test": float("inf")})
     with pytest.raises(ToolError, match="cooldown"):
-        asyncio.run(getattr(app, tool_name)(CTX, tab=t.id))
+        asyncio.run(app.page_navigation(CTX, tab=t.id, action=tool_name))
     assert getattr(page, method).await_count == 1
 
 

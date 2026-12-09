@@ -8,9 +8,7 @@ export const groups: { name: string; tools: [string, string][] }[] = [
     tools: [
       ['browse', 'Open a URL and return its text and numbered elements'],
       ['search', 'Search DuckDuckGo, Google, Bing or Brave'],
-      ['back', 'Go back in the tab history'],
-      ['forward', 'Go forward in the tab history'],
-      ['reload', 'Reload the page'],
+      ['page_navigation', 'Go back, go forward or reload the current page'],
       ['wait_for', 'Wait for text, a selector or a number of seconds'],
     ],
   },

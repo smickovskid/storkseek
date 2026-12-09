@@ -33,11 +33,17 @@ The MCP endpoint is `http://localhost:8931/mcp` (streamable HTTP, OAuth login wi
 
 Any other client that speaks MCP streamable HTTP with OAuth works the same way.
 
+## Upgrading to 3.0
+
+For `back`, `forward` and `reload`, replace `old_name(tab)` → `page_navigation(tab, action=old_name)`.
+Update client prompts and tool allowlists before upgrading. The combined tool marks all three
+actions as non-idempotent, so clients should also avoid automatically retrying a reload.
+
 ## Tools
 
 | Group | Tools |
 |---|---|
-| Navigate | `browse`, `search`, `back`, `forward`, `reload`, `wait_for` |
+| Navigate | `browse`, `search`, `page_navigation`, `wait_for` |
 | Read | `snapshot`, `markdown`, `find`, `links`, `screenshot` |
 | Act | `click`, `type`, `fill_form`, `select_option`, `hover`, `press`, `scroll`, `mouse`, `set_viewport`, `evaluate` |
 | Files | `download`, `files`, `put_file`, `upload` |

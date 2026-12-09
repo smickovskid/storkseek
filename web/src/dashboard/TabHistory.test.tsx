@@ -3,6 +3,7 @@ import { afterEach, expect, test, vi } from "vitest";
 import type { SessionDetail, TabLog } from "../lib/types";
 import { required } from "../required";
 import { TabHistory } from "./TabHistory";
+import { Timeline } from "./Timeline";
 import { byText, mount, text } from "./testing";
 
 const T = 1_796_314_900_000;
@@ -182,4 +183,21 @@ test("a tab with only network, console or shot rows left still shows them; prev/
   });
   expect(nav(t9.el)).toBeNull(); // not a "next tab" to the session's first tab
   t9.dispose();
+});
+
+test("timeline labels navigation actions from both catalog versions", () => {
+  const actions = ["back", "forward", "reload"];
+  const calls = actions.flatMap((action, i) => [
+    { ...detail.calls[0], at: T + 2 * i, tool: action, args: {} },
+    { ...detail.calls[0], at: T + 2 * i + 1, tool: "page_navigation", args: { action } },
+  ]);
+  const { el, dispose } = mount(() => <Timeline start={T} end={null} calls={calls} shots={[]} />);
+  const bars = [...el.querySelectorAll("span[title]")];
+  expect(bars.map(text)).toEqual(actions.flatMap((action) => [action, action]));
+  for (const [i, bar] of bars.entries()) {
+    expect(bar.getAttribute("title")).toContain(
+      i % 2 ? `page_navigation action=${text(bar)}, at` : `${text(bar)}, at`,
+    );
+  }
+  dispose();
 });

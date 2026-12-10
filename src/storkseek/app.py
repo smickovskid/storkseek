@@ -23,6 +23,7 @@ import secrets
 import signal
 import sys
 import time
+import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine, Iterator
 from contextlib import asynccontextmanager, contextmanager, suppress
 from contextvars import ContextVar
@@ -366,16 +367,27 @@ def client_info(ctx: Context | None) -> tuple[str | None, str | None]:
     return (info.get("name"), info.get("version")) if isinstance(info, dict) else (None, None)
 
 
+SESSION_IDLE = 3600  # s: a legacy session ends after this idle; a stateless run does too
+RUNS: dict[str, tuple[str, float]] = {}  # client name: (run id, last call, monotonic s)
+
+
 def sid(ctx: Context) -> str:
     """The caller's display label for history and dashboard; it never selects a tab. The mcp-
-    session-id header (2025 clients), else the client name, else "agent".
+    session-id header (2025 clients). A 2026-07-28 client sends no session id at all (Claude Code
+    2.1.341 sends only User-Agent and clientInfo, measured 2026-12-10), so its calls are grouped
+    into runs: a new id after SESSION_IDLE without a call from that client name.
     """
     request = ctx.request_context.request
-    return (
-        (request.headers.get("mcp-session-id") if request is not None else None)
-        or client_info(ctx)[0]
-        or "agent"
-    )
+    if request is not None and (header := request.headers.get("mcp-session-id")):
+        return header
+    # ponytail: keyed by client name, so two concurrent conversations of one client share a run;
+    # the protocol carries nothing that tells them apart
+    name, now = client_info(ctx)[0] or "agent", time.monotonic()
+    run, last = RUNS.get(name, ("", -SESSION_IDLE))
+    if now - last >= SESSION_IDLE:
+        run = uuid.uuid4().hex
+    RUNS[name] = (run, now)
+    return run
 
 
 def dwell(low: float = 0.8, high: float = 1.8) -> Coroutine[Any, Any, None]:
@@ -2252,7 +2264,7 @@ def build_app() -> Guard:
         + [f"https://{h}" for h in ALLOWED_HOSTS],
     )
     app = mcp.streamable_http_app(
-        session_idle_timeout=3600, max_sessions=64, transport_security=settings
+        session_idle_timeout=SESSION_IDLE, max_sessions=64, transport_security=settings
     )
     app.router.routes.append(WebSocketRoute("/live/{tab}/control", live_socket))
     # not a session path: the login page needs its CSS before login, and the files hold no data.

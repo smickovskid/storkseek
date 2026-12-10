@@ -716,3 +716,22 @@ def test_a_cancelled_call_on_a_given_tab_keeps_it(monkeypatch):
 
     asyncio.run(run())
     assert b.tabs[t.id] is t
+
+
+def test_sid_stateless_runs_split_on_idle(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A 2026-07-28 client sends no mcp-session-id: one id per run of calls, new after idle."""
+    meta = {"io.modelcontextprotocol/clientInfo": {"name": "claude-code", "version": "1"}}
+    ctx = SimpleNamespace(request_context=SimpleNamespace(request=None, session=None, meta=meta))
+    clock = [1000.0]
+    monkeypatch.setattr(app.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(app, "RUNS", {})
+    first = app.sid(ctx)
+    clock[0] += app.SESSION_IDLE - 1
+    assert app.sid(ctx) == first
+    clock[0] += app.SESSION_IDLE
+    assert app.sid(ctx) not in (first, "claude-code")
+    headers = {"mcp-session-id": "abc"}
+    legacy = SimpleNamespace(
+        request_context=SimpleNamespace(request=SimpleNamespace(headers=headers))
+    )
+    assert app.sid(legacy) == "abc"

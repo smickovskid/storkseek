@@ -155,6 +155,7 @@ const ogImage = new URL(site.ogImage, Astro.site).href;
       <span class="foot-brand"><img src="/logo.svg" alt="" width="16" height="20" />storkseek</span>
       <nav aria-label={t.nav.footer}>
         <a href={localePath(lang, '/faq/')}>{t.nav.faq}</a>
+        {t.vs.map((v) => <a href={localePath(lang, `/vs/${v.slug}/`)}>{v.h1}</a>)}
         <a href={localePath(lang, '/privacy/')}>{t.nav.privacy}</a>
         <a href={localePath(lang, '/terms/')}>{t.nav.terms}</a>
         <a href={localePath(lang, '/contact/')}>{t.nav.contact}</a>

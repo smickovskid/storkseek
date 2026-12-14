@@ -52,9 +52,9 @@ def test_major_change_rewrites_only_the_ua_version(profile, monkeypatch):
     assert module.stable_config() == (expected, {"mode": "xvfb"}, "")  # stable from then on
 
 
-def test_pin_drops_gpu_keys(profile, monkeypatch, caplog):
+def test_pin_drops_gpu_and_locale_keys(profile, monkeypatch, caplog):
     """A pinned GPU counts as named and noises the canvas: each launch claims the host's
-    renderer instead.
+    renderer instead. A pinned locale (Albanian from the IP's region) gives way to LOCALE.
     """
     pinned = {
         "navigator.userAgent": UA,
@@ -62,6 +62,8 @@ def test_pin_drops_gpu_keys(profile, monkeypatch, caplog):
         "webGl:vendor": "NVIDIA Corporation",
         "webGl:renderer": "GeForce",
         "webGl2:renderer": "GeForce",
+        "locale:language": "sq",
+        "locale:region": "MK",
     }
     (profile / "fingerprint.json").write_text(json.dumps(pinned))
     monkeypatch.setattr(module, "installed_verstr", lambda: "158.0-beta.1")
@@ -71,7 +73,10 @@ def test_pin_drops_gpu_keys(profile, monkeypatch, caplog):
     expected = {"navigator.userAgent": UA, "navigator.platform": "Linux x86_64"}
     assert module.stable_config() == (expected, {"mode": "xvfb"}, "")
     assert json.loads((profile / "fingerprint.json").read_text()) == expected
-    assert "pinned GPU (webGl*) dropped" in caplog.text
+    assert (
+        "dropped (set per launch): locale:language, locale:region, webGl2:renderer, "
+        "webGl:renderer, webGl:vendor" in caplog.text
+    )
 
 
 def test_windows_pin_is_redrawn_as_linux(profile, monkeypatch, caplog):
@@ -174,3 +179,17 @@ def test_scroll_is_one_humanized_wheel_call(monkeypatch, pixels):
         app.scroll(SimpleNamespace(request_context=SimpleNamespace(request=None)), pixels, tab="t1")
     )
     assert [c.args for c in wheel.await_args_list] == [(0, pixels)]
+
+
+def test_stored_accept_languages_pref_is_removed(tmp_path):
+    prefs = tmp_path / "prefs.js"
+    prefs.write_text(
+        'user_pref("browser.startup.page", 3);\n'
+        'user_pref("intl.accept_languages", "sq-MK, sq");\n'
+        'user_pref("intl.locale.requested", "sq");\n'
+    )
+    module.drop_accept_languages(prefs)
+    assert prefs.read_text() == (
+        'user_pref("browser.startup.page", 3);\nuser_pref("intl.locale.requested", "sq");\n'
+    )
+    module.drop_accept_languages(tmp_path / "absent.js")  # a fresh profile has none

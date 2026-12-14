@@ -23,12 +23,13 @@ class Outcomes:
         ] = {}  # {"last": ..., "peak": ...} in MB, from the reaper's samples
         self.history: list[dict] | None = None
 
-    def record(self, host: str, outcome: str, elapsed: float = 0) -> None:
+    def record(self, host: str, outcome: str, elapsed: float = 0, key: str = "elapsed_s") -> None:
+        """Count `outcome` for `host` and add `elapsed` seconds to its `key` sum."""
         if host not in self.hosts and len(self.hosts) >= MAX_HOSTS:
             host = "overflow"
         counts = self.hosts.setdefault(host, defaultdict(int))
         counts[outcome] += 1
-        counts["elapsed_s"] += elapsed
+        counts[key] += elapsed
 
     def observe(self, sample: dict) -> None:
         """One reaper sample: cgroup event deltas as counters, the last values and their peaks in

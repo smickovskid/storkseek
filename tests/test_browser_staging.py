@@ -6,6 +6,7 @@ This does not calibrate Linux Xvfb, memory emergencies, or page-crash recovery.
 
 import asyncio
 import os
+from contextlib import asynccontextmanager
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
@@ -209,7 +210,8 @@ CAPS_PAGES = {
         f"See <a href='/note{i}'>note {i}</a> for more about the engine and its operations.</p>"
         for i in range(8)
     )
-    + "</article></body></html>",
+    + "<table><tr><th>Part</th><th>Role</th></tr><tr><td>Mill</td><td>computes</td></tr>"
+    "</table></article></body></html>",
     "/listing.html": "<html><head><title>Listing</title></head><body><ul>"
     + "".join(f"<li><a href='/item{i}'>Item {i}</a></li>" for i in range(60))
     + "</ul></body></html>",
@@ -384,6 +386,7 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                         await t.page.goto(origin + "/article.html")
                         md = await app.markdown(ctx_arg, **call)
                         assert "title: Fixture article" in md and "--- markdown (chars 0-" in md
+                        assert "| Part | Role |\n| --- | --- |\n| Mill | computes |" in md
                         assert (
                             "See note 3 for more" in md and "](/note3)" not in md and "![" not in md
                         )
@@ -392,10 +395,10 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                         )  # Readability makes URLs absolute
                         await t.page.add_script_tag(
                             content='document.title = typeof window.TurndownService + "/" + typeof '
-                            "window.Readability"
+                            'window.Readability + "/" + typeof window.turndownPluginGfm'
                         )
                         assert (
-                            await t.page.title() == "undefined/undefined"
+                            await t.page.title() == "undefined/undefined/undefined"
                         )  # the page's own scripts never see the libraries
                         await t.page.goto(origin + "/listing.html")
                         assert (await app.markdown(ctx_arg, **call)).endswith(
@@ -409,3 +412,103 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
 
     ports = []
     asyncio.run(asyncio.wait_for(run(), 120))
+
+
+@asynccontextmanager
+async def fixture_tab(tmp_path):
+    """A registered tab on the installed browser, disposable profile."""
+    async with async_playwright() as pw:
+        ctx = await pw.firefox.launch_persistent_context(
+            str(tmp_path / "profile"), executable_path=launch_path(), headless=True, timeout=30000
+        )
+        try:
+            yield Browser()._register(await ctx.new_page(), "fixture")
+        finally:
+            await ctx.close()
+
+
+SHADOW_HTML = """<html><body><h1>Top</h1><div id=h></div><my-el><span slot=s>SLOTTED</span></my-el>
+<iframe srcdoc="<p>IFRAME_TEXT</p>"></iframe>
+<details><summary>Sum</summary>COLLAPSED_DETAILS</details>
+<div style="display:none">HIDDEN_DISPLAY_NONE</div><div aria-hidden=true>ARIA_HIDDEN_TEXT</div>
+<p>Before <span aria-hidden=true>ICON_GLYPH</span>after</p>
+<script>const r=document.getElementById('h').attachShadow({mode:'open'});
+r.innerHTML='<p>OPEN_SHADOW_TEXT</p>';
+customElements.define('my-el',class extends HTMLElement{constructor(){super();
+this.attachShadow({mode:'open'}).innerHTML='<b>CE_SHADOW</b><slot name=s></slot>'}});</script>
+</body></html>"""  # docs/research/reliability-accuracy/shadow_text.py, plus an inline aria-hidden
+
+
+def test_page_text_reads_shadow_dom_frames_and_closed_details(tmp_path):
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content(SHADOW_HTML)
+            await t.page.wait_for_timeout(500)  # srcdoc frame load
+            frames = await app.visible_frames(t.page)
+            return await app.read_text(t, frames[0])
+
+    text = asyncio.run(asyncio.wait_for(run(), 90))
+    for seen in (
+        "Top",
+        "SLOTTED",
+        "OPEN_SHADOW_TEXT",
+        "CE_SHADOW",
+        "IFRAME_TEXT",
+        "Sum",
+        "COLLAPSED_DETAILS",
+        "Before after",
+    ):
+        assert seen in text, (seen, text)
+    for unseen in ("ARIA_HIDDEN_TEXT", "ICON_GLYPH", "HIDDEN_DISPLAY_NONE"):
+        assert unseen not in text, (unseen, text)
+
+
+def test_refs_collapse_repeated_result_links_and_drop_unlabeled_controls(tmp_path):
+    result = (
+        '<div><a href="/r{i}"><img alt=""></a><a href="/r{i}">Result {i}</a>'
+        '<a href="/r{i}">example.test/r{i}</a>'
+        '<a href="/r{i}">Snippet of result {i}, the longest label</a></div>'
+        '<a href="/more{i}">More like {i}</a>'
+    )
+    html = (
+        "<title>R</title><body>"
+        + "".join(result.format(i=i) for i in range(3))
+        + '<button></button><button type="submit"></button><a href="/x"></a>'
+        + '<button title="Close">x</button><button aria-label="Search"></button></body>'
+    )
+
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content(html)
+            return await app.collect_refs(t)
+
+    lines, total = asyncio.run(asyncio.wait_for(run(), 90))
+    assert lines == [
+        "[1] <a> Snippet of result 0, the longest label -> /r0",
+        "[2] <a> More like 0 -> /more0",
+        "[3] <a> Snippet of result 1, the longest label -> /r1",
+        "[4] <a> More like 1 -> /more1",
+        "[5] <a> Snippet of result 2, the longest label -> /r2",
+        "[6] <a> More like 2 -> /more2",
+        "[7] <button> x [submit]",
+        "[8] <button> Search [submit]",
+    ], lines
+    assert total == 8
+
+
+def test_stale_ref_is_found_again_after_a_rerender_but_not_after_a_relabel(tmp_path):
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content("<body><div id=w><button>Save</button></div></body>")
+            await app.collect_refs(t)
+            first = await app.element(t, 1)
+            assert await app.element(t, 1) is first  # unchanged: the same handle
+            rerender = "document.getElementById('w').innerHTML = '<button>{}</button>'"
+            await t.page.evaluate(rerender.format("Save"))  # same role and label, new node
+            again = await app.element(t, 1)
+            assert again is not first and await again.evaluate("e => e.isConnected")
+            await t.page.evaluate(rerender.format("Delete"))
+            with pytest.raises(ValueError, match="missing or stale"):
+                await app.element(t, 1)
+
+    asyncio.run(asyncio.wait_for(run(), 90))

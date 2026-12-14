@@ -33,7 +33,9 @@ from weakref import WeakValueDictionary
 
 from camoufox.async_api import AsyncNewBrowser
 from camoufox.exceptions import GpuDisplayError
+from camoufox.geolocation import get_geolocation
 from camoufox.gpudisplay import GPU_PREFS, GpuDevice, GpuDisplay, select_gpu
+from camoufox.ip import public_ip
 from camoufox.pkgman import installed_verstr
 from camoufox.utils import launch_options
 from camoufox.virtdisplay import VirtualDisplay
@@ -77,7 +79,10 @@ GEO_KEYS = (
     "webrtc:",
     "geolocation:",
     "timezone",
+    "locale:",  # set per launch: LOCALE, not the IP's region
 )  # never pinned: re-derived per launch, as webGl* is
+LOCALE = "en-US"  # explicit: geoip alone picks a language of the IP's region (Albanian, Macedonian)
+ACCEPT_LANGUAGES = re.compile(r'^user_pref\("intl\.accept_languages",.*\n?', re.M)
 GPU_KEYS = "webGl"  # webGl:* and webGl2:*
 PREFS = {
     "browser.cache.disk.smart_size.enabled": False,
@@ -104,6 +109,8 @@ TICK_PRESSED = 3
 MINIMIZE_EVERY = 60
 MINIMIZE_SETTLE = 10
 RING = 500
+CHALLENGE_WAIT, CHALLENGE_POLL = 25, 0.5  # slowest self-clearing challenge measured: 22.3 s
+NET_TYPES = {"document", "xhr", "fetch"}  # what readiness waits on; websocket/eventsource/media not
 LIVE_GRACE = 30
 # x11vnc on the browser's Xvfb, container-local (-localhost); reached only through /live/{tab}/vnc
 VNC_PORT = 5900
@@ -168,9 +175,14 @@ class Tab:
     doc_url: str = ""
     doc_status: int | None = None
     challenge_seen: bool = False
+    challenge_waited: int | None = None  # seconds auto-waited on a challenge that did not clear
+    ready: str = ""  # the readiness line of the last read of this document (app.settle)
+    inflight: set = field(default_factory=set)  # document/xhr/fetch requests not yet finished
+    net_idle_since: float = 0.0  # monotonic time inflight last became empty
     requested_url: str = ""
     takeover: bool = False
     refs: dict = field(default_factory=dict)
+    ref_keys: dict = field(default_factory=dict)  # ref -> (frame, tag, label) of its listed line
     live_key: str = ""
     live_seen: float = 0.0
     pending: dict = field(
@@ -212,7 +224,7 @@ class Tab:
         return title
 
     async def clear_refs(self) -> None:
-        refs, self.refs = self.refs, {}
+        refs, self.refs, self.ref_keys = self.refs, {}, {}
         for handle in refs.values():
             try:
                 await handle.dispose()
@@ -314,22 +326,21 @@ def stable_config() -> tuple[dict, dict, str]:
         pinned = json.loads(FINGERPRINT.read_text())
         platform = pinned.get("navigator.platform", "")
         if platform.startswith("Linux"):
-            config = {
-                k: v for k, v in pinned.items() if k != "addons" and not k.startswith(GPU_KEYS)
-            }
+            # addons is a build path; webGl*, locale and geo keys are claimed by each launch
+            dropped = sorted(
+                k for k in pinned if k == "addons" or k.startswith((*GEO_KEYS, GPU_KEYS))
+            )
+            config = {k: v for k, v in pinned.items() if k not in dropped}
             if ua := config.get("navigator.userAgent"):
                 config["navigator.userAgent"] = UA_VERSION.sub(rf"\g<1>{major}.0", ua)
             if config != pinned:
-                gpu_keys = any(k.startswith(GPU_KEYS) for k in pinned)
                 log.warning(
-                    "pinned fingerprint updated for browser %s: UA %r -> %r%s%s",
+                    "pinned fingerprint updated for browser %s: UA %r -> %r; dropped (set per "
+                    "launch): %s",
                     major,
                     pinned.get("navigator.userAgent"),
                     config.get("navigator.userAgent"),
-                    "; build-specific addons path dropped" if "addons" in pinned else "",
-                    "; pinned GPU (webGl*) dropped: each launch claims the host's renderer"
-                    if gpu_keys
-                    else "",
+                    ", ".join(dropped) or "none",
                 )
                 _pin(config)
             rendering = config.pop(
@@ -357,6 +368,31 @@ def stable_config() -> tuple[dict, dict, str]:
 
 CGROUP_STAT = Path("/sys/fs/cgroup/memory.stat")
 _anon_warned = False
+
+
+def drop_accept_languages(prefs: Path) -> None:
+    """The launch sets the page language (LOCALE); a stored intl.accept_languages pref from an
+    earlier identity would override it.
+    """
+    try:
+        text = prefs.read_text()
+    except FileNotFoundError:
+        return
+    kept = ACCEPT_LANGUAGES.sub("", text)
+    if kept != text:
+        prefs.write_text(kept)
+        log.warning("removed intl.accept_languages from %s: the launch sets %s", prefs, LOCALE)
+
+
+def identity_timezone() -> str | None:
+    """The timezone geoip gives the identity, for the browser's TZ (document.lastModified uses the
+    host zone, camoufox#1130); None when the lookup fails.
+    """
+    try:
+        return get_geolocation(public_ip()).timezone
+    except Exception as e:  # offline, unknown IP or no geoip database
+        log.warning("identity timezone lookup failed, browser keeps the host TZ: %r", e)
+        return None
 
 
 def cgroup_anon() -> int | None:
@@ -570,6 +606,7 @@ class ChallengeState:
     kind: str | None
     token_present: bool
     probed: bool = True  # False: title or probe failed, so kind None means unknown, not "none"
+    blocked: str | None = None  # a hard block: returned at once, never waited out
 
 
 RetirementCause = Literal["age", "memory", "idle", "crash", "manual", "shutdown"]
@@ -716,11 +753,15 @@ class Browser:
             config=config,
             i_know_what_im_doing=True,
             enable_cache=True,
+            locale=LOCALE,
             user_data_dir=str(PROFILE),
             main_world_eval=True,
             firefox_user_prefs=PREFS,
             humanize=True,
         )  # page.mouse/keyboard move like a person (myuri)
+        await asyncio.to_thread(drop_accept_languages, PROFILE / "prefs.js")
+        if tz := await asyncio.to_thread(identity_timezone):
+            launch["env"] = {**os.environ, "TZ": tz}
         try:
             return await AsyncNewBrowser(pw, persistent_context=True, **launch, **display)
         except GpuDisplayError as e:  # Xorg would not start, or the card rendered in software
@@ -1035,7 +1076,10 @@ class Browser:
     def _request(self, tab: Tab, request: Request) -> None:
         if request.is_navigation_request() and request.frame == tab.page.main_frame:
             tab.doc_headers, tab.doc_url, tab.doc_status = {}, "", None
-            tab.challenge_seen = False
+            tab.challenge_seen, tab.challenge_waited, tab.ready = False, None, ""
+            tab.inflight.clear()  # the old document's requests no longer count
+        if request.resource_type in NET_TYPES and len(tab.inflight) < RING:
+            tab.inflight.add(request)
 
     def _response(self, tab: Tab, response: Response) -> None:
         request = response.request
@@ -1076,7 +1120,14 @@ class Browser:
                 f"http_{response.status}" if response.status in (429, 503) else "document_response",
             )
 
+    def _settled(self, tab: Tab, request: Request) -> None:
+        if tab.inflight and request in tab.inflight:
+            tab.inflight.discard(request)
+            if not tab.inflight:
+                tab.net_idle_since = time.monotonic()
+
     def _finished(self, tab: Tab, request: Request) -> None:
+        self._settled(tab, request)
         entry = tab.pending.pop(request, None)
         if entry is None:
             return
@@ -1100,6 +1151,7 @@ class Browser:
         self.publish("net", entry, tab.id)
 
     def _failed(self, tab: Tab, request: Request) -> None:
+        self._settled(tab, request)
         entry = tab.pending.pop(request, None)
         if entry is None:
             entry = {
@@ -1401,15 +1453,46 @@ class Browser:
     async def challenge(self, tab: Tab) -> ChallengeState:
         """Structured evidence shared by summaries and warm-up, never formatted-text parsing."""
         title, probe, probed = "", {}, True
+        current = tab.doc_url == tab.page.url
+        headers = tab.doc_headers if current else {}
+        status = tab.doc_status if current else None
         try:
             title = await tab.read_title()
-            probe = await tab.page.evaluate(detect.PROBE_JS)
+            probe = await tab.page.evaluate(detect.PROBE_JS, status in (*detect.SHORT_STATUSES,))
         except Exception as e:
             log.warning("challenge probe failed on %s: %r", tab.id, e)
             probed = False
-        headers = tab.doc_headers if tab.doc_url == tab.page.url else {}
-        kind = detect.classify(title, probe.get("frames", []), headers)
-        return ChallengeState(title, kind, any(probe.get("tokens", {}).values()), probed)
+        tokens = any(probe.get("tokens", {}).values())
+        if block := detect.blocked(title, status, probe.get("text")):
+            return ChallengeState(title, None, tokens, probed, block)
+        page = probe | {"url": tab.page.url, "status": status}
+        kind = detect.classify(title, probe.get("frames", []), headers, page)
+        return ChallengeState(title, kind, tokens, probed)
+
+    async def wait_challenge(self, tab: Tab) -> ChallengeState:
+        """A challenge that clears by itself is waited out, polled every CHALLENGE_POLL s up to
+        CHALLENGE_WAIT s; a block or a clear page returns at once. Still challenged at the end:
+        the summary says how long was waited, so the agent does not wait again.
+        """
+        started, waited = time.monotonic(), False
+        evidence = await self.challenge(tab)
+        for _ in range(int(CHALLENGE_WAIT / CHALLENGE_POLL)):
+            settled = evidence.blocked or (evidence.probed and not evidence.kind)
+            if settled or time.monotonic() - started >= CHALLENGE_WAIT:
+                break
+            waited = True
+            await asyncio.sleep(CHALLENGE_POLL)
+            evidence = await self.challenge(tab)  # a probe mid-navigation fails: poll again
+        if waited and evidence.kind:
+            tab.challenge_waited = CHALLENGE_WAIT
+        elif waited and evidence.probed and not evidence.blocked:
+            self.outcomes.record(
+                origin_of(tab.page.url),
+                "challenge_cleared",
+                time.monotonic() - started,
+                key="challenge_cleared_s",
+            )
+        return evidence
 
     async def summary(self, tab: Tab) -> str:
         page = tab.page
@@ -1420,6 +1503,10 @@ class Browser:
                 self.outcomes.record(origin_of(page.url), "challenge_document_observed")
                 tab.challenge_seen = True
             lines.append(f"challenge: {evidence.kind}")
+            if tab.challenge_waited:
+                lines.append(f"challenge_waited_s: {tab.challenge_waited}")
+        elif evidence.blocked:
+            lines.append(f"blocked: {evidence.blocked}")
         elif not evidence.probed:
             lines.append("challenge: unknown (page probe failed)")
         if evidence.token_present:
@@ -1432,7 +1519,10 @@ class Browser:
             )
         elif evidence.kind:
             lines.append(f"hint: {detect.HINT}")
-        lines.append("content_completion: unconfirmed (page observation only)")
+        elif evidence.blocked:
+            lines.append(f"hint: {detect.BLOCK_HINT}")
+        if tab.ready:
+            lines.append(tab.ready)
         if tab.doc_url == page.url and tab.doc_status:
             lines.append(f"http_status: {tab.doc_status}")
         if tab.requested_url:
@@ -1537,13 +1627,15 @@ class Browser:
                 if not await self.goto(tab, front):
                     return WarmResult("download")
                 await asyncio.sleep(random.uniform(1.0, 2.5))
-            evidence = await self.challenge(tab)
+            evidence = await self.wait_challenge(tab)
             if evidence.kind:
                 tab.requested_url = url
                 self.warm_challenges[origin] = tab
                 return WarmResult("challenge")
-            if not evidence.probed or (
-                tab.doc_status is not None and tab.doc_status >= HTTPStatus.BAD_REQUEST
+            if (
+                not evidence.probed
+                or evidence.blocked
+                or (tab.doc_status is not None and tab.doc_status >= HTTPStatus.BAD_REQUEST)
             ):
                 return WarmResult("failed")  # not warmed: the next call warms up again
             self.warm_challenges.pop(origin, None)

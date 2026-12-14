@@ -31,6 +31,7 @@ def host(tmp_path, monkeypatch):
     monkeypatch.setattr(module, "PROFILE", tmp_path)
     monkeypatch.setattr(module, "FINGERPRINT", tmp_path / "fingerprint.json")
     monkeypatch.setattr(module, "installed_verstr", lambda: "159.0-beta.43")
+    monkeypatch.setattr(module, "identity_timezone", lambda: "Europe/Skopje")  # no network
     drawn = []
 
     def launch_options(**kw):
@@ -166,6 +167,8 @@ def test_gpu_launch_failure_relaunches_on_xvfb_and_reports_degraded(host, monkey
         "virtual",
     ]
     assert new_browser.await_args.kwargs["canvas_noise"] is True and b.state == "ready"
+    launched = new_browser.await_args.kwargs
+    assert launched["locale"] == "en-US" and launched["env"]["TZ"] == "Europe/Skopje"
     assert (
         b.degraded == "GPU launch failed (GpuSoftwareFallback: virtual-gpu: the browser "
         "rendered in software)"

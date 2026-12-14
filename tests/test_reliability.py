@@ -94,6 +94,8 @@ def test_warm_coalesces_and_cancelled_warm_retries(monkeypatch):
 
 
 def test_warm_download_direct_failure_and_resume(monkeypatch):
+    monkeypatch.setattr(module, "CHALLENGE_WAIT", 0)  # the wait itself: test_tools
+
     async def run():
         b = Browser()
         t = Tab("t", "s", SimpleNamespace(url="https://a.test/", bring_to_front=AsyncMock()))
@@ -165,8 +167,8 @@ def test_stale_headers_not_used_and_token_not_verified():
         )
         summary = await b.summary(t)
         assert "challenge:" not in summary
-        assert "token_present: yes" in summary and "content_completion: unconfirmed" in summary
-        request = SimpleNamespace(is_navigation_request=lambda: True, frame=object())
+        assert "token_present: yes" in summary and "ready:" not in summary  # no read yet
+        request = Mock(is_navigation_request=lambda: True, frame=object(), resource_type="document")
         page.main_frame = request.frame
 
         async def failed_navigation(*args, **kwargs):
@@ -233,7 +235,9 @@ def test_memory_observation_unknown_unlimited_and_event_deltas(tmp_path):
     assert memory_sample(tmp_path, previous)["event_deltas"] == {"high": 2, "oom_kill": 0}
 
 
-def test_concurrent_origin_preserves_one_challenged_homepage():
+def test_concurrent_origin_preserves_one_challenged_homepage(monkeypatch):
+    monkeypatch.setattr(module, "CHALLENGE_WAIT", 0)  # the wait itself: test_tools
+
     async def run():
         b = Browser()
         page = SimpleNamespace(

@@ -46,7 +46,7 @@ from mcp.server.transport_security import (
 from mcp_types import ToolAnnotations
 from playwright._impl._api_structures import SetCookieParam
 from playwright._impl._connection import Connection
-from playwright.async_api import ElementHandle, Frame
+from playwright.async_api import ElementHandle, Frame, Page
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 from pydantic import Field
@@ -121,7 +121,7 @@ mcp = MCPServer(
         "Downloads land in the exchange dir; each "
         "comes back as metadata with a signed url: curl it and parse the "
         "file locally. On a "
-        "'challenge:' line, follow its hint."
+        "'challenge:' or 'blocked:' line, follow its hint."
     ),
     # MCP login (OAuth), always on: the issuer is PUBLIC_URL
     auth=AuthSettings.model_validate(
@@ -139,13 +139,21 @@ mcp = MCPServer(
 # Visible interactive elements, without modifying the page DOM: the first REFS_MAX as handles with
 # their numbered lines, and how many there are in all. `needle` keeps only lines containing it
 # (find). Native links, buttons and form controls come first, ARIA-role elements next, bare
-# [onclick] elements last, so decorative controls cannot crowd out source links.
+# [onclick] elements last, so decorative controls cannot crowd out source links. Links and buttons
+# with no label at all are left out, and consecutive links to one href are one ref with the longest
+# label (a search result links its title, URL and snippet to the same page).
 # Open shadow roots are walked too (closed ones cannot be reached); `start` continues numbering
 # across frames.
 REFS_MAX = 300
 LABEL_JS = r"""el => (el.innerText || el.value || el.getAttribute('aria-label') ||
-   el.getAttribute('placeholder') || el.name || '').trim().replace(/\s+/g,
+   el.getAttribute('placeholder') || el.name || el.title || '').trim().replace(/\s+/g,
    ' ').slice(0, 80)"""
+# The element still in the page with the tag and label of its listed line.
+SAME_JS = (
+    "(el, [tag, label]) => el.isConnected && el.tagName.toLowerCase() === tag && ("
+    + LABEL_JS
+    + ")(el) === label"
+)
 REFS_JS = (
     r"""([needle, max, start]) => {
   const native = 'a[href],button,input:not([type=hidden]),select,textarea';
@@ -155,8 +163,8 @@ REFS_JS = (
     for (const el of roots[i].querySelectorAll('*'))
       if (el.shadowRoot) roots.push(el.shadowRoot);
   const all = sel => roots.flatMap(r => [...r.querySelectorAll(sel)]);
-  const els = [], lines = [];
-  let total = 0;
+  const els = [], lines = [], keys = [], bare = '[role=button],[role=link]';
+  let total = 0, last = null;  // the previous counted link: {href, label, at}
   const roles = all(core).filter(el => !el.matches(native));
   const onclick = all('[onclick]').filter(el => !el.matches(core));
   for (const el of [...all(native), ...roles, ...onclick]) {
@@ -167,21 +175,32 @@ REFS_JS = (
     const label = ("""
     + LABEL_JS
     + r""")(el);
-    // A bare [onclick] without text or label is layout, not a control.
-    if (!isCore && !label) continue;
-    const extra = el.tagName === 'A' ? ' -> ' + el.getAttribute('href') :
-       (el.type ? ' [' + el.type + ']' : '');
+    // A bare [onclick], link or button without text or label is layout, not a control.
+    if (!label && (!isCore || el.matches(`a,button,${bare}`))) continue;
+    const href = el.tagName === 'A' ? el.getAttribute('href') : null;
+    const extra = href !== null ? ' -> ' + href : (el.type ? ' [' + el.type + ']' : '');
     const line = `<${el.tagName.toLowerCase()}> ${label}${extra}`;
     if (needle && !line.toLowerCase().includes(needle)) continue;
+    if (href !== null && last?.href === href) {  // the same target again: keep the longer label
+      if (label.length > last.label.length && last.at !== null) {
+        els[last.at] = el;
+        lines[last.at] = `[${start + last.at + 1}] ${line}`;
+        keys[last.at] = [el.tagName.toLowerCase(), label];
+        last.label = label;
+      }
+      continue;
+    }
     total++;
-    if (els.length < max) { els.push(el);
+    last = href === null ? null : {href, label, at: els.length < max ? els.length : null};
+    if (els.length < max) { els.push(el); keys.push([el.tagName.toLowerCase(), label]);
        lines.push(`[${start + els.length}] ${line}`); }
   }
-  return {els, lines, total};
+  return {els, lines, keys, total};
 }"""
 )
 
-# Firefox Reader View's Readability plus Turndown, vendored verbatim from npm (js/*.LICENSE). Run
+# Firefox Reader View's Readability plus Turndown and its GFM tables rule (turndown-plugin-gfm),
+# vendored verbatim from npm (js/*.LICENSE). Run
 # without the mw: prefix, in the isolated world: page scripts never see the two libraries
 # (measured).
 JS_DIR = Path(__file__).parent / "js"
@@ -189,13 +208,19 @@ MARKDOWN_JS = (
     "(links) => {\n"
     + "\n".join(
         (JS_DIR / f).read_text()
-        for f in ("Readability-readerable.js", "Readability.js", "turndown.browser.umd.js")
+        for f in (
+            "Readability-readerable.js",
+            "Readability.js",
+            "turndown.browser.umd.js",
+            "turndown-plugin-gfm.js",
+        )
     )
     + r"""
 if (!isProbablyReaderable(document)) return null;
 const a = new Readability(document.cloneNode(true)).parse();  // parse() mutates the document: clone
 if (!a) return null;
 const td = new TurndownService({headingStyle: 'atx', codeBlockStyle: 'fenced'});
+td.use(turndownPluginGfm.tables);
 td.remove(['script', 'style']);
 // remove() ranks below the commonmark image rule.
 td.addRule('noImage', {filter: 'img', replacement: () => ''});
@@ -205,20 +230,59 @@ return {title: a.title, byline: a.byline, published: a.publishedTime, site:
 }"""
 )
 
+# The text an agent reads, in the isolated world: the body's innerText, then in document order the
+# text of each open shadow root (innerText leaves it out) and of each closed <details> (not
+# rendered, so not in innerText); aria-hidden="true" subtrees are left out of all three.
+TEXT_JS = r"""() => {
+  const HIDDEN = '[aria-hidden="true"]';
+  const BLOCK = /^(block|flex|grid|table|list-item|flow-root)/;
+  // innerText without aria-hidden subtrees: descend only where one is inside
+  const text = n => {
+    if (n.nodeType === Node.TEXT_NODE) return n.data.replace(/\s+/g, ' ');
+    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(HIDDEN) || !n.checkVisibility()) return '';
+    const inner = n.querySelector(HIDDEN) ? [...n.childNodes].map(text).join('')
+       : n.innerText ?? '';
+    return BLOCK.test(getComputedStyle(n).display) ? `\n${inner}\n` : inner;
+  };
+  const raw = n => n.nodeType === Node.TEXT_NODE ? n.data : n.nodeType !== Node.ELEMENT_NODE ||
+     n.matches(`${HIDDEN},script,style,template`) ? '' : [...n.childNodes].map(raw).join(' ');
+  const roots = [document], hosts = [];
+  for (let i = 0; i < roots.length; i++)
+    for (const el of roots[i].querySelectorAll('*'))
+      if (el.shadowRoot) { roots.push(el.shadowRoot); hosts.push(el); }
+  const parts = [document.body ? text(document.body) : ''];
+  for (const host of hosts)
+    if (!host.closest(HIDDEN) && host.checkVisibility())
+      parts.push([...host.shadowRoot.childNodes].map(text).join(''));
+  for (const d of roots.flatMap(r => [...r.querySelectorAll('details:not([open])')]))
+    if (!d.parentElement?.closest(`details:not([open]),${HIDDEN}`))
+      parts.push([...d.childNodes].filter(n => n.nodeName !== 'SUMMARY').map(raw).join(' '));
+  return parts.map(p => p.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')
+     .replace(/\n{3,}/g, '\n\n').trim()).filter(Boolean).join('\n\n');
+}"""
+
 LINKS_JS = r"""() => [...document.querySelectorAll('a[href]')].map(a => [a.href, (a.innerText
    || a.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 100)])"""
 
 # What an action did, read in the isolated world: page scripts never see the observer, and it lives
-# on between
-# evaluates on the same document. A new document has none, so MO_READ gives null there.
-MO_START = """() => {
-  globalThis.__cmo?.disconnect();
-  globalThis.__cmn = 0;
-  globalThis.__cmo = new MutationObserver(r => { globalThis.__cmn += r.length; });
-  globalThis.__cmo.observe(document, {subtree: true, childList: true,
-     characterData: true, attributes: true});
-}"""
+# on between evaluates on the same document. A new document has none, so MO_READ gives null there.
+OBSERVE = """globalThis.__{0}n = 0;
+  globalThis.__{0}o = new MutationObserver(r => {{ globalThis.__{0}n += r.length; }});
+  globalThis.__{0}o.observe(document, {{subtree: true, childList: true,
+     characterData: true, attributes: true}});"""
+MO_START = "() => {\n  globalThis.__cmo?.disconnect();\n  " + OBSERVE.format("cm") + "\n}"
 MO_READ = "() => globalThis.__cmo ? globalThis.__cmn : null"
+# The same observer under its own name for settle: it never resets the count an action's outcome
+# reads. Started on the first read of a document, then only read.
+READY_JS = (
+    "() => {\n  if (!globalThis.__rmo) {"
+    + OBSERVE.format("rm")
+    + "}\n  return globalThis.__rmn;\n}"
+)
+# Ready to read: no DOM mutation and no document/xhr/fetch request in flight for QUIET_S, at most
+# CAP_S (26 of 26 benchmark answers present when it said ready; median 2.3 s, see
+# docs/research/reliability_accuracy_handover.md D2).
+QUIET_S, CAP_S, READY_POLL = 0.5, 5.0, 0.1
 
 ENGINES = {
     "duckduckgo": "https://html.duckduckgo.com/html/?q=",
@@ -405,13 +469,36 @@ async def head(t: Tab) -> str:
     return f"tab: {t.id}\n" + await browser.summary(t)
 
 
+async def settle(t: Tab) -> None:
+    """Wait until the page is ready to read (QUIET_S of DOM and request quiet, CAP_S at most);
+    the head reports which.
+    """
+    start = changed = time.monotonic()
+    count = None
+    while (now := time.monotonic()) - start < CAP_S:
+        try:
+            n = await t.page.evaluate(READY_JS)
+        except PlaywrightError:  # a new document mid-read: it counts as a change
+            n = None
+        now = time.monotonic()
+        if n is None or n != count:
+            count, changed = n, now
+        net_quiet = not t.inflight and now - t.net_idle_since >= QUIET_S
+        if now - changed >= QUIET_S and net_quiet:
+            t.ready = f"ready: settled {now - start:.1f}s"
+            return
+        await asyncio.sleep(READY_POLL)
+    t.ready = f"ready: cap {CAP_S:g}s"
+
+
 FRAMES_MAX = 20  # 20 child frames, ~20 ms each measured; raise if pages need more
 
 
-async def frame_refs(frame: Frame, needle: str, start: int) -> tuple[list[str], int, dict]:
+async def frame_refs(frame: Frame, needle: str, start: int) -> tuple[list[str], int, dict, dict]:
+    """REFS_JS in one frame: lines, total, handles by ref and (tag, label) by ref."""
     found = await frame.evaluate_handle(REFS_JS, [needle.lower(), REFS_MAX - start, start])
     try:
-        lines, total = await found.evaluate("o => [o.lines, o.total]")
+        lines, total, keys = await found.evaluate("o => [o.lines, o.total, o.keys]")
         array = await found.get_property("els")
         props = await array.get_properties()
         await array.dispose()
@@ -421,6 +508,7 @@ async def frame_refs(frame: Frame, needle: str, start: int) -> tuple[list[str], 
         lines,
         total,
         {start + int(k) + 1: v.as_element() for k, v in props.items() if k.isdigit()},
+        {start + i + 1: tuple(key) for i, key in enumerate(keys)},
     )
 
 
@@ -434,23 +522,9 @@ async def shown(frame: Frame) -> bool:
     return bool(box and box["width"] and box["height"])
 
 
-async def collect_refs(t: Tab, needle: str = "") -> tuple[list[str], int]:
-    """Numbered element lines (the first REFS_MAX, the top page first, then up to FRAMES_MAX
-    visible child frames) and the total; the tab's refs become these elements. Child frame lines
-    name the frame's host.
-    """
-    page = t.page
-    for attempt in range(NAV_ATTEMPTS):
-        try:
-            lines, total, handles = await frame_refs(page.main_frame, needle, 0)
-            break
-        except (
-            PlaywrightError
-        ) as e:  # a page script navigated mid-read: read again on the new document
-            if "Execution context was destroyed" not in str(e) or attempt == NAV_ATTEMPTS - 1:
-                raise
-            await page.wait_for_load_state("domcontentloaded", timeout=10_000)
-    notes, visible = [], 0
+async def visible_frames(page: Page) -> tuple[list[tuple[Frame, str]], list[str]]:
+    """The first FRAMES_MAX child frames with a box, each with its host, and notes on the rest."""
+    found, notes, visible = [], [], 0
     for frame in page.frames:
         if frame is page.main_frame or frame.is_detached():
             continue
@@ -458,20 +532,52 @@ async def collect_refs(t: Tab, needle: str = "") -> tuple[list[str], int]:
         try:
             if not await shown(frame):
                 continue
-            visible += 1
-            if visible > FRAMES_MAX:
-                continue
-            got, n, more = await frame_refs(frame, needle, len(handles))
+        except PlaywrightError:  # detached or navigating mid-read: that frame only
+            notes.append(f"frame {host} unreadable")
+            continue
+        visible += 1
+        if visible <= FRAMES_MAX:
+            found.append((frame, host))
+    if visible > FRAMES_MAX:
+        notes.append(f"{visible - FRAMES_MAX} frames not read")
+    return found, notes
+
+
+async def collect_refs(
+    t: Tab, needle: str = "", frames: tuple[list[tuple[Frame, str]], list[str]] | None = None
+) -> tuple[list[str], int]:
+    """Numbered element lines (the first REFS_MAX, the top page first, then the visible_frames)
+    and the total; the tab's refs become these elements. Child frame lines name the frame's host.
+    """
+    page = t.page
+    for attempt in range(NAV_ATTEMPTS):
+        try:
+            lines, total, handles, keys = await frame_refs(page.main_frame, needle, 0)
+            break
+        except (
+            PlaywrightError
+        ) as e:  # a page script navigated mid-read: read again on the new document
+            if "Execution context was destroyed" not in str(e) or attempt == NAV_ATTEMPTS - 1:
+                raise
+            await page.wait_for_load_state("domcontentloaded", timeout=10_000)
+    owners = dict.fromkeys(keys, page.main_frame)
+    found, more_notes = frames or await visible_frames(page)
+    notes = []
+    for frame, host in found:
+        try:
+            got, n, more, more_keys = await frame_refs(frame, needle, len(handles))
         except PlaywrightError:  # detached or navigating mid-read: that frame only
             notes.append(f"frame {host} unreadable")
             continue
         lines += [f"{line} (frame: {host})" for line in got]
         total += n
         handles |= more
-    if visible > FRAMES_MAX:
-        notes.append(f"{visible - FRAMES_MAX} frames not read")
+        keys |= more_keys
+        owners |= dict.fromkeys(more_keys, frame)
+    notes += more_notes
     await t.clear_refs()
     t.refs = handles
+    t.ref_keys = {n: (owners[n], *key) for n, key in keys.items()}
     return lines + notes, total
 
 
@@ -481,10 +587,34 @@ def elements_section(lines: list[str], total: int, what: str = "elements") -> st
     return "\n".join([f"--- {shown} ---", *lines])
 
 
-def element(t: Tab, n: int) -> ElementHandle:
+async def element(t: Tab, n: int) -> ElementHandle:
+    """The element of ref n if it is still in the page with its listed tag and label; else the one
+    element that now has them in the same frame (a re-render), else the stale error.
+    """
+    stale = ValueError(f"Element ref {n} is missing or stale; call snapshot() or find() again.")
     if n not in t.refs:
-        raise ValueError(f"Element ref {n} is missing or stale; call snapshot() or find() again.")
-    return t.refs[n]
+        raise stale
+    el, key = t.refs[n], t.ref_keys.get(n)
+    if key is None:  # ponytail: refs set without their listed line are trusted as is
+        return el
+    frame, tag, label = key
+    with suppress(PlaywrightError):  # a handle of a gone document cannot be read: re-find
+        if await el.evaluate(SAME_JS, [tag, label]):
+            return el
+    try:
+        _, _, handles, keys = await frame_refs(frame, label, 0)
+    except PlaywrightError:  # the frame went away
+        raise stale from None
+    match = next((k for k, v in keys.items() if v == (tag, label)), None)
+    for k, handle in handles.items():
+        if k != match:
+            await handle.dispose()
+    if match is None:
+        raise stale
+    with suppress(PlaywrightError):
+        await el.dispose()
+    t.refs[n] = handles[match]
+    return handles[match]
 
 
 async def point(el: ElementHandle) -> tuple[float, float] | None:
@@ -552,7 +682,7 @@ async def after_action(t: Tab, url: str, downloads: int, tabs_before: set) -> li
         await t.page.wait_for_load_state("domcontentloaded", timeout=60_000)
     except PlaywrightTimeout:
         note = "\nnote: page still loading after 60 s"
-    await dwell(0.6, 1.4)
+    await settle(t)
     await after_nav(t, url)
     paths = await browser.new_downloads(t, downloads, 1.5)
     new_tabs = [x.id for x in browser.tabs.values() if x.opener == t.id and x.id not in tabs_before]
@@ -596,9 +726,23 @@ async def file_result(t: Tab, paths: list[Path]) -> list:
     return out
 
 
+async def read_text(t: Tab, frames: list[tuple[Frame, str]]) -> str:
+    """TEXT_JS of the page, then of each given child frame under its host."""
+    text = await t.page.evaluate(TEXT_JS)
+    for frame, host in frames:
+        try:
+            part = await frame.evaluate(TEXT_JS)
+        except PlaywrightError:  # detached or navigating mid-read: the refs note it
+            continue
+        if part:
+            text += f"\n\n(frame: {host})\n{part}"
+    return text
+
+
 async def page_text(t: Tab, offset: int, limit: int, elements: bool = True) -> str:
-    refs = await collect_refs(t) if elements else None
-    text = await t.page.inner_text("body")
+    frames = await visible_frames(t.page)
+    refs = await collect_refs(t, frames=frames) if elements else None
+    text = await read_text(t, frames[0])
     part = text[offset : offset + limit]
     browser.outcomes.record(origin_of(t.page.url), "content_read_unverified")
     out = f"{await head(t)}\n\n" + untrusted(
@@ -625,7 +769,8 @@ async def open_url(t: Tab, url: str) -> str | list:
     paths = await browser.new_downloads(t, before, 0 if navigated else 15)
     if paths:
         return await file_result(t, paths)
-    await dwell()
+    if not (await browser.wait_challenge(t)).blocked:
+        await settle(t)
     return await page_text(t, 0, LIMIT)
 
 
@@ -745,7 +890,7 @@ async def snapshot(
 ) -> str:
     """Current page: url, title, visible text (page with offset/limit) and numbered interactive
     elements. elements: default on for the first page (offset 0) and off when paging on; true or
-    false to choose. Refs include iframes and open shadow DOM; text is the top page.
+    false to choose. Refs and text include iframes, open shadow DOM and closed <details>.
     """
     async with browser.use(tab) as t:
         return await page_text(t, offset, limit, offset == 0 if elements is None else elements)
@@ -789,11 +934,12 @@ async def find(text: str, ctx: Context, *, tab: TabId) -> str:
     """Search the page for `text` (case-insensitive): interactive elements whose text, label or
     link contains it, numbered as refs, and the places it occurs in the visible text with the
     words around them. Each text hit starts with its character offset: snapshot(offset=N) reads
-    from there. Refs include iframes and open shadow DOM; text is the top page.
+    from there. Refs and text include iframes and open shadow DOM.
     """
     async with browser.use(tab) as t:
-        lines, total = await collect_refs(t, text)
-        body = await t.page.inner_text("body")
+        frames = await visible_frames(t.page)
+        lines, total = await collect_refs(t, text, frames)
+        body = await read_text(t, frames[0])
         spots = [m.start() for m in re.finditer(re.escape(text), body, re.IGNORECASE)]
         hits = []
         for at in spots[:FIND_TEXT_MAX]:
@@ -892,7 +1038,7 @@ async def click(
     """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
         url, downloads = t.page.url, len(t.downloads)
-        el, tabs_before = element(t, ref), set(browser.tabs)
+        el, tabs_before = await element(t, ref), set(browser.tabs)
         await expected(el, ref, expect)
         await t.page.evaluate(MO_START)
         with dialog_plan(t, dialog, prompt_text) as seen:
@@ -925,7 +1071,7 @@ async def type_(
     must contain (e.g. "Search"); otherwise nothing is typed.
     """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
-        url, el = t.page.url, element(t, ref)
+        url, el = t.page.url, await element(t, ref)
         downloads, tabs_before = len(t.downloads), set(browser.tabs)
         await expected(el, ref, expect)
         with dialog_plan(t, dialog, prompt_text) as seen:
@@ -948,7 +1094,7 @@ async def fill_form(fields: dict[str, str | bool], ctx: Context, *, tab: TabId) 
     """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
         for key, value in fields.items():
-            el = element(t, int(key))
+            el = await element(t, int(key))
             tag, kind = await el.evaluate("e => [e.tagName, (e.type || '').toLowerCase()]")
             if tag == "SELECT":
                 await el.select_option(str(value))
@@ -979,7 +1125,7 @@ async def select_option(
     label. Use fill_form when updating several fields together.
     """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
-        selected = await element(t, ref).select_option(values)
+        selected = await (await element(t, ref)).select_option(values)
         return f"{await head(t)}\nselected: {selected}"
 
 
@@ -989,7 +1135,7 @@ async def hover(ref: ElementRef, ctx: Context, *, tab: TabId) -> str:
     summary. Use snapshot to inspect newly visible controls and get their refs.
     """
     async with browser.use(tab) as t:
-        el = element(t, ref)
+        el = await element(t, ref)
         if p := await point(el):
             await t.page.mouse.move(*p)
         else:
@@ -1034,7 +1180,7 @@ async def screenshot(
     """
     async with browser.use(tab) as t:
         png = (
-            await element(t, ref).screenshot()
+            await (await element(t, ref)).screenshot()
             if ref
             else await t.page.screenshot(full_page=full_page)
         )
@@ -1136,7 +1282,7 @@ async def download(
         else:
             async with browser.navigation(t.page.url):
                 assert ref is not None
-                await element(t, ref).click(timeout=15_000)
+                await (await element(t, ref)).click(timeout=15_000)
         return await file_result(t, await browser.new_downloads(t, before, 15))
 
 
@@ -1174,7 +1320,7 @@ async def upload(
     names. The page may start uploading as soon as the input changes.
     """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
-        await element(t, ref).set_input_files([files.path_of(n) for n in names])
+        await (await element(t, ref)).set_input_files([files.path_of(n) for n in names])
         return f"{await head(t)}\nattached: {', '.join(names)}"
 
 

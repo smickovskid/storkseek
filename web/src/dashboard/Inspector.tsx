@@ -5,7 +5,7 @@ import { EventsPane } from "./EventsPane";
 import { FilesPane } from "./FilesPane";
 import p from "./Pane.module.css";
 import { NetworkPane } from "./NetworkPane";
-import { dash } from "./state";
+import { dash, focusedTab } from "./state";
 
 type PaneId = "net" | "con" | "ev" | "files";
 const LEVELS = ["error", "warning", "log", "info", "debug", "pageerror"];
@@ -37,7 +37,7 @@ export function Inspector(props: { class?: string }) {
         <PaneTab
           selected={pane() === "files"}
           onClick={() => setPane("files")}
-          count={dash.files.length}
+          count={focusedTab() ? dash.files.length : 0}
         >
           Files
         </PaneTab>

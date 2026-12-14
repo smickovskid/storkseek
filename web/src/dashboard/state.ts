@@ -85,6 +85,8 @@ export { frame };
 export function applyState(d: DashState) {
   const { tabs: t, files: f, ...i } = d;
   setTabs((old) => keep(old, t, (x) => x.id));
+  // the focused tab closed: drop its panes' data instead of showing a dead session's
+  if (focused() && !t.some((x) => x.id === focused())) focus(null);
   setFiles((old) => keep(old, f, (x) => x.name));
   if (!same(info(), i)) setInfo(i); // any info change re-runs all info readers (a few text nodes)
   setLinkTo("ok");

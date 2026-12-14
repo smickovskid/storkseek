@@ -7,7 +7,7 @@ import lb from "../ui/Label.module.css";
 import { Inspector } from "./Inspector";
 import n from "./NetworkPane.module.css";
 import p from "./Pane.module.css";
-import { addCon, addEv, addNet, applySnap, applyState, focus } from "./state";
+import { addCon, addEv, addNet, applySnap, applyState, dash, focus, focused } from "./state";
 import { mount, reset, state, text } from "./testing";
 
 afterEach(reset);
@@ -171,6 +171,30 @@ test("console colours by level, snapshot lines have no time; events; files group
   applyState(state([tab({ id: "t1", session: "s1" })]));
   flush();
   expect(text(files.querySelector(`.${p.empty}`))).toBe("No files saved yet."); // art + line
+  dispose();
+});
+
+test("focused tab closes: panes and counts clear, files hide until a tab is picked", () => {
+  const { el, dispose } = mount(() => <Inspector />);
+  const files = [{ name: "a.pdf", size: 1, session: "s1", expires_in: 9, mtime: 0 }];
+  applyState(state([tab({ id: "t1", session: "s1" })], { files }));
+  focus("t1");
+  flush();
+  addCon("[error] x", 1);
+  addEv("e", 2);
+  flush();
+  applyState(state([], { files }));
+  flush();
+  expect([focused(), dash.con.length, dash.ev.length]).toEqual([null, 0, 0]);
+  expect([...el.querySelectorAll("button")].map(text)).toEqual([
+    "Network0",
+    "Console0",
+    "Events0",
+    "Files0",
+  ]);
+  switchTo(el, "Files");
+  expect(visiblePane(el).querySelectorAll("tr")).toHaveLength(0);
+  expect(text(visiblePane(el).querySelector(`.${p.empty}`))).toBe("Pick a tab to see its files.");
   dispose();
 });
 

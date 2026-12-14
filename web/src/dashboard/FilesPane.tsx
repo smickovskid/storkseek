@@ -3,7 +3,7 @@ import { groupFiles } from "../lib/files";
 import { dur, kb } from "../lib/format";
 import { Empty } from "./Empty";
 import p from "./Pane.module.css";
-import { dash, focused } from "./state";
+import { dash, focused, focusedTab } from "./state";
 
 /** The exchange dir, grouped by the focused tab's session, other open sessions and earlier ones. */
 export function FilesPane(props: { hidden: boolean }) {
@@ -11,7 +11,7 @@ export function FilesPane(props: { hidden: boolean }) {
     <div class={p.pane} hidden={props.hidden}>
       <table>
         <tbody>
-          <For each={groupFiles(dash.files, dash.tabs, focused())}>
+          <For each={focusedTab() ? groupFiles(dash.files, dash.tabs, focused()) : []}>
             {(g) => (
               <>
                 <tr>
@@ -35,8 +35,10 @@ export function FilesPane(props: { hidden: boolean }) {
           </For>
         </tbody>
       </table>
-      <Show when={!dash.files.length}>
-        <Empty art="files">No files saved yet.</Empty>
+      <Show when={!focusedTab() || !dash.files.length}>
+        <Empty art="files">
+          {focusedTab() ? "No files saved yet." : "Pick a tab to see its files."}
+        </Empty>
       </Show>
     </div>
   );

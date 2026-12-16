@@ -100,7 +100,7 @@
   color: var(--fgColor-muted);
 }
 /* Primer TextInput, medium size */
-.input input {
+.input input[type="number"] {
   width: 12ch;
   height: var(--control-medium-size);
   padding: 0 8px;

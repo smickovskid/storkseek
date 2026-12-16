@@ -319,6 +319,19 @@ def test_settings_apply_at_once_and_again_after_a_restart(c, monkeypatch):
     assert web.browser_module.TAB_IDLE == 60
 
 
+def test_network_log_is_a_toggle_setting(c, monkeypatch):
+    monkeypatch.setattr(web.browser_module, "NETWORK_LOG", 0)
+    auth = cookie(web.session_value())
+    with c:
+        r = c.post("/dashboard/settings", json={"network_log": 1}, headers=auth)
+        assert r.status_code == 200
+        assert web.browser_module.NETWORK_LOG == 1
+        assert [row["key"] for row in r.json() if row["toggle"]] == ["network_log"]
+        bad = c.post("/dashboard/settings", json={"network_log": 2}, headers=auth)
+        assert bad.status_code == 400 and "a whole number from 0 to 1" in bad.text
+        assert web.browser_module.NETWORK_LOG == 1
+
+
 def test_local_server_takes_the_login_over_plain_http_from_this_machine_only(monkeypatch, tmp_path):
     monkeypatch.setattr(web.files, "FILES", tmp_path)
     monkeypatch.setattr(web, "DASH_USER", "u")

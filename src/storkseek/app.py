@@ -469,26 +469,46 @@ async def head(t: Tab) -> str:
     return f"tab: {t.id}\n" + await browser.summary(t)
 
 
+def networkidle(t: Tab) -> asyncio.Task:
+    idle = asyncio.create_task(t.page.wait_for_load_state("networkidle", timeout=CAP_S * 1000))
+    idle.add_done_callback(lambda f: f.cancelled() or f.exception())  # a timeout: the cap
+    return idle
+
+
+def requests_quiet(t: Tab, idle: asyncio.Task | None, now: float) -> bool:
+    """QUIET_S with no document/xhr/fetch in flight (log on), or networkidle reached (log off)."""
+    if idle is None:
+        return not t.inflight and now - t.net_idle_since >= QUIET_S
+    return idle.done() and not idle.cancelled() and idle.exception() is None
+
+
 async def settle(t: Tab) -> None:
     """Wait until the page is ready to read (QUIET_S of DOM and request quiet, CAP_S at most);
-    the head reports which.
+    the head reports which. With the network log off there are no request listeners: request
+    quiet is Playwright's networkidle (every request type but websocket, eventsource and favicon,
+    so images and media count; resolves at once when the document already went idle once),
+    awaited alongside.
     """
     start = changed = time.monotonic()
     count = None
-    while (now := time.monotonic()) - start < CAP_S:
-        try:
-            n = await t.page.evaluate(READY_JS)
-        except PlaywrightError:  # a new document mid-read: it counts as a change
-            n = None
-        now = time.monotonic()
-        if n is None or n != count:
-            count, changed = n, now
-        net_quiet = not t.inflight and now - t.net_idle_since >= QUIET_S
-        if now - changed >= QUIET_S and net_quiet:
-            t.ready = f"ready: settled {now - start:.1f}s"
-            return
-        await asyncio.sleep(READY_POLL)
-    t.ready = f"ready: cap {CAP_S:g}s"
+    idle = None if t.logging else networkidle(t)
+    try:
+        while (now := time.monotonic()) - start < CAP_S:
+            try:
+                n = await t.page.evaluate(READY_JS)
+            except PlaywrightError:  # a new document mid-read: it counts as a change
+                n = None
+            now = time.monotonic()
+            if n is None or n != count:
+                count, changed = n, now
+            if now - changed >= QUIET_S and requests_quiet(t, idle, now):
+                t.ready = f"ready: settled {now - start:.1f}s"
+                return
+            await asyncio.sleep(READY_POLL)
+        t.ready = f"ready: cap {CAP_S:g}s"
+    finally:
+        if idle is not None:
+            idle.cancel()
 
 
 FRAMES_MAX = 20  # 20 child frames, ~20 ms each measured; raise if pages need more
@@ -1367,19 +1387,28 @@ async def console(ctx: Context, level: str | None = None, limit: int = 100, *, t
         return f"{await head(t)}\n\n" + (untrusted("\n".join(rows[-limit:])) if rows else "(none)")
 
 
+def require_log(t: Tab) -> None:
+    if not t.logging:
+        raise ValueError(
+            "Network log is off; the owner turns it on in the dashboard (Settings, Network log)."
+            " Requests from before that are not recorded."
+        )
+
+
 @tool(annotations=READ)
 async def network(
     ctx: Context, filter: str | None = None, limit: int = 100, static: bool = False, *, tab: TabId
 ) -> str:
     """Responses seen by the tab (last 500): #id, method, status, type, URL; network_body(id) reads
     one. filter is a regex on the URL; images, fonts, stylesheets and media are hidden unless
-    static=True.
+    static=True. Needs the network log (dashboard setting).
     """
     try:
         pattern = re.compile(filter) if filter else None
     except re.error as e:
         raise ValueError(f"filter is not a valid regex: {e}") from e
     async with browser.use(tab) as t:
+        require_log(t)
         rows = [
             (f"#{e['id']} " if "id" in e else "")
             + f"{e['method']} {e['status'] or 'failed'} {e['type']} {e['url']}"
@@ -1396,9 +1425,10 @@ SECRET_HEADERS = {"set-cookie", "cookie", "authorization", "proxy-authorization"
 @tool(annotations=STEP)
 async def network_body(id: int, ctx: Context, *, tab: TabId) -> list:
     """Status, headers (secrets removed) and body of one response from network (#id). Text up to
-    20,000 chars inline, else a file with a signed url.
+    20,000 chars inline, else a file with a signed url. Needs the network log (dashboard setting).
     """
     async with browser.use(tab) as t:
+        require_log(t)
         r = t.responses.get(id)
         if r is None:
             raise ValueError(f"network id {id} unknown or evicted (last {RING} kept)")
@@ -1888,7 +1918,10 @@ class Overview:
                 task.add_done_callback(self.finished)
             state = await asyncio.shield(task)
             if generation == browser.lifecycle_generation:
-                return state | {"viewers": len(browser.overview)}
+                return state | {
+                    "viewers": len(browser.overview),
+                    "network_log": bool(browser_module.NETWORK_LOG),
+                }
 
     async def close(self) -> None:
         tasks = list(self.pending)
@@ -2235,6 +2268,7 @@ SETTINGS: dict[str, tuple[str, str, str, Any, str, float, int, int]] = {
     ),
     "memory_soft_pct": ("Lifecycle", "Memory soft line", "%", browser_module, "SOFT", 0.01, 10, 99),
     "memory_hard_pct": ("Lifecycle", "Memory hard line", "%", browser_module, "HARD", 0.01, 10, 99),
+    "network_log": ("Recording", "Network log", "", browser_module, "NETWORK_LOG", 1, 0, 1),
 }
 
 
@@ -2272,8 +2306,13 @@ SETTING_HELP = {
     " if there is none; the browser is asked to free memory (at most once a minute) and cleanup"
     " runs every 3 s instead of 15 s.",
     "memory_hard_pct": "From this line the server also closes the longest-idle tab, or, with every"
-    " tab busy, kills the largest browser content process. The kernel reaching the memory limit"
-    " counts as this line too.",
+    " tab busy, kills the largest browser content process.",
+    "network_log": "Records every request of every tab for the network and network_body tools, the"
+    " dashboard's Network pane and its history. Costs memory while on: about +210 MB in the server"
+    " and +95 MB in the browser driver once ~9,000 requests are kept (measured); turning it off"
+    " frees that only when the browser next restarts. Off: the tools and the Network pane say the"
+    " log is off, and history keeps only what was recorded while it was on; page status,"
+    " challenge detection, rate-limit cooldowns and PDF files keep working.",
 }
 
 
@@ -2312,6 +2351,7 @@ def settings_rows() -> list[dict]:
             "help": SETTING_HELP[k],
             "min": lo,
             "max": hi,
+            "toggle": lo == 0 and hi == 1,
         }
         for k, (group, label, unit, *_, lo, hi) in SETTINGS.items()
     ]

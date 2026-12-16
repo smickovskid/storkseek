@@ -30,9 +30,10 @@ test("netOk hides static types unless asked, filters URL case-insensitively", ()
 });
 
 test("empty-state text", () => {
-  expect(netEmptyText(false, 5)).toBe("Pick a tab to see its requests.");
-  expect(netEmptyText(true, 5)).toBe("No requests match the filter.");
-  expect(netEmptyText(true, 0)).toBe("No requests yet.");
+  expect(netEmptyText(false, 5, true)).toBe("Pick a tab to see its requests.");
+  expect(netEmptyText(true, 5, true)).toBe("No requests match the filter.");
+  expect(netEmptyText(true, 0, true)).toBe("No requests yet.");
+  expect(netEmptyText(true, 0, false)).toBe("Network log is off. Turn it on in Settings.");
 });
 
 test("status cell class by first digit, failed when no status", () => {

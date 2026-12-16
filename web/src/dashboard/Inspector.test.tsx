@@ -90,6 +90,11 @@ test("network: empty texts, static filter, status colours, Enter/click toggle a 
   flush();
   expect(text(body())).toBe("No requests yet.");
   expect(body().querySelector('[aria-hidden="true"]')).not.toBeNull();
+  applyState(state([tab({ id: "t1" })], { network_log: false }));
+  flush();
+  expect(text(body())).toBe("Network log is off. Turn it on in Settings.");
+  applyState(state([tab({ id: "t1" })]));
+  flush();
   addNet(req({ ts: 1, url: "https://a.test/logo.png", type: "image" }));
   addNet(req({ ts: 2, url: "https://a.test/x", status: 404, type: "fetch" }));
   addNet(

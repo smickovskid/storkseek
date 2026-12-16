@@ -13,7 +13,7 @@ export interface TabRow {
   busy: boolean; // a tool call holds the tab
   live: boolean; // taken over by a human
   closes_in: number; // s until the idle reaper closes it
-  failed: number; // failed requests, last 5 min
+  failed: number | null; // failed requests, last 5 min; null: the network log is off
   errors: number; // page errors, last 5 min
   doc: number | "failed" | null;
   doc_bad: boolean;
@@ -36,6 +36,7 @@ export interface DashState {
   anon_mb: number | "unknown";
   files_mb: number;
   viewers: number;
+  network_log: boolean; // the dashboard setting: requests are recorded
   tabs: TabRow[];
   files: FileEntry[];
 }
@@ -145,4 +146,5 @@ export interface Setting {
   min: number;
   max: number;
   help: string; // what it does, for the tooltip
+  toggle: boolean; // 0/1: a checkbox, off/on
 }

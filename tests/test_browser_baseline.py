@@ -48,7 +48,7 @@ def test_age_preserves_browser_during_live_takeover():
         browser.tabs["t1"] = Tab("t1", "s", object(), live_seen=now, takeover=True)
         with (
             patch.object(module, "memory_sample", return_value={}),  # what reap reads, not the host
-            patch.object(module, "proc_memory", return_value={}),
+            patch.object(module, "proc_memory", return_value={"content": []}),
             patch.object(browser, "_close", new=AsyncMock()) as close,
         ):
             await browser.reap()
@@ -64,7 +64,7 @@ def test_rate_limit_response_is_distinct_and_shared():
         )
         page = SimpleNamespace(main_frame=object())
         browser = Browser()
-        tab = Tab("t1", "s", page)
+        tab = Tab("t1", "s", page, logging=True)  # the listeners write the document
         response.frame = page.main_frame
         response.request = Mock(method="GET", resource_type="document")
         response.request.is_navigation_request.return_value = True

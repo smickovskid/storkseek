@@ -5,17 +5,29 @@ This does not calibrate Linux Xvfb, memory emergencies, or page-crash recovery.
 """
 
 import asyncio
+import hashlib
+import mimetypes
 import os
-from contextlib import asynccontextmanager
+import random
+import re
+import sys
+import threading
+import time
+from contextlib import asynccontextmanager, contextmanager
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
+from camoufox.async_api import AsyncNewBrowser
 from camoufox.pkgman import launch_path
+from PIL import Image
 from playwright.async_api import async_playwright
 
 from storkseek import app, files
-from storkseek.browser import Browser, WarmResult
+from storkseek import browser as browser_module
+from storkseek.browser import Browser, WarmResult, proc_memory
 
 pytestmark = pytest.mark.skipif(
     os.environ.get("CAMOUFOX_STAGING") != "1", reason="opt-in disposable browser"
@@ -74,8 +86,9 @@ def test_disposable_navigation_challenge_clearance_and_rate_limit(tmp_path, monk
                     assert await b.warm(tab, origin + "/article") == WarmResult("resumed")
                     assert await b.goto(tab, origin + "/article")
                     assert await tab.page.inner_text("body") == "Permitted local fixture"
-                    with pytest.raises(ValueError, match="HTTP 429"):
+                    with pytest.raises(ValueError, match="HTTP 429; Retry-After: 120"):
                         await b.goto(tab, origin + "/limited")
+                    assert b.cooldowns[origin] - time.monotonic() > 100  # the header's, not 5 s
                     sibling = b._register(await ctx.new_page(), "other")
                     with pytest.raises(ValueError, match="cooldown"):
                         await b.goto(sibling, origin + "/article")
@@ -261,6 +274,7 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
     exchange = tmp_path / "files"
     exchange.mkdir()
     monkeypatch.setattr(files, "FILES", exchange)
+    monkeypatch.setattr("storkseek.browser.NETWORK_LOG", 1)  # network and network_body below
 
     async def run():  # noqa: PLR0915 -- actions share this browser session and its evolving page
         servers = [await asyncio.start_server(respond, "127.0.0.1", 0) for _ in range(2)]
@@ -415,12 +429,27 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
 
 
 @asynccontextmanager
-async def fixture_tab(tmp_path):
-    """A registered tab on the installed browser, disposable profile."""
+async def fixture_tab(tmp_path, main_world=False):
+    """A registered tab on the installed browser, disposable profile. main_world: launched as
+    Storkseek launches it, so "mw:" evaluates run in the page's main world.
+    """
     async with async_playwright() as pw:
-        ctx = await pw.firefox.launch_persistent_context(
-            str(tmp_path / "profile"), executable_path=launch_path(), headless=True, timeout=30000
-        )
+        if main_world:
+            ctx = await AsyncNewBrowser(
+                pw,
+                persistent_context=True,
+                user_data_dir=str(tmp_path / "profile"),
+                headless=True,
+                main_world_eval=True,
+                i_know_what_im_doing=True,
+            )
+        else:
+            ctx = await pw.firefox.launch_persistent_context(
+                str(tmp_path / "profile"),
+                executable_path=launch_path(),
+                headless=True,
+                timeout=30000,
+            )
         try:
             yield Browser()._register(await ctx.new_page(), "fixture")
         finally:
@@ -512,3 +541,162 @@ def test_stale_ref_is_found_again_after_a_rerender_but_not_after_a_relabel(tmp_p
                 await app.element(t, 1)
 
     asyncio.run(asyncio.wait_for(run(), 90))
+
+
+@contextmanager
+def serve(directory: Path):
+    """Static loopback files with Range support, as real PDF hosts (Accept-Ranges: bytes); yields
+    the origin and the request paths.
+    """
+    seen: list[str] = []
+
+    class Files(BaseHTTPRequestHandler):
+        def do_GET(self):
+            seen.append(self.path)
+            path = directory / self.path.lstrip("/")
+            if not path.is_file():
+                self.send_error(404)
+                return
+            data = path.read_bytes()
+            start, end = 0, len(data) - 1
+            if ranged := re.match(r"bytes=(\d+)-(\d*)", self.headers.get("Range", "")):
+                start, end = int(ranged[1]), int(ranged[2] or end)
+                self.send_response(206)
+                self.send_header("Content-Range", f"bytes {start}-{end}/{len(data)}")
+            else:
+                self.send_response(200)
+            self.send_header("Content-Type", mimetypes.guess_type(path)[0] or "text/plain")
+            self.send_header("Content-Length", str(end - start + 1))
+            self.send_header("Accept-Ranges", "bytes")
+            self.end_headers()
+            self.wfile.write(data[start : end + 1])
+
+        def log_message(self, *args):
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Files)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        yield f"http://127.0.0.1:{server.server_address[1]}", seen
+    finally:
+        server.shutdown()
+        server.server_close()
+
+
+def test_pdf_over_the_juggler_body_limit_is_read_from_pdfjs(tmp_path, monkeypatch):
+    """Juggler drops a body over 10 MiB; the tab's pdf.js still has the whole file, read in the
+    main world as Storkseek launches it.
+    """
+    rnd = random.Random(7)  # noise pages: incompressible JPEG, ~200 kB each
+    pages = [Image.frombytes("RGB", (640, 520), rnd.randbytes(640 * 520 * 3)) for _ in range(62)]
+    site = tmp_path / "site"
+    site.mkdir()
+    pages[0].save(site / "big.pdf", save_all=True, append_images=pages[1:])
+    served = (site / "big.pdf").read_bytes()
+    assert len(served) > 10 << 20
+    monkeypatch.setattr(files, "FILES", tmp_path / "files")
+    files.FILES.mkdir()
+    monkeypatch.setattr("storkseek.browser.random.uniform", lambda *_: 0)
+
+    async def run(origin):
+        async with fixture_tab(tmp_path, main_world=True) as tab:
+            b = Browser()
+            await b.goto(tab, origin + "/big.pdf")
+            return await b.new_downloads(tab, 0, 30)
+
+    with serve(site) as (origin, seen):
+        paths = asyncio.run(asyncio.wait_for(run(origin), 120))
+    assert [p.name for p in paths] == ["big.pdf"]
+    assert hashlib.sha256(paths[0].read_bytes()).digest() == hashlib.sha256(served).digest()
+    assert seen.count("/big.pdf") == 1
+
+
+def test_clicked_documents_are_read_without_the_network_log(tmp_path, monkeypatch):
+    """Log off (the default): a clicked 404 sets the document status and a clicked PDF is stored
+    from the tab's pdf.js, both read from the page itself.
+    """
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "index.html").write_text(
+        '<!doctype html><title>i</title><a id=gone href="/gone.html">gone</a>'
+        '<a id=pdf href="/doc.pdf">pdf</a>'
+    )
+    Image.new("RGB", (64, 64), "white").save(site / "doc.pdf")
+    served = (site / "doc.pdf").read_bytes()
+    monkeypatch.setattr(files, "FILES", tmp_path / "files")
+    files.FILES.mkdir()
+
+    async def run(origin):
+        async with fixture_tab(tmp_path, main_world=True) as tab:
+            b = Browser()
+            assert not tab.logging
+            await b.goto(tab, origin + "/index.html")
+            await tab.page.click("#gone")
+            for _ in range(50):  # the framenavigated read runs in the background
+                if tab.doc_url.endswith("/gone.html"):
+                    break
+                await asyncio.sleep(0.1)
+            status = tab.doc_status
+            await b.goto(tab, origin + "/index.html")
+            await tab.page.click("#pdf")
+            return status, await b.new_downloads(tab, 0, 30)
+
+    with serve(site) as (origin, _seen):
+        status, paths = asyncio.run(asyncio.wait_for(run(origin), 120))
+    assert status == 404
+    assert [(p.name, p.read_bytes()) for p in paths] == [("doc.pdf", served)]
+
+
+def test_small_pdf_keeps_the_response_body_without_the_network_log(tmp_path, monkeypatch):
+    """Log off (the default): a PDF under Juggler's 10 MiB opened by goto is stored from goto's
+    Response, not read back from pdf.js (pdf_memory_handover D12.3), whichever of the
+    framenavigated read and goto's Response reaches the document first.
+    """
+    site = tmp_path / "site"
+    site.mkdir()
+    Image.new("RGB", (64, 64), "white").save(site / "doc.pdf")
+    served = (site / "doc.pdf").read_bytes()
+    monkeypatch.setattr(files, "FILES", tmp_path / "files")
+    files.FILES.mkdir()
+    monkeypatch.setattr("storkseek.browser.random.uniform", lambda *_: 0)
+    pdfjs_reads = []
+    real_pdf_data = browser_module.pdf_data
+
+    async def spy(page):
+        pdfjs_reads.append(page.url)
+        return await real_pdf_data(page)
+
+    monkeypatch.setattr(browser_module, "pdf_data", spy)
+
+    async def run(origin):
+        async with fixture_tab(tmp_path, main_world=True) as tab:
+            b = Browser()
+            assert not tab.logging
+            await b.goto(tab, origin + "/doc.pdf")
+            return await b.new_downloads(tab, 0, 30)
+
+    with serve(site) as (origin, seen):
+        paths = asyncio.run(asyncio.wait_for(run(origin), 120))
+    assert [(p.name, p.read_bytes()) for p in paths] == [("doc.pdf", served)]
+    assert pdfjs_reads == []
+    assert seen.count("/doc.pdf") == 1
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="oom_score_adj is Linux /proc")
+def test_web_content_processes_go_first_for_the_oom_killer(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "a.html").write_text("<!doctype html><title>a</title><body>a</body>")
+    monkeypatch.setattr("storkseek.browser.random.uniform", lambda *_: 0)
+
+    async def run(origin):
+        async with fixture_tab(tmp_path) as t:
+            assert await Browser().goto(t, origin + "/a.html")
+            content = proc_memory()["content"]
+            return content, [
+                Path(f"/proc/{pid}/oom_score_adj").read_text().strip() for pid, _ in content
+            ]
+
+    with serve(site) as (origin, _):
+        content, adj = asyncio.run(asyncio.wait_for(run(origin), 60))
+    assert content and set(adj) == {"1000"}, (content, adj)

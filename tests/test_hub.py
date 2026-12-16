@@ -27,9 +27,15 @@ class Cast:
 class Page:
     def __init__(self):
         self.handlers, self.screencast, self.main_frame = {}, Cast(), object()
+        self.removed, self.url = [], "about:blank"
 
     def on(self, event, fn):
         self.handlers[event] = fn
+
+    def remove_listener(self, event, fn):
+        self.removed.append((event, fn))
+        if self.handlers.get(event) is fn:
+            del self.handlers[event]
 
 
 def run(coro):
@@ -185,10 +191,58 @@ def test_network_entry_and_failure():
     assert not tab.pending
 
 
+NET_EVENTS = ("request", "response", "requestfinished", "requestfailed")
+
+
+def test_network_listeners_follow_the_setting(monkeypatch):
+    monkeypatch.setattr(browser, "NETWORK_LOG", 0)
+    b = Browser()
+    page = Page()
+    tab = b._register(page, "s1")
+    assert not tab.logging and not set(NET_EVENTS) & set(page.handlers)
+    monkeypatch.setattr(browser, "NETWORK_LOG", 1)
+    b.sync_log(tab)
+    added = {e: page.handlers[e] for e in NET_EVENTS}
+    assert tab.logging and added == tab.listeners
+    tab.network.append({"ts": 1})
+    tab.responses[1], tab.pending["r"], tab.inflight = object(), {}, {"r"}
+    monkeypatch.setattr(browser, "NETWORK_LOG", 0)
+    b.sync_log(tab)
+    assert sorted(page.removed) == sorted(added.items())
+    assert not (tab.logging or tab.listeners or set(NET_EVENTS) & set(page.handlers))
+    assert not (tab.network or tab.responses or tab.pending or tab.inflight)
+
+
+def test_document_is_recorded_once_per_origin(monkeypatch):
+    visits = []
+    monkeypatch.setattr(browser.db, "visit", lambda *a: visits.append(a))
+
+    async def go():
+        b = Browser()
+        tab = b._register(Page(), "s1")
+        b._save_pdf = AsyncMock()
+        pdf = {"content-type": "application/pdf"}
+        b._document(tab, 1.0, "https://e.com/a.pdf", 200, pdf)
+        tab.challenge_seen = True
+        b._document(tab, 1.0, "https://e.com/a.pdf", 200, pdf)  # framenavigated again
+        b._document(
+            tab, 1.0, "https://e.com/a.pdf", 200, pdf | {"content-disposition": "inline"}
+        )  # goto's Response, same document
+        await asyncio.gather(*tab.downloads)
+        assert b._save_pdf.await_count == 1 and len(visits) == 1 and tab.challenge_seen
+        assert tab.doc_headers == pdf | {"content-disposition": "inline"}
+        assert b._save_pdf.await_args.args[2]["content-disposition"] == "inline"  # the live dict
+        b._document(tab, 2.0, "https://e.com/next", 200, {"content-type": "text/html"})
+        assert len(visits) == 2 and not tab.challenge_seen and tab.doc_url == "https://e.com/next"
+
+    run(go())
+
+
 def test_vitals():
 
     b = Browser()
     tab = b._register(Page(), "s1")
+    tab.logging = True
     now = 10_000.0
     tab.network.extend(
         [
@@ -212,6 +266,13 @@ def test_vitals():
     assert vitals(tab, now)["doc_bad"]
     b._console(tab, "pageerror", "boom")
     assert len(tab.errors) == 3
+    tab.logging = False  # no log: failures unknown, the document from the page
+    tab.page.url = tab.doc_url = "https://e.com/missing"
+    tab.doc_status = 404
+    v = vitals(tab, now)
+    assert (v["failed"], v["doc"], v["doc_bad"]) == (None, 404, True)
+    tab.page.url = "https://e.com/other"
+    assert vitals(tab, now)["doc"] is None
 
 
 def test_cgroup_anon_unknown_is_none_and_warns_once(monkeypatch, tmp_path, caplog):

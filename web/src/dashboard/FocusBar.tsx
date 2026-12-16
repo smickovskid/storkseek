@@ -63,7 +63,7 @@ function TabStats(props: { tab: TabRow }) {
       <Stat
         variant="bar"
         label="failed"
-        value={props.tab.failed}
+        value={props.tab.failed ?? "off"}
         tone={props.tab.failed ? "bad" : undefined}
       />
       <Stat

@@ -81,6 +81,7 @@ export function NetworkPane(props: { hidden: boolean; query: string; showStatic:
     focusedTab() ? dash.net.filter((e) => netOk(e, { q: props.query, s: props.showStatic })) : [],
   );
   const stick = useStick(() => [rows(), props.hidden]);
+  const log = () => !!dash.info?.network_log;
   return (
     <div class={p.pane} hidden={props.hidden} ref={stick.ref} onScroll={stick.onScroll}>
       <table class={s.table}>
@@ -94,9 +95,11 @@ export function NetworkPane(props: { hidden: boolean; query: string; showStatic:
                 <td colspan="6" class={p.note}>
                   <Show
                     when={!focusedTab() || !dash.net.length}
-                    fallback={netEmptyText(true, dash.net.length)}
+                    fallback={netEmptyText(true, dash.net.length, log())}
                   >
-                    <Empty art="requests">{netEmptyText(!!focusedTab(), dash.net.length)}</Empty>
+                    <Empty art="requests">
+                      {netEmptyText(!!focusedTab(), dash.net.length, log())}
+                    </Empty>
                   </Show>
                 </td>
               </tr>

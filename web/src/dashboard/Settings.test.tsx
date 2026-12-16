@@ -15,6 +15,7 @@ const row = (key: string, group: string, value: number): Setting => ({
   min: 1,
   max: 1000,
   help: `what ${key} does`,
+  toggle: false,
 });
 const ROWS = [row("a", "Retention", 30), row("b", "Lifecycle", 600)];
 
@@ -60,5 +61,39 @@ test("groups the settings, saves only the changed one, shows what the server kep
   expect(required(el.querySelector<HTMLInputElement>("input[name=b]")).value).toBe("60");
   expect(text(el.querySelector("[role=status]"))).toMatch(/^Saved/);
   expect(save.disabled).toBe(true);
+  dispose();
+});
+
+test("a 0/1 setting is a checkbox: ticking it enables Save and sends 1", async () => {
+  vi.stubGlobal("matchMedia", () => ({ addEventListener() {}, removeEventListener() {} })); // ThemeToggle
+  const log: Setting = {
+    ...row("network_log", "Recording", 0),
+    unit: "",
+    min: 0,
+    max: 1,
+    toggle: true,
+  };
+  vi.stubGlobal("fetch", async (_url: string, init?: RequestInit) => {
+    if (init?.method !== "POST") return new Response(JSON.stringify([log]));
+    const sent = JSON.parse(String(init.body));
+    posts.push(sent);
+    return new Response(JSON.stringify([{ ...log, value: sent.network_log }]));
+  });
+  const { el, dispose } = mount(() => <Settings />);
+  await settle();
+  const box = required(el.querySelector<HTMLInputElement>("input[name=network_log]"));
+  expect([box.type, box.checked]).toEqual(["checkbox", false]);
+  expect(el.textContent).toContain("default off");
+  const save = required(byText(el, "Save"));
+  expect(save.disabled).toBe(true);
+  box.click();
+  flush();
+  expect(save.disabled).toBe(false);
+  required(el.querySelector("form")).requestSubmit();
+  await settle();
+  expect(posts).toEqual([{ network_log: 1 }]);
+  expect(required(el.querySelector<HTMLInputElement>("input[name=network_log]")).checked).toBe(
+    true,
+  );
   dispose();
 });

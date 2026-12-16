@@ -32,6 +32,7 @@ const state = (tabs: TabRow[]): DashState => ({
   anon_mb: 100,
   files_mb: 0,
   viewers: 1,
+  network_log: true,
   tabs,
   files: [],
 });

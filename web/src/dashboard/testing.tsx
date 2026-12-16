@@ -26,6 +26,7 @@ export const state = (tabs: TabRow[], o: Partial<DashState> = {}): DashState => 
   anon_mb: 100,
   files_mb: 3,
   viewers: 2,
+  network_log: true,
   tabs,
   files: [],
   ...o,

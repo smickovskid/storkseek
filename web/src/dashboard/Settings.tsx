@@ -65,24 +65,28 @@ export function Settings() {
                       </span>
                       <span class={s.input}>
                         <input
-                          type="number"
+                          type={r.toggle ? "checkbox" : "number"}
                           id={`setting-${r.key}`}
                           aria-describedby={`help-${r.key}`}
                           name={r.key}
-                          required
+                          required={!r.toggle}
                           min={r.min}
                           max={r.max}
                           step={1}
                           value={draft()[r.key] ?? r.value}
+                          checked={r.toggle && (draft()[r.key] ?? r.value) === 1}
                           onInput={(e) => {
-                            const v = e.currentTarget.valueAsNumber;
+                            const box = e.currentTarget;
+                            const v = r.toggle ? Number(box.checked) : box.valueAsNumber;
                             setDraft((d) => ({ ...d, [r.key]: v }));
                           }}
                         />
                         <span>{r.unit}</span>
                       </span>
                       <span class={s.hint}>
-                        default {r.default}, {r.min} to {r.max}
+                        {r.toggle
+                          ? `default ${r.default ? "on" : "off"}`
+                          : `default ${r.default}, ${r.min} to ${r.max}`}
                       </span>
                     </div>
                   )}

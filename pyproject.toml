@@ -15,7 +15,14 @@ dependencies = [
     "anyio==4.16.0",
     "wsproto==1.2.0",
     "pillow==13.0.0",
+    # orjson (via camoufox, fpgen) has unpatched CVE-2026-111182/-111186/-111189/-120506 with no
+    # fixed release; Trail of Bits' fork plus its import shim stands in for it (excluded below).
+    # The fork is maintained until 2027-05-31: drop it once camoufox/fpgen stop needing orjson.
+    "meteorjson[orjson]==3.13.0",
 ]
+
+[tool.uv]
+exclude-dependencies = ["orjson"]
 
 [dependency-groups]
 dev = [

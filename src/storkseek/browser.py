@@ -6,6 +6,8 @@ A crash or a disconnect is closed properly before the next call relaunches.
 """
 
 import asyncio
+import base64
+import functools
 import hashlib
 import io
 import json
@@ -110,7 +112,9 @@ MINIMIZE_EVERY = 60
 MINIMIZE_SETTLE = 10
 RING = 500
 CHALLENGE_WAIT, CHALLENGE_POLL = 25, 0.5  # slowest self-clearing challenge measured: 22.3 s
-NET_TYPES = {"document", "xhr", "fetch"}  # what readiness waits on; websocket/eventsource/media not
+NETWORK_LOG = 0  # 1: every tab records its requests (dashboard setting network_log)
+# what readiness waits on with the network log on; websocket/eventsource/media not
+NET_TYPES = {"document", "xhr", "fetch"}
 LIVE_GRACE = 30
 # x11vnc on the browser's Xvfb, container-local (-localhost); reached only through /live/{tab}/vnc
 VNC_PORT = 5900
@@ -124,7 +128,19 @@ VITALS_WINDOW = 300  # dashboard counts failures and page errors over the last 5
 
 
 def vitals(tab: "Tab", wall: float) -> dict:
-    """Dashboard numbers for one tab, from the rings it already keeps (no driver calls)."""
+    """Dashboard numbers for one tab, from the rings it already keeps (no driver calls). With the
+    network log off failures are unknown (None) and the document status is the page's own.
+    """
+    errors = sum(wall - t < VITALS_WINDOW for t in tab.errors)
+    if not tab.logging:
+        status = tab.doc_status if tab.doc_url == tab.page.url else None
+        bad = (status or 0) >= HTTPStatus.BAD_REQUEST
+        return {"failed": None, "errors": errors, "doc": status, "doc_bad": bad}
+    return {"errors": errors, **net_vitals(tab, wall)}
+
+
+def net_vitals(tab: "Tab", wall: float) -> dict:
+    """Failed requests and the last document, over the network log's ring."""
     failed, doc = 0, None
     for e in tab.network:
         if wall - e["ts"] < VITALS_WINDOW:
@@ -138,7 +154,6 @@ def vitals(tab: "Tab", wall: float) -> dict:
     )
     return {
         "failed": failed,
-        "errors": sum(wall - t < VITALS_WINDOW for t in tab.errors),
         "doc": None if doc is None else ("failed" if "failure" in doc else doc["status"]),
         "doc_bad": doc_bad,
     }
@@ -174,6 +189,9 @@ class Tab:
     doc_headers: dict = field(default_factory=dict)  # last main-frame document response
     doc_url: str = ""
     doc_status: int | None = None
+    doc_origin: float | None = None  # performance.timeOrigin of that document (log off)
+    in_goto: bool = False  # Browser.goto is navigating this tab
+    pdf_waiting: bool = False  # that document is a PDF; goto's Response will bring its body
     challenge_seen: bool = False
     challenge_waited: int | None = None  # seconds auto-waited on a challenge that did not clear
     ready: str = ""  # the readiness line of the last read of this document (app.settle)
@@ -215,6 +233,8 @@ class Tab:
     document_generation: int = 0
     observed_title: str = ""
     opener: str = ""  # id of the tab whose action opened this one as a popup
+    logging: bool = False  # its four network listeners are on (Browser.sync_log)
+    listeners: dict = field(default_factory=dict)  # event -> bound handler, for remove_listener
 
     async def read_title(self) -> str:
         generation = self.document_generation
@@ -483,6 +503,19 @@ def proc_memory() -> dict:
     return out
 
 
+def content_first_for_oom(content: list[tuple[int, int]], proc: Path = Path("/proc")) -> None:
+    """oom_score_adj 1000 for each Web Content process, so a kernel OOM kill takes one tab, not
+    the parent with every tab. Raising it needs no privilege; a process already gone is skipped.
+    """
+    for pid, _ in content:
+        path = proc / str(pid) / "oom_score_adj"
+        try:
+            if path.read_text().strip() != "1000":
+                path.write_text("1000")
+        except OSError:
+            continue
+
+
 def vnc_clip(config: dict) -> str:
     """x11vnc -clip geometry of the browser window from the identity's window.*; "" (whole root)
     when one is missing.
@@ -536,14 +569,48 @@ def pressure(sample: dict) -> tuple[str | None, str]:
         f"anon+shmem {used >> 20} MB of memory.max {limit >> 20} MB "
         f"(soft line {int(SOFT * limit) >> 20} MB, hard line {int(HARD * limit) >> 20} MB)"
     )
-    # the kernel's own direct-reclaim signal: it fires before the anon lines see it, because
-    # memory.max also charges file pages
-    if reached := (sample.get("event_deltas") or {}).get("max"):
-        level, numbers = (
-            "hard",
-            f"{numbers}; memory.max reached {reached} times since the last sample",
-        )
     return level, numbers
+
+
+PDF_CHUNK = 4 << 20
+# Main world: the isolated world cannot read a TypedArray across the Xray. The viewer is Firefox's
+# own pdf.js page, no site script runs there. getData as pdf.js's own Save does it.
+PDF_DATA_JS = """mw:(async () => {
+  let app = window.PDFViewerApplication;  // undefined until the viewer's script ran
+  for (let i = 0; i < 300 && !(app && app.pdfDocument); i++) {
+    await new Promise(r => setTimeout(r, 100));
+    app = window.PDFViewerApplication;
+  }
+  window.__storkseekPdf = await (app.pdfDocument
+    ? app.pdfDocument.getData() : app.pdfLoadingTask.getData());
+  return window.__storkseekPdf.length; })()"""
+PDF_CHUNK_JS = """mw:(() => {
+  const d = window.__storkseekPdf, a = %d, b = Math.min(d.length, a + %d);
+  let s = '';
+  for (let i = a; i < b; i += 32768)
+    s += String.fromCharCode.apply(null, d.subarray(i, Math.min(b, i + 32768)));
+  return btoa(s); })()"""
+PDF_DROP_JS = "mw:(() => { delete window.__storkseekPdf; return 1; })()"
+# The main frame's document with no network listener (isolated world): timeOrigin is new for every
+# document and the same across one document's framenavigated events.
+DOC_JS = """() => {
+  const e = performance.getEntriesByType("navigation")[0];
+  return {origin: performance.timeOrigin, url: e ? e.name : location.href,
+          status: e ? e.responseStatus : 0, type: document.contentType}; }"""
+
+
+async def pdf_data(page: Page) -> bytes:
+    """The PDF the tab's pdf.js loaded, read back in PDF_CHUNK pieces."""
+    size = await page.evaluate(PDF_DATA_JS)
+    try:
+        return b"".join(
+            [
+                base64.b64decode(await page.evaluate(PDF_CHUNK_JS % (start, PDF_CHUNK)))
+                for start in range(0, size, PDF_CHUNK)
+            ]
+        )
+    finally:
+        await page.evaluate(PDF_DROP_JS)
 
 
 def origin_of(url: str) -> str:
@@ -873,10 +940,7 @@ class Browser:
         page.on("pageerror", lambda e: self._console(tab, "pageerror", str(e)))
         page.on("dialog", lambda d: self._dialog(tab, d))
         page.on("download", lambda d: self._download(tab, d))
-        page.on("request", lambda r: self._request(tab, r))
-        page.on("response", lambda r: self._response(tab, r))
-        page.on("requestfinished", lambda r: self._finished(tab, r))
-        page.on("requestfailed", lambda r: self._failed(tab, r))
+        self.sync_log(tab)
 
         def loaded(_: Page) -> None:
             self.spawn(self._titled(tab, tab.document_generation))
@@ -889,12 +953,40 @@ class Browser:
                 tab.document_generation += 1
                 tab.observed_title = ""
                 self.publish("event", f"navigated {frame.url}", tab.id)
+                if not tab.logging:
+                    self.spawn(self._read_document(tab))
 
         page.on("framenavigated", navigated)
         page.on("crash", lambda *_: self._crashed(tab))
         page.on("close", lambda _: self._forget(tab, tab.close_reason))
         self.publish("life", f"tab {tab.id} opened (session {session[:8]})")
         return tab
+
+    def sync_log(self, tab: Tab) -> None:
+        """The tab's network listeners follow NETWORK_LOG. One listener makes the driver keep a
+        Request and a Response object per request until the context closes (10,000 per type at
+        most), so off removes all four; the rings drop their references to Playwright objects.
+        """
+        if bool(NETWORK_LOG) == tab.logging:
+            return
+        if not tab.logging:
+            tab.listeners = {
+                "request": functools.partial(self._request, tab),
+                "response": functools.partial(self._response, tab),
+                "requestfinished": functools.partial(self._finished, tab),
+                "requestfailed": functools.partial(self._failed, tab),
+            }
+            for event, handler in tab.listeners.items():
+                tab.page.on(event, handler)
+        else:
+            for event, handler in tab.listeners.items():
+                tab.page.remove_listener(event, handler)
+            tab.listeners = {}
+            tab.network.clear()
+            tab.responses.clear()
+            tab.pending.clear()
+            tab.inflight.clear()
+        tab.logging = not tab.logging
 
     def _crashed(self, tab: Tab) -> None:
         """Juggler's page crash event loses only that tab; sibling tabs remain usable.
@@ -1102,22 +1194,74 @@ class Browser:
         if len(tab.pending) > RING:  # a request that never finishes must not pin memory
             tab.pending.pop(next(iter(tab.pending)))
         if request.is_navigation_request() and response.frame == tab.page.main_frame:
-            tab.doc_headers = response.headers
-            tab.doc_url = response.url
-            tab.doc_status = response.status
-            db.visit(tab.session, tab.id, response.url, response.status)
-            self.note_response(response.url, response.status, response.headers)
-            kind = response.headers.get("content-type", "").split(";")[0].strip().lower()
-            if (
-                HTTPStatus.OK <= response.status < HTTPStatus.MULTIPLE_CHOICES
-                and kind == "application/pdf"
-            ):
-                tab.downloads.append(asyncio.create_task(self._save_pdf(tab, response)))
-            if detect.classify("", [], response.headers):
-                self.outcomes.record(origin_of(response.url), "challenge_response")
-            self.outcomes.record(
-                origin_of(response.url),
-                f"http_{response.status}" if response.status in (429, 503) else "document_response",
+            self._document(tab, None, response.url, response.status, response.headers, response)
+
+    def _document(
+        self,
+        tab: Tab,
+        origin: float | None,
+        url: str,
+        status: int,
+        headers: dict,
+        response: Response | None = None,
+    ) -> None:
+        """The main frame's new document: what summaries, challenge() and goto read, the visit,
+        the cooldown, outcomes and a PDF stored as a file. With the log on every main-frame
+        document response calls it (origin None). With it off, framenavigated reads and goto's
+        Response both feed it, keyed by performance.timeOrigin: a repeat only adds the headers
+        it brings (goto's Retry-After, cf-mitigated) and, for a PDF a goto opened, the Response
+        whose body is stored (pdf.js only when no Response comes).
+        """
+        if origin is not None and origin == tab.doc_origin:
+            added = {k: v for k, v in headers.items() if k not in tab.doc_headers}
+            if added:
+                was_challenge = detect.classify("", [], tab.doc_headers)
+                tab.doc_headers.update(added)
+                self.note_response(url, status, tab.doc_headers)  # keeps the later deadline
+                if not was_challenge and detect.classify("", [], tab.doc_headers):
+                    self.outcomes.record(origin_of(url), "challenge_response")
+            if response is not None and tab.pdf_waiting:
+                self._store_pdf(tab, response)
+            return
+        if origin is not None:  # _request resets these with the log on
+            tab.challenge_seen, tab.challenge_waited, tab.ready = False, None, ""
+        tab.pdf_waiting = False
+        tab.doc_origin = origin
+        tab.doc_headers = dict(headers)
+        tab.doc_url = url
+        tab.doc_status = status
+        db.visit(tab.session, tab.id, url, status)
+        self.note_response(url, status, headers)
+        kind = headers.get("content-type", "").split(";")[0].strip().lower()
+        if HTTPStatus.OK <= status < HTTPStatus.MULTIPLE_CHOICES and kind == "application/pdf":
+            if response is None and tab.in_goto:
+                tab.pdf_waiting = True  # D12.3: a PDF under 10 MiB keeps response.body()
+            else:
+                self._store_pdf(tab, response)
+        if detect.classify("", [], headers):
+            self.outcomes.record(origin_of(url), "challenge_response")
+        self.outcomes.record(
+            origin_of(url),
+            f"http_{status}" if status in (429, 503) else "document_response",
+        )
+
+    def _store_pdf(self, tab: Tab, response: Response | None) -> None:
+        tab.pdf_waiting = False
+        # the live dict, not a copy: goto's later merge adds Content-Disposition (the name)
+        tab.downloads.append(
+            asyncio.create_task(self._save_pdf(tab, tab.doc_url, tab.doc_headers, response))
+        )
+
+    async def _read_document(self, tab: Tab) -> None:
+        """Log off: the main frame's document from the page itself, at its framenavigated."""
+        try:
+            doc = await tab.page.evaluate(DOC_JS)
+        except PlaywrightError as e:  # a newer document took its place: its own event reads it
+            log.debug("document read on %s failed: %r", tab.id, e)
+            return
+        if not tab.logging and origin_of(doc["url"]):  # about:blank, data: are not visits
+            self._document(
+                tab, doc["origin"], doc["url"], doc["status"], {"content-type": doc["type"]}
             )
 
     def _settled(self, tab: Tab, request: Request) -> None:
@@ -1171,13 +1315,21 @@ class Browser:
         await download.save_as(tmp)
         return await self.store_file(tab, tmp, download.suggested_filename)
 
-    async def _save_pdf(self, tab: Tab, response: Response) -> Path:
+    async def _save_pdf(self, tab: Tab, url: str, headers: dict, response: Response | None) -> Path:
         """A PDF opened as a page is stored like a download: the bytes of the browser's own fetch,
-        no refetch.
+        no refetch. No Response (log off) or no body: the tab's pdf.js has the file.
         """
-        body = await response.body()
-        named = re.search(r'filename="?([^";]+)', response.headers.get("content-disposition", ""))
-        name = named.group(1) if named else Path(urlparse(response.url).path).name or "document"
+        body = None
+        if response is not None:
+            try:
+                body = await response.body()
+            except PlaywrightError as exc:  # Juggler keeps at most 10 MiB of one body
+                if "was evicted" not in str(exc):
+                    raise
+        if body is None:
+            body = await pdf_data(tab.page)
+        named = re.search(r'filename="?([^";]+)', headers.get("content-disposition", ""))
+        name = named.group(1) if named else Path(urlparse(url).path).name or "document"
         tmp = files.FILES / f".pdf-{os.getpid()}-{time.monotonic_ns()}"
         await asyncio.to_thread(tmp.write_bytes, body)
         return await self.store_file(
@@ -1207,8 +1359,7 @@ class Browser:
             ).opener = parent.id  # a popup serves its opener's goal
 
     def admission_pressure(self) -> tuple[str | None, str]:
-        fresh = memory_sample(CGROUP_STAT.parent, {})
-        return pressure(fresh | {"event_deltas": self.memory.get("event_deltas")})
+        return pressure(memory_sample(CGROUP_STAT.parent, {}))
 
     async def new_tab(self, session: str, goal: str = "", *, evicted: bool = False) -> Tab:
         async with self.admission_lock:
@@ -1425,6 +1576,7 @@ class Browser:
             TOOL_TAB.set(tab.id)
             tab.last_used = time.monotonic()
             async with tab.lock:
+                self.sync_log(tab)  # a saved setting reaches open tabs at their next call
                 if self.tabs.get(tab.id) is not tab:
                     raise ValueError(self.gone(tab.id))
                 if self.taken(tab):
@@ -1575,22 +1727,33 @@ class Browser:
     async def goto(self, tab: Tab, url: str, referer: str | None = None) -> bool:
         """Explicit GET only; interruptions may retry, submissions never do."""
         async with self.navigation(url):
-            for attempt in range(NAV_ATTEMPTS):
-                try:
-                    await tab.page.goto(
-                        url, wait_until="domcontentloaded", timeout=60_000, referer=referer
-                    )
-                    break
-                except Exception as e:
-                    if "Download is starting" in str(e):
-                        self.outcomes.record(origin_of(url), "download_started")
-                        return False
-                    interrupted = "interrupted by another navigation" in str(
-                        e
-                    ) or "NS_BINDING_ABORTED" in str(e)
-                    if not interrupted or attempt == NAV_ATTEMPTS - 1:
-                        raise
-                    self.outcomes.record(origin_of(url), "retry")
+            tab.in_goto = True
+            try:
+                for attempt in range(NAV_ATTEMPTS):
+                    try:
+                        r = await tab.page.goto(
+                            url, wait_until="domcontentloaded", timeout=60_000, referer=referer
+                        )
+                        break
+                    except Exception as e:
+                        if "Download is starting" in str(e):
+                            self.outcomes.record(origin_of(url), "download_started")
+                            return False
+                        interrupted = "interrupted by another navigation" in str(
+                            e
+                        ) or "NS_BINDING_ABORTED" in str(e)
+                        if not interrupted or attempt == NAV_ATTEMPTS - 1:
+                            raise
+                        self.outcomes.record(origin_of(url), "retry")
+                # the tab's content process exists now; a launch burst can OOM before the first
+                # reap
+                await asyncio.to_thread(lambda: content_first_for_oom(proc_memory()["content"]))
+                if r is not None and not tab.logging:
+                    await self._goto_document(tab, r)
+            finally:
+                tab.in_goto = False
+                if tab.pdf_waiting:  # no Response merged into the PDF: pdf.js has the file
+                    self._store_pdf(tab, None)
 
             if tab.doc_status in (429, 503):
                 retry = tab.doc_headers.get("retry-after", "absent (local 5s backoff)")
@@ -1600,6 +1763,17 @@ class Browser:
             if attempt:
                 self.outcomes.record(origin_of(url), "returned_after_retry_unverified")
             return True
+
+    async def _goto_document(self, tab: Tab, r: Response) -> None:
+        """Log off: goto's Response is the one path with headers (Retry-After, cf-mitigated,
+        Content-Disposition); it merges into the document framenavigated read.
+        """
+        try:
+            origin = await tab.page.evaluate("performance.timeOrigin")
+        except PlaywrightError as e:  # a redirect replaced it: framenavigated reads that one
+            log.debug("document origin on %s not read: %r", tab.id, e)
+            return
+        self._document(tab, origin, r.url, r.status, r.headers, r)
 
     async def warm(self, tab: Tab, url: str) -> WarmResult:
         """Process-lifetime successful origins; coalesce warm-ups without rotating profile
@@ -1742,6 +1916,7 @@ class Browser:
         processes = await asyncio.to_thread(proc_memory)
         if self.ctx is not sampled_ctx:
             return
+        await asyncio.to_thread(content_first_for_oom, processes["content"])
         self.memory = memory_sample(CGROUP_STAT.parent, self.memory_events) | processes
         self.outcomes.observe(self.memory)
         await self.relieve()

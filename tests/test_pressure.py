@@ -235,10 +235,12 @@ def test_hard_line_with_every_tab_busy_kills_the_largest_content_process():
         with (
             patch.object(module, "memory_sample", return_value=sample(2.7)),
             patch.object(module, "proc_memory", return_value=procs),
+            patch.object(module, "content_first_for_oom") as content_first,
             patch.object(module.os, "kill") as kill,
         ):
             async with one.lock, two.lock:
                 await b.reap()
+        content_first.assert_called_once_with(procs["content"])
         kill.assert_called_once_with(12, module.signal.SIGKILL)
         assert b.outcomes.hosts[""]["retirement_memory_process"] == 1 and set(b.tabs) == {
             "t1",
@@ -260,19 +262,17 @@ def test_reap_records_samples_into_outcomes(tmp_path):
                 "memory_sample",
                 return_value=sample(1.0, event_deltas={"max": 7, "oom": 1, "oom_kill": 1}),
             ),
-            patch.object(module, "proc_memory", return_value={}),
+            patch.object(module, "proc_memory", return_value={"content": []}),
             patch.object(module.os, "kill") as kill,
         ):
             await b.reap()
-        kill.assert_called_once_with(4242, 35)  # max events are hard pressure: minimize
+        kill.assert_not_called()  # max events are page-cache reclaim, not pressure
         b.outcomes.save(tmp_path / "o.json", b.outcomes.hosts)
         row = json.loads((tmp_path / "o.json").read_text())[-1]
         assert row["hosts"][""] == {
             "cgroup_max": 7,
             "cgroup_oom": 1,
             "cgroup_oom_kill": 1,
-            "memory_minimize": 1,
-            "elapsed_s": 0,
         }
         assert row["memory"]["last"] == {
             "current_mb": 1124,
@@ -313,7 +313,7 @@ def test_no_cgroup_no_action():
     asyncio.run(run())
 
 
-def test_replacement_admits_first_tab_and_only_acts_on_new_reclaim(tmp_path, monkeypatch):
+def test_replacement_admits_first_tab_and_counts_reclaim_without_acting(tmp_path, monkeypatch):
     # Counters of a browser replaced after an OOM kill, with a page creation held open.
     monkeypatch.setattr(module, "CGROUP_STAT", tmp_path / "memory.stat")
     (tmp_path / "memory.max").write_text(str(3 * GB))
@@ -332,7 +332,7 @@ def test_replacement_admits_first_tab_and_only_acts_on_new_reclaim(tmp_path, mon
         module, "async_playwright", lambda: Mock(start=AsyncMock(return_value=Mock()))
     )
     monkeypatch.setattr(b, "_launch_context", AsyncMock(return_value=ctx))
-    monkeypatch.setattr(module, "proc_memory", lambda: {"parent_pid": 4242})
+    monkeypatch.setattr(module, "proc_memory", lambda: {"parent_pid": 4242, "content": []})
     b._close = AsyncMock()
 
     async def run():
@@ -352,14 +352,10 @@ def test_replacement_admits_first_tab_and_only_acts_on_new_reclaim(tmp_path, mon
             await asyncio.wait_for(entered.wait(), 2)
             with patch.object(module.os, "kill") as kill:
                 await b.reap()
-                kill.assert_not_called()
                 events.write_text("max 1415\noom_kill 1")
                 await b.reap()
-                kill.assert_called_once_with(4242, module.signal.SIGRTMIN + 1)
+                kill.assert_not_called()
                 assert b.outcomes.hosts[""]["cgroup_max"] == 1415
-                b.minimized_at -= module.MINIMIZE_SETTLE
-                events.write_text("max 1416\noom_kill 1")
-                await b.reap()
                 b._close.assert_not_awaited()
         finally:
             release.set()
@@ -389,26 +385,24 @@ def test_reap_discards_process_scan_if_context_changes(monkeypatch):
     assert b.ctx is replacement and not b.memory
 
 
-def test_memory_max_events_are_hard_pressure_below_the_lines():
-    """The kernel's reclaim signal counts as hard, even at 1.5 GB anon."""
-    reclaiming = sample(1.5, event_deltas={"max": 3, "oom": 0, "oom_kill": 0})
-    level, numbers = pressure(reclaiming)
-    assert level == "hard"
-    assert numbers.endswith("; memory.max reached 3 times since the last sample")
+def test_memory_max_events_are_not_pressure():
+    """memory.max events are page-cache reclaim: below the lines nothing happens."""
+    assert pressure(sample(1.0, event_deltas={"max": 5000, "oom": 0, "oom_kill": 0}))[0] is None
 
-    async def run():
-        b = browser_with()
-        b._ensure = AsyncMock()
-        b.memory = reclaiming  # the reaper's last sample
-        fresh = sample(1.5, event_deltas={"max": None, "oom": None, "oom_kill": None})
-        with (
-            patch.object(module, "memory_sample", return_value=fresh),
-            pytest.raises(BrowserConflictError, match=r"memory\.max reached 3 times"),
-        ):
-            await b.new_tab("s")
-        assert b.outcomes.hosts[""]["tab_refused_memory"] == 1
 
-    asyncio.run(run())
+def test_content_first_for_oom_raises_only_listed_processes(tmp_path):
+    for pid, value in ((11, "133"), (12, "1000"), (13, "0")):
+        (tmp_path / str(pid)).mkdir()
+        (tmp_path / str(pid) / "oom_score_adj").write_text(f"{value}\n")
+    kept = tmp_path / "12" / "oom_score_adj"
+    os.utime(kept, ns=(0, 0))
+    module.content_first_for_oom([(11, 1), (12, 1), (99, 1)], tmp_path)  # 99: process gone
+    assert [(tmp_path / str(p) / "oom_score_adj").read_text().strip() for p in (11, 12, 13)] == [
+        "1000",
+        "1000",
+        "0",
+    ]
+    assert kept.stat().st_mtime_ns == 0  # already 1000: not rewritten
 
 
 def test_deferred_creation_rechecks_after_hard_pressure_and_one_retirement(monkeypatch):

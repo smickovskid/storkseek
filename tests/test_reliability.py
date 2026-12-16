@@ -391,7 +391,7 @@ def test_navigation_listener_is_single_writer_and_metrics_strip_url_secrets(tmp_
     async def run():
         b = Browser()
         page = SimpleNamespace(main_frame=object(), url="https://example.test/private?token=secret")
-        t = Tab("t", "s", page)
+        t = Tab("t", "s", page, logging=True)  # the listeners write the document
         request = Mock(method="GET", resource_type="document", frame=page.main_frame)
         request.is_navigation_request.return_value = True
         response = SimpleNamespace(

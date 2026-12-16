@@ -3,6 +3,7 @@ majors, and humanized wheel scrolling. No live browser.
 """
 
 import asyncio
+import base64
 import json
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
@@ -160,6 +161,44 @@ def test_top_level_pdf_is_stored_like_a_download(tmp_path, monkeypatch, status, 
 
     names, bodies = asyncio.run(run())
     assert names == ([name] if name else []) and bodies == ([b"%PDF-1.7 bytes"] if name else [])
+
+
+@pytest.mark.parametrize(
+    "error, stored",
+    [
+        ("Response.body: Response body for GET https://x.test/a.pdf was evicted!", True),
+        ("Response.body: Target page, context or browser has been closed", False),
+    ],
+)
+def test_evicted_pdf_body_is_read_from_pdfjs(tmp_path, monkeypatch, error, stored):
+    """Juggler keeps at most 10 MiB of one body; the tab's pdf.js still has the whole file."""
+    monkeypatch.setattr(module.files, "FILES", tmp_path)
+    monkeypatch.setattr(module, "PDF_CHUNK", 4)
+    chunks = iter([b"%PDF", b"-1.7"])
+
+    async def evaluate(js):
+        if js == module.PDF_DATA_JS:
+            return 8
+        if js == module.PDF_DROP_JS:
+            return 1
+        return base64.b64encode(next(chunks)).decode()
+
+    async def run():
+        page = SimpleNamespace(main_frame=object(), evaluate=AsyncMock(side_effect=evaluate))
+        tab = Tab("t1", "s", page)
+        response = pdf_response(page, url="https://x.test/a.pdf")
+        response.body = AsyncMock(side_effect=module.PlaywrightError(error))
+        Browser()._response(tab, response)
+        paths = await Browser().new_downloads(tab, 0, 0)
+        return [(p.name, p.read_bytes()) for p in paths], page.evaluate.await_args_list
+
+    if not stored:
+        with pytest.raises(module.PlaywrightError, match="has been closed"):
+            asyncio.run(run())
+        return
+    files, calls = asyncio.run(run())
+    assert files == [("a.pdf", b"%PDF-1.7")]
+    assert calls[-1].args == (module.PDF_DROP_JS,)
 
 
 @pytest.mark.parametrize("pixels", [700, -250])

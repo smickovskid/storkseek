@@ -14,6 +14,7 @@ import pytest
 from camoufox.pkgman import launch_path
 from mcp.server.mcpserver.exceptions import ToolError
 from playwright.async_api import Error as PlaywrightError
+from playwright.async_api import TimeoutError as PlaywrightTimeout
 from playwright.async_api import async_playwright
 
 from storkseek import app, detect, files
@@ -296,7 +297,7 @@ class Response:
 def test_network_body_lookup_eviction_cap_and_redaction(monkeypatch, tmp_path):
     monkeypatch.setattr(files, "FILES", tmp_path)
     b = Browser()
-    t = Tab("t1", "s", SimpleNamespace(main_frame=None, url="https://e.com/"))
+    t = Tab("t1", "s", SimpleNamespace(main_frame=None, url="https://e.com/"), logging=True)
     on_tab(monkeypatch, t)
     for _ in range(app.RING + 1):
         b._response(t, Response())
@@ -321,6 +322,13 @@ def test_network_body_lookup_eviction_cap_and_redaction(monkeypatch, tmp_path):
     top, meta = asyncio.run(app.network_body(t.net_seq, CTX, tab="t1"))
     assert "SECRET" not in top and meta.startswith("--- file ---\nname: data.json\n")
     assert (tmp_path / "data.json").read_bytes() == b"\xff\x00png"
+
+
+def test_network_tools_say_the_log_is_off(monkeypatch):
+    on_tab(monkeypatch, tab(SimpleNamespace(main_frame=None, url="https://e.com/")))
+    for call in (app.network(CTX, tab="t1"), app.network_body(1, CTX, tab="t1")):
+        with pytest.raises(ToolError, match=r"Network log is off; the owner turns it on"):
+            asyncio.run(call)
 
 
 def test_cookies_hide_values_delete_the_import_and_reject_malformed(monkeypatch, tmp_path):
@@ -743,12 +751,21 @@ def test_sid_stateless_runs_split_on_idle(monkeypatch: pytest.MonkeyPatch) -> No
 
 
 class Mutating:
-    """READY_JS reads a mutation count that grows until `quiet_at` seconds after the first read."""
+    """READY_JS reads a mutation count that grows until `quiet_at` seconds after the first read;
+    networkidle comes `idle_at` seconds after it is asked for (None: never, a timeout).
+    """
 
     url = "https://e.com/"
 
-    def __init__(self, quiet_at):
-        self.quiet_at, self.t0 = quiet_at, None
+    def __init__(self, quiet_at, idle_at=0.0):
+        self.quiet_at, self.idle_at, self.t0 = quiet_at, idle_at, None
+
+    async def wait_for_load_state(self, state, timeout):
+        assert state == "networkidle"
+        if self.idle_at is None:
+            await asyncio.sleep(timeout / 1000)
+            raise PlaywrightTimeout("Timeout exceeded")
+        await asyncio.sleep(self.idle_at)
 
     async def evaluate(self, js, arg=None):
         assert js == app.READY_JS
@@ -758,10 +775,16 @@ class Mutating:
 
 
 @pytest.mark.parametrize(
-    ("quiet_at", "low", "high", "line"), [(1.2, 1.6, 2.1, "settled"), (99, 5, 5.5, "cap 5s")]
+    ("quiet_at", "idle_at", "low", "high", "line"),
+    [
+        (1.2, 0.0, 1.6, 2.1, "settled"),
+        (99, 0.0, 5, 5.5, "cap 5s"),
+        (0, 0.8, 0.8, 1.3, "settled"),  # log off: networkidle after 0.8 s
+        (0, None, 5, 5.5, "cap 5s"),  # log off: networkidle times out
+    ],
 )
-def test_settle_waits_for_dom_and_requests_to_go_quiet(quiet_at, low, high, line):
-    t = tab(Mutating(quiet_at))
+def test_settle_waits_for_dom_and_requests_to_go_quiet(quiet_at, idle_at, low, high, line):
+    t = tab(Mutating(quiet_at, idle_at))
 
     async def run():
         start = asyncio.get_running_loop().time()
@@ -774,6 +797,7 @@ def test_settle_waits_for_dom_and_requests_to_go_quiet(quiet_at, low, high, line
 
 def test_settle_waits_for_a_request_in_flight(monkeypatch):
     t = tab(Mutating(0))
+    t.logging = True  # the listeners track requests in flight
     t.inflight.add("xhr")
 
     async def run():
@@ -810,6 +834,9 @@ class Clearing:
             return 0
         assert js == app.TEXT_JS
         return "the answer"
+
+    async def wait_for_load_state(self, state, timeout):
+        return None  # networkidle at once
 
 
 def test_browse_waits_out_a_challenge_that_clears(monkeypatch):

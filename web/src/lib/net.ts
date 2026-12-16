@@ -24,12 +24,14 @@ export interface NetFilter {
 export const netOk = (e: Pick<NetEvent, "type" | "url">, f: NetFilter): boolean =>
   (f.s || !STATIC.has(e.type)) && (!f.q || e.url.toLowerCase().includes(f.q.toLowerCase()));
 
-export const netEmptyText = (focused: boolean, total: number): string =>
+export const netEmptyText = (focused: boolean, total: number, log: boolean): string =>
   !focused
     ? "Pick a tab to see its requests."
     : total
       ? "No requests match the filter."
-      : "No requests yet.";
+      : log
+        ? "No requests yet."
+        : "Network log is off. Turn it on in Settings.";
 
 /** Status cell: "failed" or the code, with the class that colours it (s2..s5, fail). */
 export const statusCell = (e: Pick<NetEvent, "status">): { text: string; cls: string } =>

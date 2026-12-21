@@ -235,6 +235,7 @@ return {title: a.title, byline: a.byline, published: a.publishedTime, site:
 # rendered, so not in innerText); aria-hidden="true" subtrees are left out of all three.
 TEXT_JS = r"""() => {
   const HIDDEN = '[aria-hidden="true"]';
+  const SKIP = `${HIDDEN},script,style,template`;
   const BLOCK = /^(block|flex|grid|table|list-item|flow-root)/;
   // checkVisibility() is false for display: contents, which renders its children: judge the
   // nearest ancestor (across shadow hosts) that has a box of its own
@@ -251,18 +252,18 @@ TEXT_JS = r"""() => {
   // element has no box (innerText of a display: contents element is its raw textContent)
   const text = n => {
     if (n.nodeType === Node.TEXT_NODE) return n.data.replace(/\s+/g, ' ');
-    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(HIDDEN) || !shown(n)) return '';
+    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(SKIP) || !shown(n)) return '';
     if (n.localName === 'br') return '\n';
     const display = getComputedStyle(n).display;
     // a host renders only its slotted children, a slot its fallback only when nothing is assigned
     const kids = n.localName === 'slot' && n.assignedNodes().length ? []
-       : [...n.childNodes].filter(c => !n.shadowRoot || c.assignedSlot);
+       : [...n.childNodes].filter(c => !n.shadowRoot || c.assignedSlot && shown(c.assignedSlot));
     const inner = display === 'contents' || n.querySelector(HIDDEN) ? kids.map(text).join('')
        : n.innerText ?? '';
     return BLOCK.test(display) ? `\n${inner}\n` : inner;
   };
   const raw = n => n.nodeType === Node.TEXT_NODE ? n.data : n.nodeType !== Node.ELEMENT_NODE ||
-     n.matches(`${HIDDEN},script,style,template`) ? '' : [...n.childNodes].map(raw).join(' ');
+     n.matches(SKIP) ? '' : [...n.childNodes].map(raw).join(' ');
   const roots = [document], hosts = [];
   for (let i = 0; i < roots.length; i++)
     for (const el of roots[i].querySelectorAll('*'))

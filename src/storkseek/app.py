@@ -245,6 +245,8 @@ TEXT_JS = r"""() => {
     }
     return el.checkVisibility();
   };
+  // closest() stops at a shadow root: go on looking from each host up
+  const hiddenUp = el => !!el && (!!el.closest(HIDDEN) || hiddenUp(el.getRootNode().host));
   // innerText without aria-hidden subtrees: descend only where one is inside, or where the
   // element has no box (innerText of a display: contents element is its raw textContent)
   const text = n => {
@@ -263,7 +265,7 @@ TEXT_JS = r"""() => {
       if (el.shadowRoot) { roots.push(el.shadowRoot); hosts.push(el); }
   const parts = [document.body ? text(document.body) : ''];
   for (const host of hosts)
-    if (!host.closest(HIDDEN) && shown(host))
+    if (!hiddenUp(host) && shown(host))
       parts.push([...host.shadowRoot.childNodes].map(text).join(''));
   for (const d of roots.flatMap(r => [...r.querySelectorAll('details:not([open])')]))
     if (shown(d) && !d.parentElement?.closest(`details:not([open]),${HIDDEN}`))

@@ -472,6 +472,7 @@ CONTENTS_HTML = """<html><body>
 <style>.HOTEL{}</style><p>ECHO</p></div>
 <div id=f></div>
 <div style="display:none"><div id=o></div></div>
+<div aria-hidden="true"><div id=m></div></div>
 <div style="display:none"><details><summary>s</summary>KILO</details></div>
 <div style="display:contents"><details><summary>t</summary>LIMA</details></div>
 <script>document.getElementById('c').attachShadow({mode:'open'}).innerHTML='<p>CHARLIE</p>';
@@ -479,7 +480,11 @@ document.getElementById('f').attachShadow({mode:'open'}).innerHTML=
   '<div style="display:contents"><div style="display:contents"><p>INDIA</p></div></div>';
 const o=document.getElementById('o').attachShadow({mode:'open'});
 o.innerHTML='<div id=h2 style="display:contents"></div>';
-o.getElementById('h2').attachShadow({mode:'open'}).append('JULIET');</script>
+o.getElementById('h2').attachShadow({mode:'open'}).append('JULIET');
+const m=document.getElementById('m').attachShadow({mode:'open'});
+m.innerHTML='<div id=h3 style="display:contents"></div><div id=h4></div>';
+m.getElementById('h3').attachShadow({mode:'open'}).append('MIKE');
+m.getElementById('h4').attachShadow({mode:'open'}).append('NOVEMBER');</script>
 </body></html>"""
 
 
@@ -493,7 +498,17 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
     text = asyncio.run(asyncio.wait_for(run(), 90))
     for seen in ("ALPHA", "CHARLIE", "ECHO", "INDIA", "LIMA"):
         assert seen in text, (seen, text)
-    for unseen in ("BRAVO", "DELTA", "FOXTROT", "GOLF", "HOTEL", "JULIET", "KILO"):
+    for unseen in (
+        "BRAVO",
+        "DELTA",
+        "FOXTROT",
+        "GOLF",
+        "HOTEL",
+        "JULIET",
+        "KILO",
+        "MIKE",
+        "NOVEMBER",
+    ):
         assert unseen not in text, (unseen, text)
 
 

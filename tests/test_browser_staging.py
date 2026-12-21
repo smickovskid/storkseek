@@ -480,6 +480,7 @@ CONTENTS_HTML = """<html><body>
 <div aria-hidden="true"><div id=m></div></div>
 <div style="display:none"><details><summary>s</summary>KILO</details></div>
 <div style="display:contents"><details><summary>t</summary>LIMA</details></div>
+<details aria-hidden="true"><summary>u</summary>ZULU</details>
 <script>document.getElementById('c').attachShadow({mode:'open'}).innerHTML='<p>CHARLIE</p>';
 document.getElementById('f').attachShadow({mode:'open'}).innerHTML=
   '<div style="display:contents"><div style="display:contents"><p>INDIA</p></div></div>';
@@ -491,7 +492,8 @@ document.getElementById('s').attachShadow({mode:'open'}).innerHTML=
 document.getElementById('v').attachShadow({mode:'open'}).innerHTML=
   '<div style="display:none"><slot></slot></div><p>WHISKEY</p>';
 const m=document.getElementById('m').attachShadow({mode:'open'});
-m.innerHTML='<div id=h3 style="display:contents"></div><div id=h4></div>';
+m.innerHTML='<div id=h3 style="display:contents"></div><div id=h4></div>'+
+  '<details><summary>w</summary>ZEBRA</details>';
 m.getElementById('h3').attachShadow({mode:'open'}).append('MIKE');
 m.getElementById('h4').attachShadow({mode:'open'}).append('NOVEMBER');</script>
 </body></html>"""
@@ -533,6 +535,8 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
         "VICTOR",
         "XRAY",
         "YANKEE",
+        "ZULU",
+        "ZEBRA",
     ):
         assert unseen not in text, (unseen, text)
 

@@ -273,7 +273,7 @@ TEXT_JS = r"""() => {
     if (!hiddenUp(host) && shown(host))
       parts.push([...host.shadowRoot.childNodes].map(text).join(''));
   for (const d of roots.flatMap(r => [...r.querySelectorAll('details:not([open])')]))
-    if (shown(d) && !d.parentElement?.closest(`details:not([open]),${HIDDEN}`))
+    if (shown(d) && !hiddenUp(d) && !d.parentElement?.closest('details:not([open])'))
       parts.push([...d.childNodes].filter(n => n.nodeName !== 'SUMMARY').map(raw).join(' '));
   return parts.map(p => p.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')
      .replace(/\n{3,}/g, '\n\n').trim()).filter(Boolean).join('\n\n');

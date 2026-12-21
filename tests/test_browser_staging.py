@@ -463,6 +463,40 @@ def test_page_text_reads_shadow_dom_frames_and_closed_details(tmp_path):
         assert unseen not in text, (unseen, text)
 
 
+CONTENTS_HTML = """<html><body>
+<div style="display:contents"><p>ALPHA</p></div>
+<div style="display:none"><div style="display:contents">BRAVO</div></div>
+<div id=c style="display:contents"></div>
+<div style="display:contents"><p aria-hidden="true">DELTA</p></div>
+<div style="display:contents"><span style="display:none">FOXTROT</span><script>var GOLF=1</script>
+<style>.HOTEL{}</style><p>ECHO</p></div>
+<div id=f></div>
+<div style="display:none"><div id=o></div></div>
+<div style="display:none"><details><summary>s</summary>KILO</details></div>
+<div style="display:contents"><details><summary>t</summary>LIMA</details></div>
+<script>document.getElementById('c').attachShadow({mode:'open'}).innerHTML='<p>CHARLIE</p>';
+document.getElementById('f').attachShadow({mode:'open'}).innerHTML=
+  '<div style="display:contents"><div style="display:contents"><p>INDIA</p></div></div>';
+const o=document.getElementById('o').attachShadow({mode:'open'});
+o.innerHTML='<div id=h2 style="display:contents"></div>';
+o.getElementById('h2').attachShadow({mode:'open'}).append('JULIET');</script>
+</body></html>"""
+
+
+def test_page_text_reads_display_contents_subtrees(tmp_path):
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content(CONTENTS_HTML)
+            frames = await app.visible_frames(t.page)
+            return await app.read_text(t, frames[0])
+
+    text = asyncio.run(asyncio.wait_for(run(), 90))
+    for seen in ("ALPHA", "CHARLIE", "ECHO", "INDIA", "LIMA"):
+        assert seen in text, (seen, text)
+    for unseen in ("BRAVO", "DELTA", "FOXTROT", "GOLF", "HOTEL", "JULIET", "KILO"):
+        assert unseen not in text, (unseen, text)
+
+
 def test_refs_collapse_repeated_result_links_and_drop_unlabeled_controls(tmp_path):
     result = (
         '<div><a href="/r{i}"><img alt=""></a><a href="/r{i}">Result {i}</a>'

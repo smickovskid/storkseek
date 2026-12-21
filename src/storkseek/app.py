@@ -236,13 +236,24 @@ return {title: a.title, byline: a.byline, published: a.publishedTime, site:
 TEXT_JS = r"""() => {
   const HIDDEN = '[aria-hidden="true"]';
   const BLOCK = /^(block|flex|grid|table|list-item|flow-root)/;
-  // innerText without aria-hidden subtrees: descend only where one is inside
+  // checkVisibility() is false for display: contents, which renders its children: judge the
+  // nearest ancestor (across shadow hosts) that has a box of its own
+  const shown = el => {
+    while (getComputedStyle(el).display === 'contents') {
+      el = el.parentElement ?? el.getRootNode().host;
+      if (!el) return true;
+    }
+    return el.checkVisibility();
+  };
+  // innerText without aria-hidden subtrees: descend only where one is inside, or where the
+  // element has no box (innerText of a display: contents element is its raw textContent)
   const text = n => {
     if (n.nodeType === Node.TEXT_NODE) return n.data.replace(/\s+/g, ' ');
-    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(HIDDEN) || !n.checkVisibility()) return '';
-    const inner = n.querySelector(HIDDEN) ? [...n.childNodes].map(text).join('')
-       : n.innerText ?? '';
-    return BLOCK.test(getComputedStyle(n).display) ? `\n${inner}\n` : inner;
+    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(HIDDEN) || !shown(n)) return '';
+    const display = getComputedStyle(n).display;
+    const inner = display === 'contents' || n.querySelector(HIDDEN)
+       ? [...n.childNodes].map(text).join('') : n.innerText ?? '';
+    return BLOCK.test(display) ? `\n${inner}\n` : inner;
   };
   const raw = n => n.nodeType === Node.TEXT_NODE ? n.data : n.nodeType !== Node.ELEMENT_NODE ||
      n.matches(`${HIDDEN},script,style,template`) ? '' : [...n.childNodes].map(raw).join(' ');
@@ -252,10 +263,10 @@ TEXT_JS = r"""() => {
       if (el.shadowRoot) { roots.push(el.shadowRoot); hosts.push(el); }
   const parts = [document.body ? text(document.body) : ''];
   for (const host of hosts)
-    if (!host.closest(HIDDEN) && host.checkVisibility())
+    if (!host.closest(HIDDEN) && shown(host))
       parts.push([...host.shadowRoot.childNodes].map(text).join(''));
   for (const d of roots.flatMap(r => [...r.querySelectorAll('details:not([open])')]))
-    if (!d.parentElement?.closest(`details:not([open]),${HIDDEN}`))
+    if (shown(d) && !d.parentElement?.closest(`details:not([open]),${HIDDEN}`))
       parts.push([...d.childNodes].filter(n => n.nodeName !== 'SUMMARY').map(raw).join(' '));
   return parts.map(p => p.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')
      .replace(/\n{3,}/g, '\n\n').trim()).filter(Boolean).join('\n\n');

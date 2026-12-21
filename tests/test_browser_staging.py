@@ -466,7 +466,9 @@ def test_page_text_reads_shadow_dom_frames_and_closed_details(tmp_path):
 CONTENTS_HTML = """<html><body>
 <div style="display:contents"><p>ALPHA</p></div>
 <div style="display:none"><div style="display:contents">BRAVO</div></div>
-<div id=c style="display:contents"></div>
+<div id=c style="display:contents">SIERRA</div>
+<div id=s><span slot=s>OSCAR</span></div>
+<div style="display:contents">TANGO<br>UNIFORM</div>
 <div style="display:contents"><p aria-hidden="true">DELTA</p></div>
 <div style="display:contents"><span style="display:none">FOXTROT</span><script>var GOLF=1</script>
 <style>.HOTEL{}</style><p>ECHO</p></div>
@@ -481,6 +483,8 @@ document.getElementById('f').attachShadow({mode:'open'}).innerHTML=
 const o=document.getElementById('o').attachShadow({mode:'open'});
 o.innerHTML='<div id=h2 style="display:contents"></div>';
 o.getElementById('h2').attachShadow({mode:'open'}).append('JULIET');
+document.getElementById('s').attachShadow({mode:'open'}).innerHTML=
+  '<b>PAPA</b><slot name=s>QUEBEC</slot><slot name=u>ROMEO</slot>';
 const m=document.getElementById('m').attachShadow({mode:'open'});
 m.innerHTML='<div id=h3 style="display:contents"></div><div id=h4></div>';
 m.getElementById('h3').attachShadow({mode:'open'}).append('MIKE');
@@ -496,7 +500,17 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
             return await app.read_text(t, frames[0])
 
     text = asyncio.run(asyncio.wait_for(run(), 90))
-    for seen in ("ALPHA", "CHARLIE", "ECHO", "INDIA", "LIMA"):
+    for seen in (
+        "ALPHA",
+        "CHARLIE",
+        "ECHO",
+        "INDIA",
+        "LIMA",
+        "OSCAR",
+        "PAPA",
+        "ROMEO",
+        "TANGO\nUNIFORM",
+    ):
         assert seen in text, (seen, text)
     for unseen in (
         "BRAVO",
@@ -508,6 +522,8 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
         "KILO",
         "MIKE",
         "NOVEMBER",
+        "QUEBEC",
+        "SIERRA",
     ):
         assert unseen not in text, (unseen, text)
 

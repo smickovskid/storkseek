@@ -252,9 +252,13 @@ TEXT_JS = r"""() => {
   const text = n => {
     if (n.nodeType === Node.TEXT_NODE) return n.data.replace(/\s+/g, ' ');
     if (n.nodeType !== Node.ELEMENT_NODE || n.matches(HIDDEN) || !shown(n)) return '';
+    if (n.localName === 'br') return '\n';
     const display = getComputedStyle(n).display;
-    const inner = display === 'contents' || n.querySelector(HIDDEN)
-       ? [...n.childNodes].map(text).join('') : n.innerText ?? '';
+    // a host renders only its slotted children, a slot its fallback only when nothing is assigned
+    const kids = n.localName === 'slot' && n.assignedNodes().length ? []
+       : [...n.childNodes].filter(c => !n.shadowRoot || c.assignedSlot);
+    const inner = display === 'contents' || n.querySelector(HIDDEN) ? kids.map(text).join('')
+       : n.innerText ?? '';
     return BLOCK.test(display) ? `\n${inner}\n` : inner;
   };
   const raw = n => n.nodeType === Node.TEXT_NODE ? n.data : n.nodeType !== Node.ELEMENT_NODE ||

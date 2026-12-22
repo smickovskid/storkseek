@@ -549,6 +549,23 @@ def test_new_page_that_never_opens_fails_the_browser(monkeypatch):
     assert b.outcomes.hosts[""]["browser_unresponsive"] == 1
 
 
+def test_a_page_whose_registration_fails_closes(monkeypatch):
+    """Playwright's page.on raises once its connection is closed: the new page closes and stays
+    out of tabs, since no call got its id."""
+    monkeypatch.setattr(module, "memory_sample", lambda *_: {})
+    page = SimpleNamespace(
+        url="about:blank", on=Mock(side_effect=PlaywrightError("closed")), close=AsyncMock()
+    )
+    b = Browser()
+    b._ensure = AsyncMock()
+    b.ctx = SimpleNamespace(new_page=AsyncMock(return_value=page))
+
+    with pytest.raises(PlaywrightError, match=r"^closed$"):
+        asyncio.run(b.new_tab("s"))
+    assert not b.tabs
+    page.close.assert_awaited_once()
+
+
 def test_sigusr1_dump_names_pending_playwright_calls_and_tasks(caplog):
     """The dump holds a pending call's caller frames and the running task."""
 

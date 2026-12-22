@@ -465,6 +465,7 @@ def test_page_text_reads_shadow_dom_frames_and_closed_details(tmp_path):
 
 CONTENTS_HTML = """<html><body>
 <div style="display:contents"><p>ALPHA</p></div>
+<div style="display:none"><div style="display:contents">BRAVO</div></div>
 <div id=c style="display:contents">SIERRA</div>
 <div id=s style="display:contents"><span slot=s>OSCAR</span></div>
 <div style="display:contents">TANGO<br>UNIFORM</div>
@@ -486,6 +487,9 @@ CONTENTS_HTML = """<html><body>
 <details><summary><i aria-hidden="true">v</i></summary><div style="display:contents">IVORY</div>
 </details>
 <details><summary>x</summary><div id=h7>MAROON</div></details>
+<div id=ah1 style="display:contents">PEARL<b>PLATINUM</b></div>
+<div id=ah2 style="display:contents"><span id=h8></span></div>
+<div id=ah3><details><summary>z</summary>TOPAZ</details></div>
 <script>document.getElementById('c').attachShadow({mode:'open'}).innerHTML='<p>CHARLIE</p>';
 document.getElementById('f').attachShadow({mode:'open'}).innerHTML=
   '<div style="display:contents"><div style="display:contents"><p>INDIA</p></div></div>';
@@ -506,7 +510,10 @@ document.getElementById('p').attachShadow({mode:'open'}).innerHTML=
 document.getElementById('h5').attachShadow({mode:'open'}).append('CRIMSON');
 document.getElementById('h6').attachShadow({mode:'open'}).append('INDIGO');
 document.getElementById('h7').attachShadow({mode:'open'}).innerHTML=
-  '<details><summary>y</summary>SCARLET</details><slot>TEAL</slot>';</script>
+  '<details><summary>y</summary>SCARLET</details><slot>TEAL</slot>';
+for (const id of ['ah1', 'ah2', 'ah3']) document.getElementById(id).attachShadow({mode:'open'})
+  .innerHTML='<div aria-hidden="true"><slot></slot></div>';
+document.getElementById('h8').attachShadow({mode:'open'}).append('SAPPHIRE');</script>
 </body></html>"""
 
 
@@ -535,7 +542,9 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
     ):
         assert seen in text, (seen, text)
     assert text.count("IVORY") == 1, text  # a closed <details> is read once
+    assert "z" not in text.split("\n"), text  # ah3's slotted closed <details> summary
     for unseen in (
+        "BRAVO",
         "COBALT",
         "CRIMSON",
         "DELTA",
@@ -547,15 +556,42 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
         "KILO",
         "MIKE",
         "NOVEMBER",
+        "PEARL",
+        "PLATINUM",
         "QUEBEC",
+        "SAPPHIRE",
         "SIERRA",
         "TEAL",
+        "TOPAZ",
         "VICTOR",
         "XRAY",
         "YANKEE",
         "ZULU",
         "ZEBRA",
     ):
+        assert unseen not in text, (unseen, text)
+
+
+# No aria-hidden element in the light DOM, so nothing forces text() past innerText there.
+SLOT_HIDDEN_HTML = """<html><body><p>SLATE</p>
+<div id=r1 style="display:contents">QUARTZ</div>
+<div id=r2>GRANITE<span>BASALT</span></div>
+<div id=r3><details><summary>MARBLE</summary>x</details></div>
+<script>for (const id of ['r1', 'r2', 'r3']) document.getElementById(id)
+  .attachShadow({mode:'open'}).innerHTML='<div aria-hidden="true"><slot></slot></div>';</script>
+</body></html>"""
+
+
+def test_page_text_drops_slotted_text_under_aria_hidden_without_light_aria_hidden(tmp_path):
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content(SLOT_HIDDEN_HTML)
+            frames = await app.visible_frames(t.page)
+            return await app.read_text(t, frames[0])
+
+    text = asyncio.run(asyncio.wait_for(run(), 90))
+    assert "SLATE" in text, text
+    for unseen in ("QUARTZ", "GRANITE", "BASALT", "MARBLE"):
         assert unseen not in text, (unseen, text)
 
 

@@ -253,8 +253,12 @@ TEXT_JS = r"""() => {
     while (el && getComputedStyle(el).display === 'contents') el = up(el);
     return !!el && el.checkVisibility();
   };
-  // closest() stops at a shadow root: go on looking from each host up
-  const hiddenUp = el => !!el && (!!el.closest(HIDDEN) || hiddenUp(el.getRootNode().host));
+  // aria-hidden on n or on anything it renders inside, through slots and shadow hosts
+  const hidden = n => {
+    for (let e = n; e; e = up(e))
+      if (e.nodeType === Node.ELEMENT_NODE && e.matches(HIDDEN)) return true;
+    return false;
+  };
   // innerText without aria-hidden subtrees: descend only where one is inside, or into a
   // display: contents element, whose innerText includes a script or style that has it too
   // (measured). The caller has judged what n renders inside.
@@ -265,8 +269,8 @@ TEXT_JS = r"""() => {
     const display = getComputedStyle(n).display;
     if (display !== 'contents' && !n.checkVisibility()) return '';
     if (n.localName === 'br') return '\n';
-    const renders = c => { const p = up(c); return p === n || !!p && shown(p); };
-    const inner = display === 'contents' || n.querySelector(HIDDEN)
+    const renders = c => { const p = up(c); return p === n || !!p && shown(p) && !hidden(p); };
+    const inner = display === 'contents' || mixed.has(n) || n.querySelector(HIDDEN)
        ? [...n.childNodes].filter(renders).map(text).join('') : n.innerText ?? '';
     return BLOCK.test(display) ? `\n${inner}\n` : inner;
   };
@@ -281,12 +285,17 @@ TEXT_JS = r"""() => {
   for (let i = 0; i < roots.length; i++)
     for (const el of roots[i].querySelectorAll('*'))
       if (el.shadowRoot) { roots.push(el.shadowRoot); hosts.push(el); }
+  // innerText renders slotted nodes but ignores aria-hidden, and querySelector() does not cross
+  // shadow roots: never take innerText of a host or slot, or of anything holding one
+  const mixed = new Set();
+  for (const e of [...hosts, ...roots.flatMap(r => [...r.querySelectorAll('slot')])])
+    for (let a = e; a && !mixed.has(a); a = a.parentElement ?? a.getRootNode().host) mixed.add(a);
   const parts = [document.body && shown(document.body) ? text(document.body) : ''];
   for (const host of hosts)
-    if (!hiddenUp(host) && shown(host))
+    if (!hidden(host) && shown(host))
       parts.push([...host.shadowRoot.childNodes].map(text).join(''));
   for (const d of roots.flatMap(r => [...r.querySelectorAll('details:not([open])')]))
-    if (shown(d) && !hiddenUp(d) && !d.parentElement?.closest('details:not([open])'))
+    if (shown(d) && !hidden(d) && !d.parentElement?.closest('details:not([open])'))
       parts.push([...d.childNodes].filter(n => n.nodeName !== 'SUMMARY').map(raw).join(' '));
   return parts.map(p => p.replace(/[ \t]+/g, ' ').replace(/ ?\n ?/g, '\n')
      .replace(/\n{3,}/g, '\n\n').trim()).filter(Boolean).join('\n\n');

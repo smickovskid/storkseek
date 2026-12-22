@@ -14,17 +14,23 @@ const full = document.querySelector('#fullscreen');
 const url = new URL(location.href);
 url.hash = ''; url.pathname += '/control'; url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const ws = new WebSocket(url);
-let pending = [], busy = false, timer, start, lastClick;
+let pending = [], busy = false, timer, start, lastClick, lastFrame = 0;
 function next() {
   clearTimeout(timer);
   if (busy || ws.readyState !== WebSocket.OPEN) return;
   busy = true;
-  ws.send(JSON.stringify(pending.shift() || ['frame']));
+  // counted from the last picture's arrival: a page that draws slower than this still gets input between pictures
+  const due = performance.now() - lastFrame >= 200;
+  ws.send(JSON.stringify(!due && pending.shift() || ['frame']));
 }
 function input(event) {
   if (ws.readyState !== WebSocket.OPEN) return;
+  if (["move","wheel"].includes(event[0]) && pending.at(-1)?.[0] === "move") pending.pop();
+  if (event[0] === "wheel" && pending.at(-1)?.[0] === "wheel") {
+    const [,,, dx, dy] = pending.pop(), sum = (a, b) => Math.min(32768, Math.max(-32768, a + b));
+    event = ["wheel", event[1], event[2], sum(dx, event[3]), sum(dy, event[4])];
+  }
   if (pending.length >= 64) { ws.close(); return; }
-  if (event[0] === "move" && pending.at(-1)?.[0] === "move") pending.pop();
   pending.push(event); next();
 }
 ws.onopen = () => { status.textContent = 'Connected'; img.focus(); next(); };
@@ -40,6 +46,7 @@ ws.onmessage = async ({data}) => {
       img.getContext('2d').drawImage(bitmap,0,0); bitmap.close();
     } catch { ws.close(); return; }
     if (location.hash === '#embed') bar.hidden = true;
+    lastFrame = performance.now();
   }
   busy = false;
   if (pending.length) next(); else timer = setTimeout(next, 200);

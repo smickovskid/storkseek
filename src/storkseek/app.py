@@ -270,7 +270,7 @@ TEXT_JS = r"""() => {
     if (display !== 'contents' && !n.checkVisibility()) return '';
     if (n.localName === 'br') return '\n';
     const renders = c => { const p = up(c); return p === n || !!p && shown(p) && !hidden(p); };
-    const inner = display === 'contents' || n.querySelector(HIDDEN)
+    const inner = display === 'contents' || mixed.has(n) || n.querySelector(HIDDEN)
        ? [...n.childNodes].filter(renders).map(text).join('') : n.innerText ?? '';
     return BLOCK.test(display) ? `\n${inner}\n` : inner;
   };
@@ -285,6 +285,11 @@ TEXT_JS = r"""() => {
   for (let i = 0; i < roots.length; i++)
     for (const el of roots[i].querySelectorAll('*'))
       if (el.shadowRoot) { roots.push(el.shadowRoot); hosts.push(el); }
+  // innerText renders slotted nodes but ignores aria-hidden, and querySelector() does not cross
+  // shadow roots: never take innerText of a host or slot, or of anything holding one
+  const mixed = new Set();
+  for (const e of [...hosts, ...roots.flatMap(r => [...r.querySelectorAll('slot')])])
+    for (let a = e; a && !mixed.has(a); a = a.parentElement ?? a.getRootNode().host) mixed.add(a);
   const parts = [document.body && shown(document.body) ? text(document.body) : ''];
   for (const host of hosts)
     if (!hidden(host) && shown(host))

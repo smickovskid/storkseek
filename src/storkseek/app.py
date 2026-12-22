@@ -231,44 +231,57 @@ return {title: a.title, byline: a.byline, published: a.publishedTime, site:
 )
 
 # The text an agent reads, in the isolated world: the body's innerText, then in document order the
-# text of each open shadow root (innerText leaves it out) and of each closed <details> (not
-# rendered, so not in innerText); aria-hidden="true" subtrees are left out of all three.
+# text of each shown open shadow root (innerText leaves it out) and of each shown closed <details>
+# (its content is not rendered, so not in innerText); aria-hidden="true" subtrees are left out of
+# all three.
 TEXT_JS = r"""() => {
   const HIDDEN = '[aria-hidden="true"]';
   const SKIP = `${HIDDEN},script,style,template`;
   const BLOCK = /^(block|flex|grid|table|list-item|flow-root)/;
+  // What n renders inside: its slot, its parent, or the host of its shadow root. None for what
+  // never renders: a host's unslotted child, a filled slot's fallback, a closed <details>' content
+  const up = n => {
+    if (n.assignedSlot) return n.assignedSlot;
+    const p = n.parentElement;
+    if (!p) return n.getRootNode().host;
+    return p.shadowRoot || p.localName === 'slot' && p.assignedNodes().length ||
+       p.matches('details:not([open])') && n.localName !== 'summary' ? null : p;
+  };
   // checkVisibility() is false for display: contents, which renders its children: judge the
-  // nearest ancestor (across shadow hosts) that has a box of its own
+  // nearest element it renders inside that has a box of its own
   const shown = el => {
-    while (getComputedStyle(el).display === 'contents') {
-      el = el.parentElement ?? el.getRootNode().host;
-      if (!el) return true;
-    }
-    return el.checkVisibility();
+    while (el && getComputedStyle(el).display === 'contents') el = up(el);
+    return !!el && el.checkVisibility();
   };
   // closest() stops at a shadow root: go on looking from each host up
   const hiddenUp = el => !!el && (!!el.closest(HIDDEN) || hiddenUp(el.getRootNode().host));
-  // innerText without aria-hidden subtrees: descend only where one is inside, or where the
-  // element has no box (innerText of a display: contents element is its raw textContent)
+  // innerText without aria-hidden subtrees: descend only where one is inside, or into a
+  // display: contents element, whose innerText includes a script or style that has it too
+  // (measured). The caller has judged what n renders inside.
   const text = n => {
-    if (n.nodeType === Node.TEXT_NODE) return n.data.replace(/\s+/g, ' ');
-    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(SKIP) || !shown(n)) return '';
-    if (n.localName === 'br') return '\n';
+    if (n.nodeType === Node.TEXT_NODE)
+      return getComputedStyle(up(n)).visibility === 'visible' ? n.data.replace(/\s+/g, ' ') : '';
+    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(SKIP)) return '';
     const display = getComputedStyle(n).display;
-    // a host renders only its slotted children, a slot its fallback only when nothing is assigned
-    const kids = n.localName === 'slot' && n.assignedNodes().length ? []
-       : [...n.childNodes].filter(c => !n.shadowRoot || c.assignedSlot && shown(c.assignedSlot));
-    const inner = display === 'contents' || n.querySelector(HIDDEN) ? kids.map(text).join('')
-       : n.innerText ?? '';
+    if (display !== 'contents' && !n.checkVisibility()) return '';
+    if (n.localName === 'br') return '\n';
+    const renders = c => { const p = up(c); return p === n || !!p && shown(p); };
+    const inner = display === 'contents' || n.querySelector(HIDDEN)
+       ? [...n.childNodes].filter(renders).map(text).join('') : n.innerText ?? '';
     return BLOCK.test(display) ? `\n${inner}\n` : inner;
   };
-  const raw = n => n.nodeType === Node.TEXT_NODE ? n.data : n.nodeType !== Node.ELEMENT_NODE ||
-     n.matches(SKIP) ? '' : [...n.childNodes].map(raw).join(' ');
+  // all text of a closed <details>, shadow trees included, slotted nodes in their slot's place
+  const raw = n => {
+    if (n.nodeType === Node.TEXT_NODE) return n.data;
+    if (n.nodeType !== Node.ELEMENT_NODE || n.matches(SKIP)) return '';
+    const slotted = n.localName === 'slot' ? n.assignedNodes() : [];
+    return (slotted.length ? slotted : [...(n.shadowRoot ?? n).childNodes]).map(raw).join(' ');
+  };
   const roots = [document], hosts = [];
   for (let i = 0; i < roots.length; i++)
     for (const el of roots[i].querySelectorAll('*'))
       if (el.shadowRoot) { roots.push(el.shadowRoot); hosts.push(el); }
-  const parts = [document.body ? text(document.body) : ''];
+  const parts = [document.body && shown(document.body) ? text(document.body) : ''];
   for (const host of hosts)
     if (!hiddenUp(host) && shown(host))
       parts.push([...host.shadowRoot.childNodes].map(text).join(''));

@@ -838,15 +838,16 @@ def claim_goal(t: Tab, goal: str | None) -> None:
 
 
 @contextmanager
-def close_if_cancelled(tab_id: str | None) -> Iterator[None]:
-    """The tab a call opened closes if that call is cancelled: its caller never got the id.
-    None: the caller passed its own tab, which stays.
+def close_if_failed(tab_id: str | None) -> Iterator[None]:
+    """The tab a call opened closes if that call is cancelled or raises: its caller never got
+    the id. None: the caller passed its own tab, which stays.
     """
     try:
         yield
-    except asyncio.CancelledError:
+    except BaseException as e:
         if tab_id and (t := browser.tabs.get(tab_id)):
-            browser.spawn(browser.close_tab(t, "closed: the call that opened it was cancelled"))
+            why = "was cancelled" if isinstance(e, asyncio.CancelledError) else "failed"
+            browser.spawn(browser.close_tab(t, f"closed: the call that opened it {why}"))
         raise
 
 
@@ -871,7 +872,7 @@ async def open_tab(ctx: Context, goal: str | None) -> str:
 
 async def navigate(url: str, ctx: Context, goal: str | None, tab: str | None) -> str | list:
     tab_id = tab or await open_tab(ctx, goal)
-    with close_if_cancelled(None if tab else tab_id):
+    with close_if_failed(None if tab else tab_id):
         async with browser.use(tab_id) as t:
             claim_goal(t, goal)
             return await open_url(t, url)
@@ -1380,7 +1381,7 @@ async def tab_new(goal: str, ctx: Context, url: str | None = None) -> str | list
     warm-up/challenge rules. goal: 3-8 words on what you are researching in this tab.
     A tab closes after 600 s without a call; close it with tab_close when done."""
     tab_id = await open_tab(ctx, goal)
-    with close_if_cancelled(tab_id):
+    with close_if_failed(tab_id):
         async with browser.use(tab_id) as t:
             return await open_url(t, url) if url else await head(t)
 

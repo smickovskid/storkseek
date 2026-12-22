@@ -723,6 +723,65 @@ def test_a_cancelled_call_on_a_given_tab_keeps_it(monkeypatch):
     assert b.tabs[t.id] is t
 
 
+@pytest.mark.parametrize("tool", ["browse", "search", "tab_new"])
+def test_a_failed_call_closes_the_tab_it_opened(monkeypatch, tool):
+    """The caller of a failed call never got the id, so its tab closes."""
+    page = SimpleNamespace(url="https://example.com/", close=AsyncMock())
+    t = tab(page)
+    t.goal = "a goal of words"
+    b = Browser()
+    b._ensure = AsyncMock()
+    monkeypatch.setattr(app, "browser", b)
+
+    async def open_tab(ctx, goal):
+        b.tabs[t.id] = t
+        return t.id
+
+    async def open_url(*_):
+        raise ValueError("HTTP 429")
+
+    monkeypatch.setattr(app, "open_tab", open_tab)
+    monkeypatch.setattr(app, "open_url", open_url)
+    args = {
+        "browse": ("https://example.com/", CTX),
+        "search": ("q", CTX),
+        "tab_new": ("a goal of words", CTX, "https://example.com/"),
+    }[tool]
+
+    async def run():
+        with pytest.raises(ToolError, match=r"^HTTP 429$"):
+            await getattr(app, tool)(*args)
+        await asyncio.gather(*b.tasks)
+
+    asyncio.run(run())
+    assert t.id not in b.tabs
+    assert b.lost[t.id][0] == "closed: the call that opened it failed"
+    page.close.assert_awaited_once()
+
+
+def test_a_failed_call_on_a_given_tab_keeps_it(monkeypatch):
+    page = SimpleNamespace(url="https://example.com/", close=AsyncMock())
+    t = tab(page)
+    t.goal = "a goal of words"
+    b = Browser()
+    b._ensure = AsyncMock()
+    b.tabs[t.id] = t
+    monkeypatch.setattr(app, "browser", b)
+
+    async def open_url(*_):
+        raise ValueError("HTTP 429")
+
+    monkeypatch.setattr(app, "open_url", open_url)
+
+    async def run():
+        with pytest.raises(ToolError, match=r"^HTTP 429$"):
+            await app.browse("https://example.com/", CTX, tab=t.id)
+        assert not [x for x in b.tasks if x.get_coro().__name__ == "close_tab"]
+
+    asyncio.run(run())
+    assert b.tabs[t.id] is t
+
+
 def test_sid_stateless_runs_split_on_idle(monkeypatch: pytest.MonkeyPatch) -> None:
     """A 2026-07-28 client sends no mcp-session-id: one id per run of calls, new after idle."""
     meta = {"io.modelcontextprotocol/clientInfo": {"name": "claude-code", "version": "1"}}

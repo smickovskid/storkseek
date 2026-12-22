@@ -542,6 +542,7 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
     ):
         assert seen in text, (seen, text)
     assert text.count("IVORY") == 1, text  # a closed <details> is read once
+    assert "z" not in text.split("\n"), text  # ah3's slotted closed <details> summary
     for unseen in (
         "BRAVO",
         "COBALT",
@@ -568,6 +569,29 @@ def test_page_text_reads_display_contents_subtrees(tmp_path):
         "ZULU",
         "ZEBRA",
     ):
+        assert unseen not in text, (unseen, text)
+
+
+# No aria-hidden element in the light DOM, so nothing forces text() past innerText there.
+SLOT_HIDDEN_HTML = """<html><body><p>SLATE</p>
+<div id=r1 style="display:contents">QUARTZ</div>
+<div id=r2>GRANITE<span>BASALT</span></div>
+<div id=r3><details><summary>MARBLE</summary>x</details></div>
+<script>for (const id of ['r1', 'r2', 'r3']) document.getElementById(id)
+  .attachShadow({mode:'open'}).innerHTML='<div aria-hidden="true"><slot></slot></div>';</script>
+</body></html>"""
+
+
+def test_page_text_drops_slotted_text_under_aria_hidden_without_light_aria_hidden(tmp_path):
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content(SLOT_HIDDEN_HTML)
+            frames = await app.visible_frames(t.page)
+            return await app.read_text(t, frames[0])
+
+    text = asyncio.run(asyncio.wait_for(run(), 90))
+    assert "SLATE" in text, text
+    for unseen in ("QUARTZ", "GRANITE", "BASALT", "MARBLE"):
         assert unseen not in text, (unseen, text)
 
 

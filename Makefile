@@ -43,9 +43,20 @@ slop-be:
 slop-fe:
 	cd web && AISLOP_NO_TELEMETRY=1 node_modules/.bin/aislop ci .
 
+# orjson 3.13.0, no fixed release: CVE-2026-111182, CVE-2026-111186, CVE-2026-111189, CVE-2026-120506.
+# orjson reached only via camoufox/fpgen on bundled/local files and own config; storkseek src does
+# not import it. Remove when orjson ships a fix or storkseek moves off orjson.
+AUDIT_IGNORE = --ignore-vuln PYSEC-2026-4403 --ignore-vuln PYSEC-2026-4404 \
+	--ignore-vuln PYSEC-2026-4405 --ignore-vuln PYSEC-2026-4406
+# pillow 13.0.0, no fixed release: CVE-2026-137940, a crash in ImageMath division and modulo.
+# Neither storkseek nor its dependencies use ImageMath. Remove with the upgrade to pillow 13.1.0
+# (due 2027-01-02).
+AUDIT_IGNORE += --ignore-vuln CVE-2026-137940
+
 audit-be:
 	uv export --locked --no-hashes --no-emit-project -o .audit-requirements.txt > /dev/null
-	uv run --locked pip-audit -r .audit-requirements.txt --disable-pip --no-deps --progress-spinner off
+	uv run --locked pip-audit -r .audit-requirements.txt --disable-pip --no-deps --progress-spinner off \
+		$(AUDIT_IGNORE)
 
 audit-fe:
 	npm --prefix web audit --audit-level=low

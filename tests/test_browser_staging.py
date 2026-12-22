@@ -463,6 +463,102 @@ def test_page_text_reads_shadow_dom_frames_and_closed_details(tmp_path):
         assert unseen not in text, (unseen, text)
 
 
+CONTENTS_HTML = """<html><body>
+<div style="display:contents"><p>ALPHA</p></div>
+<div id=c style="display:contents">SIERRA</div>
+<div id=s style="display:contents"><span slot=s>OSCAR</span></div>
+<div style="display:contents">TANGO<br>UNIFORM</div>
+<div id=v style="display:contents">VICTOR</div>
+<div style="display:contents"><script style="display:contents">var XRAY=1</script>
+<style style="display:contents">.YANKEE{}</style></div>
+<div style="display:contents"><p aria-hidden="true">DELTA</p></div>
+<div style="display:contents"><span style="display:none">FOXTROT</span><script>var GOLF=1</script>
+<style>.HOTEL{}</style><p>ECHO</p></div>
+<div id=f></div>
+<div style="display:none"><div id=o></div></div>
+<div aria-hidden="true"><div id=m></div></div>
+<div style="display:none"><details><summary>s</summary>KILO</details></div>
+<div style="display:contents"><details><summary>t</summary>LIMA</details></div>
+<details aria-hidden="true"><summary>u</summary>ZULU</details>
+<div id=p><div id=h5 style="display:contents"></div></div>
+<div style="display:contents;visibility:hidden">COBALT<p style="visibility:visible">AMBER</p></div>
+<div id=h6 style="display:contents;visibility:hidden"></div>
+<details><summary><i aria-hidden="true">v</i></summary><div style="display:contents">IVORY</div>
+</details>
+<details><summary>x</summary><div id=h7>MAROON</div></details>
+<script>document.getElementById('c').attachShadow({mode:'open'}).innerHTML='<p>CHARLIE</p>';
+document.getElementById('f').attachShadow({mode:'open'}).innerHTML=
+  '<div style="display:contents"><div style="display:contents"><p>INDIA</p></div></div>';
+const o=document.getElementById('o').attachShadow({mode:'open'});
+o.innerHTML='<div id=h2 style="display:contents"></div>';
+o.getElementById('h2').attachShadow({mode:'open'}).append('JULIET');
+document.getElementById('s').attachShadow({mode:'open'}).innerHTML=
+  '<b>PAPA</b><slot name=s>QUEBEC</slot><slot name=u>ROMEO</slot>';
+document.getElementById('v').attachShadow({mode:'open'}).innerHTML=
+  '<div style="display:none"><slot></slot></div><p>WHISKEY</p>';
+const m=document.getElementById('m').attachShadow({mode:'open'});
+m.innerHTML='<div id=h3 style="display:contents"></div><div id=h4></div>'+
+  '<details><summary>w</summary>ZEBRA</details>';
+m.getElementById('h3').attachShadow({mode:'open'}).append('MIKE');
+m.getElementById('h4').attachShadow({mode:'open'}).append('NOVEMBER');
+document.getElementById('p').attachShadow({mode:'open'}).innerHTML=
+  '<div style="display:none"><slot></slot></div>';
+document.getElementById('h5').attachShadow({mode:'open'}).append('CRIMSON');
+document.getElementById('h6').attachShadow({mode:'open'}).append('INDIGO');
+document.getElementById('h7').attachShadow({mode:'open'}).innerHTML=
+  '<details><summary>y</summary>SCARLET</details><slot>TEAL</slot>';</script>
+</body></html>"""
+
+
+def test_page_text_reads_display_contents_subtrees(tmp_path):
+    async def run():
+        async with fixture_tab(tmp_path) as t:
+            await t.page.set_content(CONTENTS_HTML)
+            frames = await app.visible_frames(t.page)
+            return await app.read_text(t, frames[0])
+
+    text = asyncio.run(asyncio.wait_for(run(), 90))
+    for seen in (
+        "ALPHA",
+        "AMBER",
+        "CHARLIE",
+        "ECHO",
+        "INDIA",
+        "LIMA",
+        "MAROON",
+        "OSCAR",
+        "PAPA",
+        "ROMEO",
+        "SCARLET",
+        "TANGO\nUNIFORM",
+        "WHISKEY",
+    ):
+        assert seen in text, (seen, text)
+    assert text.count("IVORY") == 1, text  # a closed <details> is read once
+    for unseen in (
+        "COBALT",
+        "CRIMSON",
+        "DELTA",
+        "FOXTROT",
+        "GOLF",
+        "HOTEL",
+        "INDIGO",
+        "JULIET",
+        "KILO",
+        "MIKE",
+        "NOVEMBER",
+        "QUEBEC",
+        "SIERRA",
+        "TEAL",
+        "VICTOR",
+        "XRAY",
+        "YANKEE",
+        "ZULU",
+        "ZEBRA",
+    ):
+        assert unseen not in text, (unseen, text)
+
+
 def test_refs_collapse_repeated_result_links_and_drop_unlabeled_controls(tmp_path):
     result = (
         '<div><a href="/r{i}"><img alt=""></a><a href="/r{i}">Result {i}</a>'

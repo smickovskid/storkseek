@@ -2,14 +2,15 @@
 <title>Control tab</title>
 <style>
 html,body{margin:0;height:100%;background:#222;color:white;font:14px system-ui}
-body{display:flex;flex-direction:column} header{padding:4px} main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-canvas{max-width:100%;max-height:100%;min-width:0;min-height:0;touch-action:none;user-select:none}
+body{display:flex;flex-direction:column} header{padding:4px} main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;container-type:size}
+canvas{width:min(100cqw,100cqh*var(--ar,2));height:auto;touch-action:none;user-select:none}
 </style>
-<header><button id="release">Release to automation</button> <span role="status" id="status">Connecting</span></header>
+<header><button id="release">Release to automation</button> <button id="fullscreen" type="button" hidden>Full screen</button> <span role="status" id="status">Connecting</span></header>
 <main><canvas id="screen" tabindex="0" aria-label="Interactive page"></canvas></main>
 <script type="module">
 const img = document.querySelector('canvas'), bar = document.querySelector('header');
 const status = document.querySelector('#status'), release = document.querySelector('#release');
+const full = document.querySelector('#fullscreen');
 const url = new URL(location.href);
 url.hash = ''; url.pathname += '/control'; url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const ws = new WebSocket(url);
@@ -31,10 +32,13 @@ ws.onmessage = async ({data}) => {
   if (data.size) {
     try {
       const bitmap = await createImageBitmap(data);
-      if (img.width !== bitmap.width) img.width = bitmap.width;
-      if (img.height !== bitmap.height) img.height = bitmap.height;
+      if (ws.readyState !== WebSocket.OPEN) { bitmap.close(); return; }
+      if (img.width !== bitmap.width || img.height !== bitmap.height) {
+        img.width = bitmap.width; img.height = bitmap.height;
+        img.style.setProperty('--ar', bitmap.width / bitmap.height);
+      }
       img.getContext('2d').drawImage(bitmap,0,0); bitmap.close();
-    } catch { ws.close(); }
+    } catch { ws.close(); return; }
     if (location.hash === '#embed') bar.hidden = true;
   }
   busy = false;
@@ -78,6 +82,18 @@ img.onkeydown = e => {
   input(['key',[...modifiers.filter(m=>m[0]).map(m=>m[1]), e.key === '+' ? e.code : e.key].join('+')]);
 };
 img.onpaste = e => { e.preventDefault(); const value=e.clipboardData.getData('text'); for (const chunk of value.match(/.{1,500}/gsu) || []) input(['text',chunk]); };
+full.hidden = !document.fullscreenEnabled || location.hash === '#embed';
+full.onclick = async () => {
+  let result = 'Connected';
+  try {
+    await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+    img.focus();
+  } catch { result = 'Full screen refused'; }
+  if (ws.readyState === WebSocket.OPEN) status.textContent = result;
+};
+document.addEventListener('fullscreenchange', () => {
+  full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+});
 release.onclick = async () => {
   release.disabled = true;
   const r = await fetch(location.pathname+'/release'+location.search,{method:'POST'});

@@ -868,31 +868,36 @@ class Browser:
         self._n = max(self._n, db.last_tab) + 1
         tab = Tab(id=f"t{self._n}", session=session, page=page, goal=goal)
         self.tabs[tab.id] = tab
-        db.tab_opened(session, tab.id, goal)
-        page.on("console", lambda m: self._console(tab, m.type, m.text))
-        page.on("pageerror", lambda e: self._console(tab, "pageerror", str(e)))
-        page.on("dialog", lambda d: self._dialog(tab, d))
-        page.on("download", lambda d: self._download(tab, d))
-        page.on("request", lambda r: self._request(tab, r))
-        page.on("response", lambda r: self._response(tab, r))
-        page.on("requestfinished", lambda r: self._finished(tab, r))
-        page.on("requestfailed", lambda r: self._failed(tab, r))
+        try:
+            db.tab_opened(session, tab.id, goal)
+            page.on("console", lambda m: self._console(tab, m.type, m.text))
+            page.on("pageerror", lambda e: self._console(tab, "pageerror", str(e)))
+            page.on("dialog", lambda d: self._dialog(tab, d))
+            page.on("download", lambda d: self._download(tab, d))
+            page.on("request", lambda r: self._request(tab, r))
+            page.on("response", lambda r: self._response(tab, r))
+            page.on("requestfinished", lambda r: self._finished(tab, r))
+            page.on("requestfailed", lambda r: self._failed(tab, r))
 
-        def loaded(_: Page) -> None:
-            self.spawn(self._titled(tab, tab.document_generation))
-            self.film(tab, "load")
+            def loaded(_: Page) -> None:
+                self.spawn(self._titled(tab, tab.document_generation))
+                self.film(tab, "load")
 
-        page.on("load", loaded)
+            page.on("load", loaded)
 
-        def navigated(frame: Frame) -> None:
-            if frame == page.main_frame:
-                tab.document_generation += 1
-                tab.observed_title = ""
-                self.publish("event", f"navigated {frame.url}", tab.id)
+            def navigated(frame: Frame) -> None:
+                if frame == page.main_frame:
+                    tab.document_generation += 1
+                    tab.observed_title = ""
+                    self.publish("event", f"navigated {frame.url}", tab.id)
 
-        page.on("framenavigated", navigated)
-        page.on("crash", lambda *_: self._crashed(tab))
-        page.on("close", lambda _: self._forget(tab, tab.close_reason))
+            page.on("framenavigated", navigated)
+            page.on("crash", lambda *_: self._crashed(tab))
+            page.on("close", lambda _: self._forget(tab, tab.close_reason))
+        except BaseException:  # page.on raises once the connection closed; no caller got the id
+            self._forget(tab, "closed: registering it failed")
+            self.spawn(page.close())
+            raise
         self.publish("life", f"tab {tab.id} opened (session {session[:8]})")
         return tab
 

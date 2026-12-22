@@ -12,7 +12,7 @@ services:
     init: true
     restart: unless-stopped
     shm_size: 1gb
-    mem_limit: 3g
+    mem_limit: 6g
     ports: ["8931:8931"]
     env_file:
       - path: .env

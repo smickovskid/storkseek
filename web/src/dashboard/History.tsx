@@ -139,7 +139,7 @@ export function History() {
     }
   };
   onSettled(() => {
-    load();
+    void load();
   });
 
   const match = (x: HistorySession) => {

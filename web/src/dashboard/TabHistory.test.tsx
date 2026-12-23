@@ -99,21 +99,21 @@ test("one tab: facts, calls, network, console, timeline and files", async () => 
     /^Started\w{3} \d+, \d+:\d\d\s?[AP]M.*Tool calls2Pages1Requests2Files2$/,
   ); // Started on one line, no status tile
   expect(text(el.querySelector("header p"))).toBe("s 1"); // the session id as the subtitle
-  expect(el.querySelectorAll("header p").length).toBe(1); // no status line, only the subtitle
+  expect(el.querySelectorAll("header p")).toHaveLength(1); // no status line, only the subtitle
   expect(text(el.querySelector('nav[aria-label="Other tabs of this session"]'))).toContain(
     "next tab »",
   );
 
   // the live view's rows: one per call, nothing under them
   const calls = [...el.querySelectorAll("ol > li")].map(text);
-  expect(calls.length).toBe(2);
+  expect(calls).toHaveLength(2);
   expect(calls[0]).toMatch(/^browse a\.test\/x1\.0s/);
   expect(calls[1]).toMatch(/^click ref=6315\.0s.*Timeout 15000ms$/);
 
   required(byText(el, "Network2")).click();
   flush();
   const rows = () => [...el.querySelectorAll("tbody tr")].map(text);
-  expect(rows().length).toBe(1); // the image is static, hidden until "Show static"
+  expect(rows()).toHaveLength(1); // the image is static, hidden until "Show static"
   required(el.querySelector<HTMLInputElement>("input[type=checkbox]")).click();
   flush();
   expect(rows()[1]).toContain("failed");
@@ -133,7 +133,7 @@ test("one tab: facts, calls, network, console, timeline and files", async () => 
     "click ref=63, at +2s",
   ]);
   const frames = [...tl.querySelectorAll("button img")].map((i) => i.getAttribute("src"));
-  expect(frames.length).toBe(12); // every slot shows the latest frame before its time
+  expect(frames).toHaveLength(12); // every slot shows the latest frame before its time
   expect(frames[0]).toBe("/dashboard/shots/1.webp?v=2");
   expect(frames[11]).toBe("/dashboard/shots/2.webp?v=2");
   required(tl.querySelector<HTMLButtonElement>("button[aria-label^=Screenshot]")).click();

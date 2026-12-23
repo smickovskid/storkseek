@@ -6,6 +6,11 @@ const PAGES = [
   'clients/claude-code', 'clients/codex', 'clients/openclaw', 'clients/opencode', 'vs/playwright-mcp', 'vs/firecrawl',
 ];
 const errs = [];
+const byName = (a, b) => a.localeCompare(b);
+const distFile = (slug) => {
+  if (slug === '404') return 'dist/404.html';
+  return `dist/${slug ? slug + '/' : ''}index.html`;
+};
 const websiteId = process.env.PUBLIC_UMAMI_WEBSITE_ID?.trim();
 const trackerAttrs = [
   'src="https://analytics.iconslice.com/script.js"', `data-website-id="${websiteId}"`,
@@ -14,7 +19,7 @@ const trackerAttrs = [
 ];
 
 for (const slug of [...PAGES, '404']) {
-  const file = slug === '404' ? 'dist/404.html' : `dist/${slug ? slug + '/' : ''}index.html`;
+  const file = distFile(slug);
   if (!existsSync(file)) {
     errs.push(`missing ${file}`);
     continue;
@@ -31,7 +36,7 @@ for (const slug of [...PAGES, '404']) {
       errs.push(`${file}: incorrect Umami script attributes`);
     }
   }
-  const events = h.match(/<[^>]+\sdata-umami-event=[^>]+>/g) ?? [];
+  const events = (h.match(/<[^<>]+>/g) ?? []).filter((tag) => /\sdata-umami-event=/.test(tag));
   if (events.length !== (slug === '' ? 1 : 0) || events.some(tag =>
     !tag.startsWith('<button ') || !tag.includes('data-umami-event="install-command-copy-click"') ||
     !/data-copy="[^"]*storkseek\.com\/install\.sh[^"]*"/.test(tag))) {
@@ -51,8 +56,8 @@ for (const slug of [...PAGES, '404']) {
 if (existsSync('dist/consent.txt')) errs.push('obsolete dist/consent.txt');
 
 const sm = readFileSync('dist/sitemap-0.xml', 'utf8');
-const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort();
-const want = PAGES.map((p) => `${SITE}/${p ? p + '/' : ''}`).sort();
+const locs = [...sm.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).sort(byName);
+const want = PAGES.map((p) => `${SITE}/${p ? p + '/' : ''}`).sort(byName);
 if (locs.join() !== want.join()) errs.push(`sitemap lists ${locs.join(', ')}`);
 
 for (const f of ['robots.txt', 'llms.txt', 'og-image.png', 'favicon.ico', 'install.sh', 'uninstall.sh']) {

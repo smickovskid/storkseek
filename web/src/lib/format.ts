@@ -1,23 +1,19 @@
 // Text formatting shared by the dashboard. No Solid imports (tested in node).
 import type { ToolCall } from "./types";
 
-export const dur = (s: number): string =>
-  s < 60
-    ? `${s} s`
-    : s < 3600
-      ? `${Math.round(s / 60)} min`
-      : s < 172800
-        ? `${Math.round(s / 3600)} h`
-        : `${Math.round(s / 86400)} d`;
+export const dur = (s: number): string => {
+  if (s < 60) return `${s} s`;
+  if (s < 3600) return `${Math.round(s / 60)} min`;
+  if (s < 172800) return `${Math.round(s / 3600)} h`;
+  return `${Math.round(s / 86400)} d`;
+};
 
-export const kb = (n: number | null | undefined): string =>
-  n == null || n < 0
-    ? ""
-    : n < 1024
-      ? `${n} B`
-      : n < 1048576
-        ? `${(n / 1024).toFixed(1)} KB`
-        : `${(n / 1048576).toFixed(1)} MB`;
+export const kb = (n: number | null | undefined): string => {
+  if (n == null || n < 0) return "";
+  if (n < 1024) return `${n} B`;
+  if (n < 1048576) return `${(n / 1024).toFixed(1)} KB`;
+  return `${(n / 1048576).toFixed(1)} MB`;
+};
 
 export const hhmmss = (ts: number): string => new Date(ts * 1000).toLocaleTimeString();
 
@@ -28,7 +24,7 @@ export const plural = (n: number | null | undefined, w: string): string => {
 };
 
 /** Console lines start with "[level]"; "" when they do not. */
-export const lineLevel = (line: string): string => (line.match(/^\[(\w+)\]/) || [])[1] || "";
+export const lineLevel = (line: string): string => /^\[(\w+)\]/.exec(line)?.[1] ?? "";
 
 const rel = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 /** "5 minutes ago", "yesterday": a past ms timestamp relative to now. */
@@ -68,15 +64,16 @@ export const day = (ms: number | null | undefined, now = Date.now()): string => 
 export const secs = (ms: number | null | undefined) =>
   Number.isFinite(ms) && (ms as number) >= 0 ? dur(Math.round((ms as number) / 1000)) : "–";
 
+const argText = ([k, v]: [string, unknown]): string => {
+  if (k === "url" || k === "query") return String(v).replace(/^https?:\/\//, "");
+  return `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`;
+};
+
 /** "browse github.com/x", "click ref=24": url and query bare, the rest key=value; tab is the card's own tab. */
 export const callText = (c: ToolCall) =>
   [
     c.tool,
     ...Object.entries(c.args)
       .filter(([k]) => k !== "tab")
-      .map(([k, v]) =>
-        k === "url" || k === "query"
-          ? String(v).replace(/^https?:\/\//, "")
-          : `${k}=${typeof v === "string" ? v : JSON.stringify(v)}`,
-      ),
+      .map(argText),
   ].join(" ");

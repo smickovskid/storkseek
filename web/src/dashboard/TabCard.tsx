@@ -5,22 +5,26 @@ import type { TabRow } from "../lib/types";
 import { focus } from "./state";
 import s from "./TabCard.module.css";
 
+type Driver = "human" | "live" | "idle";
+const LABEL: Record<Driver, string> = { human: "Human", live: "Live", idle: "Idle" };
+const TITLE: Record<Driver, string> = {
+  human: "Human control: agent paused",
+  live: "Agent working",
+  idle: "Agent idle",
+};
+
+function driver(tab: TabRow): Driver {
+  if (tab.live) return "human";
+  return tab.busy ? "live" : "idle";
+}
+
 /** Who drives the tab right now, as a state pill (dot + capitals): HUMAN, LIVE or IDLE.
  *  Shared by the tab list and the screen. */
 export function TabState(props: { tab: TabRow; class?: string }) {
-  const k = () => (props.tab.live ? "human" : props.tab.busy ? "live" : "idle");
+  const k = () => driver(props.tab);
   return (
-    <span
-      class={[s.state, s[k()], props.class]}
-      title={
-        props.tab.live
-          ? "Human control: agent paused"
-          : props.tab.busy
-            ? "Agent working"
-            : "Agent idle"
-      }
-    >
-      {props.tab.live ? "Human" : props.tab.busy ? "Live" : "Idle"}
+    <span class={[s.state, s[k()], props.class]} title={TITLE[k()]}>
+      {LABEL[k()]}
     </span>
   );
 }
@@ -36,14 +40,7 @@ const host = (url: string) => {
 export function TabCard(props: { tab: TabRow; on: boolean }) {
   const title = () => props.tab.title || "(no title)";
   // the leading dot: error (a high alarm) wins, then working, human control, idle
-  const dot = () =>
-    levelOf(alarmsOf(props.tab)) === "hi"
-      ? "error"
-      : props.tab.live
-        ? "human"
-        : props.tab.busy
-          ? "live"
-          : "idle";
+  const dot = () => (levelOf(alarmsOf(props.tab)) === "hi" ? "error" : driver(props.tab));
   return (
     <button
       type="button"

@@ -402,7 +402,8 @@ def test_timeline_encodes_one_at_a_time(tmp_path, monkeypatch):
 
     assert asyncio.run(run()) == [(3,)]
     assert peak[0] == 1
-    assert len(names) == 3 and all(n.startswith("film") for n in names)
+    assert len(names) == 3
+    assert all(n.startswith("film") for n in names)
     store.close()
 
 
@@ -535,7 +536,8 @@ def test_old_and_new_history_frames_through_dashboard(tmp_path):
             for i, data in enumerate((old.getvalue(), browser.lossless_webp(png.getvalue())), 1):
                 store.shot("s", "t", i, "click", "about:blank", data)
                 response = await app.dashboard_history_shot(SimpleNamespace(path_params={"id": i}))
-                assert response.media_type == "image/webp" and response.body == data
+                assert response.media_type == "image/webp"
+                assert response.body == data
                 with Image.open(io.BytesIO(response.body)) as decoded:
                     assert decoded.convert("RGBA").tobytes() == image.tobytes()
 

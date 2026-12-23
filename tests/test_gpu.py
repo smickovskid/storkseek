@@ -74,16 +74,12 @@ def launch(b):
 def test_no_gpu_runs_as_today(host):
     b = Browser()
     config, display = launch(b)
-    assert display == {"headless": "virtual"} and not any(
-        k.startswith("webGl") for k in config
-    )  # host's GPU per launch
-    assert (
-        host.drawn[0]["virtual_display"] == ":99" and host.drawn[0]["os"] == "linux"
-    )  # drawn on Xvfb, the host's OS
-    assert (
-        b.rendering.startswith("xvfb (NoGpuFound: virtual-gpu: no GPU render node")
-        and not b.degraded
-    )
+    assert display == {"headless": "virtual"}
+    assert not any(k.startswith("webGl") for k in config)  # host's GPU per launch
+    assert host.drawn[0]["virtual_display"] == ":99"  # drawn on Xvfb
+    assert host.drawn[0]["os"] == "linux"  # the host's OS
+    assert b.rendering.startswith("xvfb (NoGpuFound: virtual-gpu: no GPU render node")
+    assert not b.degraded
     assert json.loads(module.FINGERPRINT.read_text())[module.RENDERING] == {"mode": "xvfb"}
 
 
@@ -91,18 +87,18 @@ def test_gpu_found_pins_a_linux_identity_on_that_card(host):
     host.gpus = [Card()]
     b = Browser()
     config, display = launch(b)
-    assert (
-        display == {"headless": "virtual-gpu", "gpu": "0000:00:02.0"}
-        and "webGl:renderer" not in config
-    )
-    assert host.drawn[0]["os"] == "linux" and host.drawn[0]["virtual_display"] == ":100"
+    assert display == {"headless": "virtual-gpu", "gpu": "0000:00:02.0"}
+    assert "webGl:renderer" not in config
+    assert host.drawn[0]["os"] == "linux"
+    assert host.drawn[0]["virtual_display"] == ":100"
     assert module.RENDERING not in config  # never sent to the browser
     assert json.loads(module.FINGERPRINT.read_text())[module.RENDERING] == {
         "mode": "gpu",
         "pci": "0000:00:02.0",
         "gpu": "0000:00:02.0 Intel [8086:4680] driver=i915 /dev/dri/renderD128",
     }
-    assert b.rendering.startswith("gpu 0000:00:02.0") and not b.degraded
+    assert b.rendering.startswith("gpu 0000:00:02.0")
+    assert not b.degraded
 
 
 def test_gpu_without_xorg_falls_back_to_xvfb_and_says_why(host, monkeypatch):
@@ -130,12 +126,14 @@ def test_pinned_gpu_missing_keeps_the_identity_degraded(host):
     host.gpus = []  # card removed or not mapped
     b = Browser()
     config, display = launch(b)
-    assert config == first and display == {"headless": "virtual", "canvas_noise": True}
+    assert config == first
+    assert display == {"headless": "virtual", "canvas_noise": True}
     assert b.degraded.startswith(
         "pinned GPU absent: 0000:00:02.0 Intel [8086:4680] driver=i915 "
         "/dev/dri/renderD128 (NoGpuFound"
     )
-    assert b.last_reason == b.degraded and len(host.drawn) == 1  # never redrawn
+    assert b.last_reason == b.degraded
+    assert len(host.drawn) == 1  # never redrawn
 
 
 def test_no_gpu_pin_keeps_xvfb_when_a_gpu_appears(host):
@@ -143,7 +141,9 @@ def test_no_gpu_pin_keeps_xvfb_when_a_gpu_appears(host):
     host.gpus = [Card()]
     b = Browser()
     config, display = launch(b)
-    assert config == first and display == {"headless": "virtual"} and len(host.drawn) == 1
+    assert config == first
+    assert display == {"headless": "virtual"}
+    assert len(host.drawn) == 1
 
 
 def test_gpu_launch_failure_relaunches_on_xvfb_and_reports_degraded(host, monkeypatch):
@@ -166,15 +166,18 @@ def test_gpu_launch_failure_relaunches_on_xvfb_and_reports_degraded(host, monkey
         "virtual-gpu",
         "virtual",
     ]
-    assert new_browser.await_args.kwargs["canvas_noise"] is True and b.state == "ready"
+    assert new_browser.await_args.kwargs["canvas_noise"] is True
+    assert b.state == "ready"
     launched = new_browser.await_args.kwargs
-    assert launched["locale"] == "en-US" and launched["env"]["TZ"] == "Europe/Skopje"
+    assert launched["locale"] == "en-US"
+    assert launched["env"]["TZ"] == "Europe/Skopje"
     assert (
         b.degraded == "GPU launch failed (GpuSoftwareFallback: virtual-gpu: the browser "
         "rendered in software)"
     )
     health = json.loads(asyncio.run(_healthz(monkeypatch, b)).body)
-    assert health["degraded"] == b.degraded and health["rendering"] == "xvfb with canvas noise"
+    assert health["degraded"] == b.degraded
+    assert health["rendering"] == "xvfb with canvas noise"
 
 
 async def _healthz(monkeypatch, b):

@@ -103,20 +103,20 @@ def test_page_crash_loses_only_that_tab():
         kept, crashed = browser._register(sibling, "s"), browser._register(victim, "s")
         victim.handlers["crash"](victim)
         await asyncio.sleep(0)
-        assert browser.state == "ready" and list(browser.tabs) == [kept.id]
+        assert browser.state == "ready"
+        assert list(browser.tabs) == [kept.id]
         victim.close.assert_awaited_once()
         sibling.close.assert_not_awaited()
         assert browser.gone(crashed.id) == (
             f"No tab {crashed.id!r}: its content process crashed; last URL https://b.test/x. "
             "Actions were not replayed; reopen it with tab_new(url=...)."
         )
-        assert (
-            browser.outcomes.hosts[""]["page_crash"] == 1
-            and "browser_death" not in browser.outcomes.hosts[""]
-        )
+        assert browser.outcomes.hosts[""]["page_crash"] == 1
+        assert "browser_death" not in browser.outcomes.hosts[""]
         sibling.handlers["close"](sibling)  # parent death: each page closes, then the context
         browser._on_dead()
-        assert browser.state == "failed" and "actions not replayed" in browser.last_reason
+        assert browser.state == "failed"
+        assert "actions not replayed" in browser.last_reason
         assert browser.gone(kept.id).startswith(
             f"No tab {kept.id!r}: the browser crashed or disconnected; last URL https://a.test/."
         )

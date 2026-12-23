@@ -7,7 +7,7 @@ body{display:flex;flex-direction:column} header{padding:4px} main{flex:1;min-hei
 :fullscreen body{flex-direction:column-reverse}
 canvas{width:min(100cqw,100cqh*var(--ar,2));height:auto;touch-action:none;user-select:none}
 </style>
-<header><button id="release">Release to automation</button> <button id="fullscreen" type="button" hidden>Full screen</button> <span role="status" id="status">Connecting</span></header>
+<header><button id="release">Release to automation</button> <button id="fullscreen" type="button" hidden>Full screen</button> <output id="status">Connecting</output></header>
 <main><canvas id="screen" tabindex="0" aria-label="Interactive page"></canvas></main>
 <script type="module">
 const img = document.querySelector('canvas'), bar = document.querySelector('header');

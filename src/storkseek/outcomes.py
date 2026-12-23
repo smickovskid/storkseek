@@ -101,8 +101,12 @@ def memory_sample(root: Path, previous: dict) -> dict:
         except (OSError, ValueError):
             result[name] = None
     try:
-        stat = dict(line.split() for line in (root / "memory.stat").read_text().splitlines())
-        result["anon"], result["shmem"] = int(stat["anon"]), int(stat["shmem"])
+        stat = {
+            k: int(v)
+            for k, v in (line.split() for line in (root / "memory.stat").read_text().splitlines())
+            if k in ("anon", "shmem")
+        }
+        result["anon"], result["shmem"] = stat["anon"], stat["shmem"]
     except (OSError, ValueError, KeyError):
         result["anon"] = result["shmem"] = None
     try:

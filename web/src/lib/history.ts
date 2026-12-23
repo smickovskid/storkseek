@@ -24,6 +24,12 @@ export interface TabSummary {
 export const tabHref = (session: string, tab: string): string =>
   `/dashboard/history?session=${encodeURIComponent(session)}&tab=${encodeURIComponent(tab)}`;
 
+function statusOf(row: SessionDetail["tabs"][number] | undefined, failed: number): TabStatus {
+  if (row?.closed_at === null) return "open";
+  if (failed) return "failed";
+  return row ? "ok" : "unknown";
+}
+
 /** Every tab the session's rows name, oldest first. Retention prunes each table by its own clock and
  *  can drop a tab's early rows (even its tab row) while later ones remain, so the ids come from all
  *  lists; `more` adds rows the session detail does not hold (a tab's network, console, shots). */
@@ -49,7 +55,7 @@ export function tabSummaries(
         tab: id,
         title: titled || last?.url || row?.goal || id,
         url: last?.url ?? "",
-        status: row?.closed_at === null ? "open" : bad.length ? "failed" : row ? "ok" : "unknown",
+        status: statusOf(row, bad.length),
         why: row?.why ?? null,
         opened: row?.opened_at ?? Math.min(...seen.map((r) => r.at)),
         ms: row?.closed_at != null ? row.closed_at - row.opened_at : null,

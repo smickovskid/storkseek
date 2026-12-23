@@ -898,16 +898,13 @@ details.faq p {
 
   .header-row {
     gap: 12px;
+    min-height: 56px;
     padding: 0 16px;
   }
 
   .theme-toggle {
     width: 34px;
     height: 34px;
-  }
-
-  .header-row {
-    min-height: 56px;
   }
 }
 

@@ -65,7 +65,8 @@ def refresh(prov, tok):
 def test_refresh_rotates_and_keeps_the_old_access_token_until_it_expires(p, monkeypatch):
     old = login(p)
     new = refresh(p, old)
-    assert new.refresh_token != old.refresh_token and valid(p, new)
+    assert new.refresh_token != old.refresh_token
+    assert valid(p, new)
     assert run(p.load_access_token(old.access_token)) is not None  # a sibling process still uses it
     other = OAuthClientInformationFull(client_id="c2", redirect_uris=CLIENT.redirect_uris)
     assert run(p.load_refresh_token(other, new.refresh_token)) is None  # bound to its client
@@ -130,10 +131,8 @@ def test_revoke_drops_the_pair(p, which):
         else run(p.load_refresh_token(CLIENT, tok.refresh_token))
     )
     run(p.revoke_token(t))
-    assert (
-        run(p.load_access_token(tok.access_token)) is None
-        and run(p.load_refresh_token(CLIENT, tok.refresh_token)) is None
-    )
+    assert run(p.load_access_token(tok.access_token)) is None
+    assert run(p.load_refresh_token(CLIENT, tok.refresh_token)) is None
     assert valid(p, keep)
 
 
@@ -144,10 +143,8 @@ def test_restart_and_password_change(p):
     assert valid(again, tok)
     changed = oauth.Provider(p.path)
     changed.load("new")
-    assert (
-        run(changed.load_access_token(tok.access_token)) is None
-        and run(changed.load_refresh_token(CLIENT, tok.refresh_token)) is None
-    )
+    assert run(changed.load_access_token(tok.access_token)) is None
+    assert run(changed.load_refresh_token(CLIENT, tok.refresh_token)) is None
     assert run(changed.get_client("c1")) is not None  # clients kept
 
 
@@ -183,8 +180,9 @@ def test_wrong_resource_refused(p):
         redirect_uri=CLIENT.redirect_uris[0],
         redirect_uri_provided_explicitly=True,
     )
+    authorize = p.authorize(CLIENT, params)
     with pytest.raises(oauth.AuthorizeError):
-        run(p.authorize(CLIENT, params))
+        run(authorize)
 
 
 # ---- the whole flow through the ASGI app ------------------------------------------
@@ -289,9 +287,11 @@ def test_discovery(c):
         in r.headers["www-authenticate"]
     )
     pr = c.get("/.well-known/oauth-protected-resource/mcp").json()
-    assert pr["resource"] == f"{SITE}/mcp" and pr["authorization_servers"] == [SITE]
+    assert pr["resource"] == f"{SITE}/mcp"
+    assert pr["authorization_servers"] == [SITE]
     asm = c.get("/.well-known/oauth-authorization-server").json()
-    assert asm["issuer"] == SITE and asm["registration_endpoint"] == f"{SITE}/register"
+    assert asm["issuer"] == SITE
+    assert asm["registration_endpoint"] == f"{SITE}/register"
     assert mcp_init(c, "nope").status_code == 401
 
 
@@ -300,15 +300,12 @@ def test_consent(c):
     url = consent_url(c, client_id, "x" * 43)
     path = url.path + "?" + url.query
     r = c.get(path)
-    assert r.status_code == 307 and r.headers["location"].startswith(
-        "/login?next=%2Foauth%2Fconsent%3Freq%3D"
-    )
+    assert r.status_code == 307
+    assert r.headers["location"].startswith("/login?next=%2Foauth%2Fconsent%3Freq%3D")
     assert c.post("/oauth/consent", data={"req": "x", "action": "allow"}).status_code == 401
     page = c.get(path, headers=session())
-    assert (
-        page.status_code == 200
-        and "Allow <b>Claude Code (storkseek)</b> to use Storkseek?" in page.text
-    )
+    assert page.status_code == 200
+    assert "Allow <b>Claude Code (storkseek)</b> to use Storkseek?" in page.text
     assert c.get("/oauth/consent?req=bogus", headers=session()).status_code == 400
     req = parse_qs(url.query)["req"][0]
     denied = c.post(
@@ -335,7 +332,8 @@ def test_consent(c):
 
 def test_token_and_mcp(c):
     client_id, tok = get_tokens(c)
-    assert tok["expires_in"] == 3600 and tok["refresh_token"]
+    assert tok["expires_in"] == 3600
+    assert tok["refresh_token"]
     assert mcp_init(c, tok["access_token"]).status_code == 200
     # refresh over HTTP rotates
     r = c.post(
@@ -347,12 +345,11 @@ def test_token_and_mcp(c):
         },
     )
     new = r.json()
-    assert r.status_code == 200 and new["access_token"] != tok["access_token"]
+    assert r.status_code == 200
+    assert new["access_token"] != tok["access_token"]
     # the old access token stays valid until its own expiry
-    assert (
-        mcp_init(c, tok["access_token"]).status_code == 200
-        and mcp_init(c, new["access_token"]).status_code == 200
-    )
+    assert mcp_init(c, tok["access_token"]).status_code == 200
+    assert mcp_init(c, new["access_token"]).status_code == 200
     # revoke
     # RevocationRequest.client_secret is `str | None` with no default: a public client
     # sends it empty
@@ -384,7 +381,8 @@ def test_wrong_pkce_verifier(c):
             "code_verifier": "wrong" * 10,
         },
     )
-    assert r.status_code == 400 and r.json()["error"] == "invalid_grant"
+    assert r.status_code == 400
+    assert r.json()["error"] == "invalid_grant"
 
 
 def test_no_password_set_makes_one_and_keeps_it(monkeypatch):
@@ -409,7 +407,8 @@ def test_signed_file_link(c):
     assert url.startswith(f"{web.PUBLIC_URL}/files/a%20b.pdf?exp=")
     path = url.removeprefix(web.PUBLIC_URL)
     r = c.get(path)
-    assert r.status_code == 200 and r.content == b"%PDF-1.4 x"
+    assert r.status_code == 200
+    assert r.content == b"%PDF-1.4 x"
     exp = int(parse_qs(urlparse(url).query)["exp"][0])
     assert c.get(path.replace(f"exp={exp}", f"exp={exp + 1}")).status_code == 403  # tampered
     assert c.get(path[:-1] + ("0" if path[-1] != "0" else "1")).status_code == 403  # forged sig
@@ -471,7 +470,8 @@ def test_refresh_miss_logs_the_user_agent(c, caplog):
             data={"grant_type": "refresh_token", "refresh_token": "stale", "client_id": client_id},
             headers={"user-agent": "codex-cli/0.99"},
         )
-    assert r.status_code == 400 and r.json()["error"] == "invalid_grant"
+    assert r.status_code == 400
+    assert r.json()["error"] == "invalid_grant"
     assert (
         f"refresh refused (unknown); client_id={client_id} user-agent='codex-cli/0.99'"
         in caplog.text

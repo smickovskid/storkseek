@@ -23,14 +23,12 @@ const names: Record<string, string> = {
   storkseek: 'Storkseek',
 };
 /** Display name; the built-in web tool depends on the agent. Codex web search is OpenAI-hosted. */
-export const name = (tool: string, provider = 'claude') =>
-  tool !== 'builtin'
-    ? (names[tool] ?? tool)
-    : provider === 'codex'
-      ? "Codex web search · runs on OpenAI's servers"
-      : provider.startsWith('opencode')
-        ? 'opencode webfetch'
-        : 'WebFetch';
+export const name = (tool: string, provider = 'claude') => {
+  if (tool !== 'builtin') return names[tool] ?? tool;
+  if (provider === 'codex') return "Codex web search · runs on OpenAI's servers";
+  if (provider.startsWith('opencode')) return 'opencode webfetch';
+  return 'WebFetch';
+};
 
 export const pct = (x: number) => Math.round(Math.max(0, Math.min(1, x)) * 100);
 

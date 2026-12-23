@@ -38,7 +38,11 @@ export const killBrowser = async (): Promise<Result> => {
 export const takeover = async (id: string): Promise<Result & { url?: URL }> => {
   const r = await post(`/dashboard/tab/${encodeURIComponent(id)}/takeover`);
   if (!r.ok) return { ok: false, status: r.status };
-  return { ok: true, status: r.status, url: new URL((await r.json()).url, location.href) };
+  try {
+    return { ok: true, status: r.status, url: new URL((await r.json()).url, location.href) };
+  } catch {
+    return { ok: false, status: r.status };
+  }
 };
 
 /** Hands the tab back to automation. keepalive: also sent from pagehide. */

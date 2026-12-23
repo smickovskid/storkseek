@@ -1,3 +1,4 @@
+import { For } from "solid-js";
 import b from "../ui/Button.module.css";
 import { Icon } from "../ui/Icon";
 import { Logo } from "../ui/Logo";
@@ -20,12 +21,14 @@ export function Header() {
         Storkseek
       </h1>
       <nav class={s.nav} aria-label="Pages">
-        {PAGES.map(([href, icon, name]) => (
-          <a href={href} aria-current={location.pathname === href ? "page" : undefined}>
-            <Icon name={icon} />
-            {name}
-          </a>
-        ))}
+        <For each={PAGES}>
+          {([href, icon, name]) => (
+            <a href={href} aria-current={location.pathname === href ? "page" : undefined}>
+              <Icon name={icon} />
+              {name}
+            </a>
+          )}
+        </For>
       </nav>
       <button type="button" class={s.avatar} popovertarget="account-menu" aria-label="Account">
         <Icon name="person" />

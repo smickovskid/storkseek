@@ -181,14 +181,13 @@ class Provider(OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken,
                 subject="owner",
             )
         rotated = self.state["rotations"].get(h)
-        self._miss(
-            client,
-            "client mismatch"
-            if entry
-            else f"rotated {int(now - rotated['rotated_at'])} s ago"
-            if rotated
-            else "unknown",
-        )
+        if entry:
+            reason = "client mismatch"
+        elif rotated:
+            reason = f"rotated {int(now - rotated['rotated_at'])} s ago"
+        else:
+            reason = "unknown"
+        self._miss(client, reason)
         return None
 
     def _miss(self, client: OAuthClientInformationFull, reason: str) -> None:

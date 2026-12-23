@@ -77,15 +77,15 @@ def on_tab(monkeypatch, t):
 
 def test_collect_refs_reads_again_after_a_navigation():
     t = tab(Page(fail=2))
-    assert (
-        asyncio.run(app.collect_refs(t)) == (["[1] <a> link"], 1)
-        and t.refs == {1: "el"}
-        and t.page.waits == 2
-    )
+    assert asyncio.run(app.collect_refs(t)) == (["[1] <a> link"], 1)
+    assert t.refs == {1: "el"}
+    assert t.page.waits == 2
+    collect = app.collect_refs(tab(Page(fail=3)))
     with pytest.raises(PlaywrightError):  # still navigating after 3 reads: report it
-        asyncio.run(app.collect_refs(tab(Page(fail=3))))
+        asyncio.run(collect)
+    collect = app.collect_refs(tab(Page(fail=1, error="boom")))
     with pytest.raises(PlaywrightError):  # other errors are not retried
-        asyncio.run(app.collect_refs(tab(Page(fail=1, error="boom"))))
+        asyncio.run(collect)
 
 
 def test_click_that_closes_its_page(monkeypatch):
@@ -161,12 +161,15 @@ def test_goto_goes_again_when_the_page_interrupts_it():
 
     cut = 'Page.goto: Navigation to "http://x/" is interrupted by another navigation to "http://x/"'
     page = Nav([cut, "Page.goto: NS_BINDING_ABORTED"])
-    assert asyncio.run(Browser().goto(Tab("t", "s", page), "http://x/")) is True and page.calls == 3
+    assert asyncio.run(Browser().goto(Tab("t", "s", page), "http://x/")) is True
+    assert page.calls == 3
+    goto = Browser().goto(Tab("t", "s", Nav([cut] * 3)), "http://x/")
     with pytest.raises(PlaywrightError):  # cut off 3 times: report it
-        asyncio.run(Browser().goto(Tab("t", "s", Nav([cut] * 3)), "http://x/"))
+        asyncio.run(goto)
     page = Nav(["Page.goto: NS_ERROR_UNKNOWN_HOST"])  # real failures are not retried
+    goto = Browser().goto(Tab("t", "s", page), "http://x/")
     with pytest.raises(PlaywrightError):
-        asyncio.run(Browser().goto(Tab("t", "s", page), "http://x/"))
+        asyncio.run(goto)
     assert page.calls == 1
 
 
@@ -214,11 +217,9 @@ def test_refs_read_visible_child_frames_up_to_the_cap():
     assert lines[:2] == ["[1] <a> link", "[2] <button> b (frame: a.test:8802)"]
     assert lines[app.FRAMES_MAX - 1] == f"[{app.FRAMES_MAX}] <button> b (frame: a.test:8802)"
     assert lines[app.FRAMES_MAX :] == ["frame bad.test unreadable", "3 frames not read"]
-    assert (
-        total == app.FRAMES_MAX
-        and sorted(t.refs) == list(range(1, app.FRAMES_MAX + 1))
-        and t.refs[2] is kids[0]
-    )
+    assert total == app.FRAMES_MAX
+    assert sorted(t.refs) == list(range(1, app.FRAMES_MAX + 1))
+    assert t.refs[2] is kids[0]
     assert app.elements_section(lines, total).startswith(
         f"--- {total} elements ---"
     )  # notes are not refs
@@ -261,11 +262,14 @@ def test_mouse_rejects_points_outside_the_viewport(monkeypatch):
         asyncio.run(app.mouse(1, 1, CTX, action="drag", to_x=5, tab="t1"))
     with pytest.raises(ToolError, match="outside"):
         asyncio.run(app.mouse(1, 1, CTX, action="drag", to_x=5, to_y=60, tab="t1"))
-    assert not (m.click.await_count or m.down.await_count)
+    assert not m.click.await_count
+    assert not m.down.await_count
     assert asyncio.run(app.mouse(10, 20, CTX, action="right", tab="t1")) == ["done"]
-    assert m.click.await_args.args == (10, 20) and m.click.await_args.kwargs == {"button": "right"}
+    assert m.click.await_args.args == (10, 20)
+    assert m.click.await_args.kwargs == {"button": "right"}
     asyncio.run(app.mouse(10, 20, CTX, action="drag", to_x=90, to_y=20, tab="t1"))
-    assert m.down.await_count == m.up.await_count == 1 and m.move.await_args.kwargs == {"steps": 15}
+    assert m.down.await_count == m.up.await_count == 1
+    assert m.move.await_args.kwargs == {"steps": 15}
 
 
 class Request:  # hashable, as Browser.pending keys requests
@@ -301,11 +305,9 @@ def test_network_body_lookup_eviction_cap_and_redaction(monkeypatch, tmp_path):
     on_tab(monkeypatch, t)
     for _ in range(app.RING + 1):
         b._response(t, Response())
-    assert (
-        min(t.responses) == 2
-        and len(t.responses) == app.RING
-        and t.network[-1]["id"] == app.RING + 1
-    )
+    assert min(t.responses) == 2
+    assert len(t.responses) == app.RING
+    assert t.network[-1]["id"] == app.RING + 1
     with pytest.raises(ToolError, match="network id 1 unknown or evicted"):
         asyncio.run(app.network_body(1, CTX, tab="t1"))
     out = asyncio.run(app.network_body(2, CTX, tab="t1"))
@@ -320,7 +322,8 @@ def test_network_body_lookup_eviction_cap_and_redaction(monkeypatch, tmp_path):
         asyncio.run(app.network_body(t.net_seq, CTX, tab="t1"))
     b._response(t, Response(body=b"\xff\x00png"))  # not text: a file with a signed url
     top, meta = asyncio.run(app.network_body(t.net_seq, CTX, tab="t1"))
-    assert "SECRET" not in top and meta.startswith("--- file ---\nname: data.json\n")
+    assert "SECRET" not in top
+    assert meta.startswith("--- file ---\nname: data.json\n")
     assert (tmp_path / "data.json").read_bytes() == b"\xff\x00png"
 
 
@@ -353,7 +356,8 @@ def test_cookies_hide_values_delete_the_import_and_reject_malformed(monkeypatch,
     monkeypatch.setattr(app.browser, "ctx", ctx)
     (tmp_path / "jar.json").write_text(json.dumps({"cookies": jar, "origins": []}))
     out = asyncio.run(app.cookies(CTX, domain="example.com", import_file="jar.json"))
-    assert "SECRET" not in out and not (tmp_path / "jar.json").exists()
+    assert "SECRET" not in out
+    assert not (tmp_path / "jar.json").exists()
     assert out.splitlines() == [
         "imported 2 cookies from jar.json (file deleted)",
         "--- 1 cookies (domain name path expires flags; values never shown) ---",
@@ -513,9 +517,8 @@ def test_expect_guards_a_ref_that_now_points_elsewhere(monkeypatch):
     ):
         asyncio.run(app.click(1, CTX, expect="Delete account", tab="t1"))
     assert el.clicked == 0
-    assert (
-        asyncio.run(app.click(1, CTX, expect="sign IN", tab="t1")) == ["done"] and el.clicked == 1
-    )
+    assert asyncio.run(app.click(1, CTX, expect="sign IN", tab="t1")) == ["done"]
+    assert el.clicked == 1
 
 
 def test_cookie_export_round_trips_through_import(monkeypatch, tmp_path):
@@ -559,13 +562,15 @@ def test_cookie_export_round_trips_through_import(monkeypatch, tmp_path):
     out = asyncio.run(app.cookies(CTX, domain="example.com", export=True))
     assert "SECRET" not in out
     name = out.split("--- file ---\nname: ", 1)[1].split("\n", 1)[0]
-    assert name.startswith("storage-example.com-") and name.endswith(".secret.json")
+    assert name.startswith("storage-example.com-")
+    assert name.endswith(".secret.json")
     assert json.loads((tmp_path / name).read_text()) == {
         "cookies": [jar[0]],
         "origins": [state["origins"][0]],
     }
     asyncio.run(app.cookies(CTX, import_file=name))
-    assert ctx.add_cookies.await_args.args[0] == [jar[0]] and not (tmp_path / name).exists()
+    assert ctx.add_cookies.await_args.args[0] == [jar[0]]
+    assert not (tmp_path / name).exists()
 
 
 def test_click_moves_the_humanized_mouse_to_the_box_centre(monkeypatch):
@@ -592,10 +597,12 @@ def test_click_moves_the_humanized_mouse_to_the_box_centre(monkeypatch):
     on_tab(monkeypatch, t)
     monkeypatch.setattr(app, "after_action", AsyncMock(return_value=["done"]))
     asyncio.run(app.click(1, CTX, tab="t1"))
-    assert mouse.click.await_args.args == (60, 40) and el.clicked == 0
+    assert mouse.click.await_args.args == (60, 40)
+    assert el.clicked == 0
     el.box = None  # hidden or zero-size: Playwright's own click
     asyncio.run(app.click(1, CTX, tab="t1"))
-    assert mouse.click.await_count == 1 and el.clicked == 1
+    assert mouse.click.await_count == 1
+    assert el.clicked == 1
 
 
 def test_tabs_lists_a_tab_whose_page_closed_meanwhile(monkeypatch):
@@ -665,7 +672,8 @@ def test_a_call_that_never_finishes_fails_and_frees_its_tab(monkeypatch, limit, 
         ),
     ):
         asyncio.run(app.wait_for(CTX, selector="#never", tab="t1"))
-    assert not t.lock.locked() and b.inflight == 0
+    assert not t.lock.locked()
+    assert b.inflight == 0
 
 
 @pytest.mark.parametrize("tool", ["browse", "search", "tab_new"])
@@ -978,7 +986,8 @@ def test_settle_waits_for_dom_and_requests_to_go_quiet(quiet_at, low, high, line
         return asyncio.get_running_loop().time() - start
 
     took = asyncio.run(run())
-    assert low <= took <= high and t.ready.startswith(f"ready: {line}"), (took, t.ready)
+    assert low <= took <= high, (took, t.ready)
+    assert t.ready.startswith(f"ready: {line}"), (took, t.ready)
 
 
 def test_settle_waits_for_a_request_in_flight(monkeypatch):
@@ -995,7 +1004,8 @@ def test_settle_waits_for_a_request_in_flight(monkeypatch):
         return loop.time() - start
 
     took = asyncio.run(run())
-    assert 1.4 <= took <= 2.0 and t.ready.startswith("ready: settled"), (took, t.ready)
+    assert 1.4 <= took <= 2.0, (took, t.ready)
+    assert t.ready.startswith("ready: settled"), (took, t.ready)
 
 
 class Clearing:
@@ -1029,7 +1039,11 @@ def test_browse_waits_out_a_challenge_that_clears(monkeypatch):
     monkeypatch.setattr(b, "warm", AsyncMock(return_value=WarmResult("skipped")))
     monkeypatch.setattr(b, "goto", AsyncMock(return_value=True))
     out = asyncio.run(app.open_url(t, t.page.url))
-    assert t.page.titles >= 3 and "challenge" not in out and "the answer" in out
-    assert "title: Article" in out and "ready: settled" in out
+    assert t.page.titles >= 3
+    assert "challenge" not in out
+    assert "the answer" in out
+    assert "title: Article" in out
+    assert "ready: settled" in out
     counts = b.outcomes.hosts["https://c.test"]
-    assert counts["challenge_cleared"] == 1 and 0.9 <= counts["challenge_cleared_s"] < 2
+    assert counts["challenge_cleared"] == 1
+    assert 0.9 <= counts["challenge_cleared_s"] < 2

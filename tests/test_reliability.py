@@ -141,9 +141,11 @@ def test_takeover_waits_blocks_agents_and_expires():
             await asyncio.sleep(0)
             assert not acquired.is_set()
         await task
+        entered = False
         with pytest.raises(ValueError, match="takeover"):
             async with b.use(t.id):
-                pytest.fail("agent entered takeover")
+                entered = True
+        assert not entered
         with pytest.raises(ValueError, match="takeover"):
             await b.close_tab(t)
         t.live_seen -= module.LIVE_GRACE + 1
@@ -167,7 +169,8 @@ def test_stale_headers_not_used_and_token_not_verified():
         )
         summary = await b.summary(t)
         assert "challenge:" not in summary
-        assert "token_present: yes" in summary and "ready:" not in summary  # no read yet
+        assert "token_present: yes" in summary
+        assert "ready:" not in summary  # no read yet
         request = Mock(is_navigation_request=lambda: True, frame=object(), resource_type="document")
         page.main_frame = request.frame
 
@@ -178,7 +181,8 @@ def test_stale_headers_not_used_and_token_not_verified():
         page.goto = AsyncMock(side_effect=failed_navigation)
         with pytest.raises(RuntimeError):
             await b.goto(t, "https://a.test/next")
-        assert t.doc_headers == {} and t.doc_status is None
+        assert t.doc_headers == {}
+        assert t.doc_status is None
 
     asyncio.run(run())
 
@@ -194,7 +198,8 @@ def test_health_never_launches_and_launch_failures_visible(monkeypatch):
         assert json.loads((await app.healthz(None)).body)["browser"] == "stopped"
         with pytest.raises(RuntimeError):
             await b._ensure()
-        assert b.state == "failed" and not b.starting
+        assert b.state == "failed"
+        assert not b.starting
         health = json.loads((await app.healthz(None)).body)
         assert health["browser"] == "failed"
         assert health["last_reason"] == "launch preparation failed: RuntimeError"
@@ -212,7 +217,8 @@ def test_outcomes_bounded_and_persistent(tmp_path):
         counts.save(path, counts.hosts)
         counts.save(path, counts.hosts)
     saved = json.loads(path.read_text())
-    assert len(saved) == 8 and len(saved[-1]["hosts"]) == 129
+    assert len(saved) == 8
+    assert len(saved[-1]["hosts"]) == 129
     assert saved[-1]["hosts"]["overflow"]["content_read_unverified"] == 72
     assert saved[-1]["build"] == "fixture-build"
 
@@ -230,9 +236,16 @@ def test_memory_observation_unknown_unlimited_and_event_deltas(tmp_path):
     (tmp_path / "memory.max").write_text("max")
     (tmp_path / "memory.events").write_text("high 3\noom_kill 1\n")
     first = memory_sample(tmp_path, previous)
-    assert first["max"] == "max" and first["event_deltas"]["oom_kill"] is None
+    assert first["max"] == "max"
+    assert first["event_deltas"]["oom_kill"] is None
     (tmp_path / "memory.events").write_text("high 5\noom_kill 1\n")
     assert memory_sample(tmp_path, previous)["event_deltas"] == {"high": 2, "oom_kill": 0}
+
+
+def test_memory_sample_ignores_an_unreadable_line_it_does_not_use(tmp_path):
+    (tmp_path / "memory.stat").write_text("anon 100\nshmem 0\nother unknown\n")
+    sample = memory_sample(tmp_path, {})
+    assert (sample["anon"], sample["shmem"]) == (100, 0)
 
 
 def test_concurrent_origin_preserves_one_challenged_homepage(monkeypatch):
@@ -280,11 +293,13 @@ def test_outcomes_read_error_preserves_history_and_retries(tmp_path, monkeypatch
         )
         counts.save(path, counts.hosts)
         counts.save(path, counts.hosts)
-    assert path.read_text() == original and counts.history is None
+    assert path.read_text() == original
+    assert counts.history is None
     assert "PermissionError" in caplog.text
     counts.save(path, counts.hosts)
     saved = json.loads(path.read_text())
-    assert saved[0] == {"build": "previous"} and len(saved) == 2
+    assert saved[0] == {"build": "previous"}
+    assert len(saved) == 2
 
 
 @pytest.mark.parametrize("original", ["{broken", "{}", '"text"', "[null]"])
@@ -294,7 +309,8 @@ def test_outcomes_invalid_history_is_preserved_until_repaired(tmp_path, caplog, 
     counts = Outcomes()
     counts.record("https://example.test", "content_read_unverified")
     counts.save(path, counts.hosts)
-    assert path.read_text() == original and counts.history is None
+    assert path.read_text() == original
+    assert counts.history is None
     assert f"outcomes snapshot {path} failed" in caplog.text  # which file to repair
     path.write_text("[]")
     counts.save(path, counts.hosts)
@@ -307,9 +323,12 @@ def test_passive_takeover_check_is_pure_and_reaper_revokes_expired_lease():
         t = Tab("t", "s", object(), takeover=True, live_key="old", live_seen=0)
         b.tabs[t.id] = t
         assert not b.taken(t)
-        assert t.takeover and t.live_key == "old" and not b.outcomes.hosts
+        assert t.takeover
+        assert t.live_key == "old"
+        assert not b.outcomes.hosts
         await b.reap()
-        assert not t.takeover and not t.live_key
+        assert not t.takeover
+        assert not t.live_key
         assert b.outcomes.hosts[""]["takeover_expired_unverified"] == 1
         await b.reap()
         assert b.outcomes.hosts[""]["takeover_expired_unverified"] == 1
@@ -326,7 +345,8 @@ def test_dashboard_takeover_does_not_relaunch_dead_browser(monkeypatch):
         b._ensure = AsyncMock()
         monkeypatch.setattr(app, "browser", b)
         response = await app.dashboard_takeover(SimpleNamespace(path_params={"tab": "t"}))
-        assert response.status_code == 409 and not t.takeover
+        assert response.status_code == 409
+        assert not t.takeover
         b._ensure.assert_not_awaited()
         assert b.tabs["t"] is t
 
@@ -353,7 +373,8 @@ def test_release_conflicts_are_reported_not_applied(monkeypatch, conflict):
         monkeypatch.setattr(app, "browser", b)
         monkeypatch.setattr(app, "live_tab", lambda _: t)
         response = await app.live_release(SimpleNamespace())
-        assert response.status_code == 409 and t.live_key == "k"
+        assert response.status_code == 409
+        assert t.live_key == "k"
 
     asyncio.run(run())
 
@@ -375,7 +396,8 @@ def test_challenge_state_ignores_stale_headers_and_keeps_tokens_separate():
             requested_url="https://a.test/article",
         )
         evidence = await b.challenge(t)
-        assert evidence.kind is None and evidence.token_present
+        assert evidence.kind is None
+        assert evidence.token_present
         assert await b.warm(t, t.requested_url) == WarmResult("resumed")
         assert (await b.summary(t)).count("hint:") == 1
         page.evaluate.return_value["frames"] = [
@@ -481,16 +503,17 @@ def test_takeover_renewal_and_reentry_share_lease_transitions():
         await b.start_takeover(t)
         first_key = t.live_key
         await b.start_takeover(t)
-        assert (
-            t.live_key == first_key and b.outcomes.hosts["https://a.test"]["takeover_started"] == 1
-        )
+        assert t.live_key == first_key
+        assert b.outcomes.hosts["https://a.test"]["takeover_started"] == 1
         t.live_seen = 0
         await b.start_takeover(t)
-        assert t.live_key != first_key and b.taken(t)
+        assert t.live_key != first_key
+        assert b.taken(t)
         assert b.outcomes.hosts[""]["takeover_expired_unverified"] == 1
         assert b.outcomes.hosts["https://a.test"]["takeover_started"] == 2
         b.release_takeover(t)
-        assert not b.taken(t) and not t.live_key
+        assert not b.taken(t)
+        assert not t.live_key
         assert b.outcomes.hosts[""]["takeover_released_unverified"] == 1
 
     asyncio.run(run())
@@ -543,9 +566,11 @@ def test_new_page_that_never_opens_fails_the_browser(monkeypatch):
     b._ensure = AsyncMock()
     b.ctx = SimpleNamespace(new_page=lambda: asyncio.Event().wait())
 
+    new_tab = b.new_tab("s")
     with pytest.raises(module.BrowserConflictError, match=r"did not open a page in 0\.1 s"):
-        asyncio.run(b.new_tab("s"))
-    assert b.dead and not b.tabs
+        asyncio.run(new_tab)
+    assert b.dead
+    assert not b.tabs
     assert b.outcomes.hosts[""]["browser_unresponsive"] == 1
 
 
@@ -560,8 +585,9 @@ def test_a_page_whose_registration_fails_closes(monkeypatch):
     b._ensure = AsyncMock()
     b.ctx = SimpleNamespace(new_page=AsyncMock(return_value=page))
 
+    new_tab = b.new_tab("s")
     with pytest.raises(PlaywrightError, match=r"^closed$"):
-        asyncio.run(b.new_tab("s"))
+        asyncio.run(new_tab)
     assert not b.tabs
     page.close.assert_awaited_once()
 
@@ -622,8 +648,9 @@ def test_popup_opener_error_is_only_ignored_after_close(caplog):
     b = Browser()
     page = SimpleNamespace(opener=AsyncMock(side_effect=module.PlaywrightError("lost opener")))
     page.is_closed = lambda: False
+    adopt = b._adopt(page)
     with pytest.raises(module.PlaywrightError, match="lost opener"):
-        asyncio.run(b._adopt(page))
+        asyncio.run(adopt)
     page.is_closed = lambda: True
     with caplog.at_level("DEBUG"):
         asyncio.run(b._adopt(page))

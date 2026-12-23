@@ -91,9 +91,7 @@ export function Settings() {
             )}
           </For>
           <div class={s.foot}>
-            <p class={s.note} role="status">
-              {note()}
-            </p>
+            <output class={s.note}>{note()}</output>
             <Show when={rows().length}>
               <Button
                 type="button"

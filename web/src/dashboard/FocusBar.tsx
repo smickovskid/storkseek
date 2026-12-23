@@ -17,8 +17,10 @@ import {
   toggleInspector,
 } from "./state";
 
-export const report = (label: string, r: api.Result) =>
-  addEv(`${label}: ${r.ok ? "done" : `failed (${r.status})`}`);
+export const report = (label: string, r: api.Result) => {
+  const failed = `failed (${r.status})`;
+  addEv(`${label}: ${r.ok ? "done" : failed}`);
+};
 
 /** The focused tab's title and url. Its controls sit in the screen card's address row (TabControls). */
 export function FocusBar() {
@@ -117,7 +119,11 @@ export function TabControls() {
   const take = () => {
     const id = focused();
     if (dash.live) endTakeover();
-    else if (id) startTakeover(id);
+    else if (id) void startTakeover(id);
+  };
+  const takeLabel = () => {
+    if (dash.live) return "Release";
+    return focusedTab()?.live ? "Open controls" : "Take over";
   };
   return (
     <>
@@ -126,7 +132,7 @@ export function TabControls() {
         variant={dash.live ? undefined : "accent"}
         class={s.take}
         icon={dash.live ? "release" : "take-over"}
-        aria-label={dash.live ? "Release" : focusedTab()?.live ? "Open controls" : "Take over"}
+        aria-label={takeLabel()}
         disabled={!focusedTab()}
         onClick={take}
       />

@@ -24,12 +24,10 @@ export interface NetFilter {
 export const netOk = (e: Pick<NetEvent, "type" | "url">, f: NetFilter): boolean =>
   (f.s || !STATIC.has(e.type)) && (!f.q || e.url.toLowerCase().includes(f.q.toLowerCase()));
 
-export const netEmptyText = (focused: boolean, total: number): string =>
-  !focused
-    ? "Pick a tab to see its requests."
-    : total
-      ? "No requests match the filter."
-      : "No requests yet.";
+export const netEmptyText = (focused: boolean, total: number): string => {
+  if (!focused) return "Pick a tab to see its requests.";
+  return total ? "No requests match the filter." : "No requests yet.";
+};
 
 /** Status cell: "failed" or the code, with the class that colours it (s2..s5, fail). */
 export const statusCell = (e: Pick<NetEvent, "status">): { text: string; cls: string } =>
@@ -37,23 +35,25 @@ export const statusCell = (e: Pick<NetEvent, "status">): { text: string; cls: st
     ? { text: "failed", cls: "fail" }
     : { text: String(e.status), cls: `s${String(e.status)[0]}` };
 
+function sizesLine(e: NetEvent): string {
+  const s = e.sizes;
+  if (s)
+    return `request headers ${kb(s.requestHeadersSize)}, body ${kb(s.requestBodySize)}; response headers ${kb(s.responseHeadersSize)}, body ${kb(s.responseBodySize)}`;
+  return e.sizes_error ? `sizes failed: ${e.sizes_error}` : "sizes not read yet";
+}
+
 /** The lines of an expanded row: phases, sizes (or why not), URL and time. */
 export function detailLines(e: NetEvent): string[] {
   const t = e.timing || {};
   const ph = (a: string, b: string) =>
     t[a] >= 0 && t[b] >= 0 ? `${(t[b] - t[a]).toFixed(1)} ms` : "-";
-  const s = e.sizes;
   const tail = `${e.url} at ${hhmmss(e.ts)}`;
   if (e.failure) return [`failed: ${e.failure}`, tail];
   if (!e.timing) return ["no timing yet (request not finished)", tail];
   return [
     `DNS ${ph("domainLookupStart", "domainLookupEnd")}, connect ${ph("connectStart", "connectEnd")}, TLS ${ph("secureConnectionStart", "connectEnd")}` +
       `, waiting ${ph("requestStart", "responseStart")}, receiving ${ph("responseStart", "responseEnd")}, total ${e.duration_ms ?? "-"} ms`,
-    s
-      ? `request headers ${kb(s.requestHeadersSize)}, body ${kb(s.requestBodySize)}; response headers ${kb(s.responseHeadersSize)}, body ${kb(s.responseBodySize)}`
-      : e.sizes_error
-        ? `sizes failed: ${e.sizes_error}`
-        : "sizes not read yet",
+    sizesLine(e),
     tail,
   ];
 }

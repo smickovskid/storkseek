@@ -70,7 +70,7 @@ test("lists sessions by day, opens the newest with its tabs, filters errored, pa
   await settle();
   expect(urls).toEqual(["/dashboard/history.json?limit=50", "/dashboard/history/s0.json"]);
   const groups = el.querySelectorAll("details");
-  expect(groups.length).toBe(50);
+  expect(groups).toHaveLength(50);
   expect(groups[0].open && !groups[1].open).toBe(true);
   expect(text(el.querySelector("section h2"))).toBe("Today50 sessions50 tabs");
   const row = text(groups[0].querySelector("details > ul > li")); // a tab row, not a summary fact
@@ -98,7 +98,7 @@ test("lists sessions by day, opens the newest with its tabs, filters errored, pa
   ).click();
   await settle();
   expect(urls[2]).toBe(`/dashboard/history.json?limit=50&before=${now - 49_000}&before_id=s49`);
-  expect(el.querySelectorAll("details").length).toBe(51);
+  expect(el.querySelectorAll("details")).toHaveLength(51);
   expect([...el.querySelectorAll("button")].some((b) => text(b) === "Load older sessions")).toBe(
     false,
   );

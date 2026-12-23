@@ -92,14 +92,14 @@ def call(name, args):
 def test_stale_ref_reaches_the_agent(b):
     b.tabs["t1"] = Tab("t1", "s", page())
     error, text = call("click", {"ref": 99999, "tab": "t1"})
-    assert (
-        error and "Element ref 99999 is missing or stale; call snapshot() or find() again." in text
-    )
+    assert error
+    assert "Element ref 99999 is missing or stale; call snapshot() or find() again." in text
 
 
 def test_unknown_tab_reaches_the_agent(b):
     error, text = call("snapshot", {"tab": "bogus"})
-    assert error and "No tab 'bogus' (unknown id). Call tab_new." in text
+    assert error
+    assert "No tab 'bogus' (unknown id). Call tab_new." in text
 
 
 def test_page_navigation_validates_before_attempting_the_action(b):
@@ -113,7 +113,8 @@ def test_page_navigation_validates_before_attempting_the_action(b):
         ({"tab": "t1", "action": "reload"}, "Host cooldown"),
     ]:
         error, text = call("page_navigation", args)
-        assert error and expected in text
+        assert error
+        assert expected in text
 
 
 @pytest.mark.skipif(os.environ.get("CAMOUFOX_STAGING") != "1", reason="opt-in disposable browser")
@@ -153,7 +154,8 @@ async def test_page_navigation_over_mcp_in_disposable_browser(b, tmp_path, anyio
             assert f"url: {(tmp_path / f'{title}.html').as_uri()}" in summary
             assert f"title: {title}" in summary
             stale = await session.call_tool("hover", {"tab": "t1", "ref": 1})
-            assert stale.is_error and "missing or stale" in stale.content[0].text
+            assert stale.is_error
+            assert "missing or stale" in stale.content[0].text
             assert "Target" in await invoke("snapshot")
             await invoke("hover", ref=1)
         recorded = await history_db.read(
@@ -183,11 +185,9 @@ def test_cooldown_is_stated_as_a_fact(b):
     error, text = call(
         "browse", {"url": "https://example.test/article", "tab": "t1", "goal": "cooldown check"}
     )
-    assert (
-        error
-        and "Host cooldown on https://example.test:" in text
-        and "action not attempted." in text
-    )
+    assert error
+    assert "Host cooldown on https://example.test:" in text
+    assert "action not attempted." in text
     assert "retry" not in text.lower()
 
 
@@ -212,13 +212,10 @@ def test_goal_is_asked_once_per_tab_and_recorded_with_the_client(b):
             return first, later
 
     first, later = asyncio.run(asyncio.wait_for(run(), 30))
-    assert (
-        first.is_error
-        and "goal is required on this tab's first browse or search" in first.content[0].text
-    )
-    assert (
-        "goal is required" not in later.content[0].text and "Host cooldown" in later.content[0].text
-    )
+    assert first.is_error
+    assert "goal is required on this tab's first browse or search" in first.content[0].text
+    assert "goal is required" not in later.content[0].text
+    assert "Host cooldown" in later.content[0].text
     assert b.tabs["t1"].goal == "compare GPU prices"
     history_db.open()  # the server's lifespan closed it
     try:
@@ -231,15 +228,18 @@ def test_goal_is_asked_once_per_tab_and_recorded_with_the_client(b):
 
 def test_tab_new_requires_a_goal(b):
     error, text = call("tab_new", {})
-    assert error and "goal" in text
+    assert error
+    assert "goal" in text
     error, text = call("tab_new", {"goal": "   "})
-    assert error and "goal is required" in text
+    assert error
+    assert "goal is required" in text
 
 
 def test_takeover_conflict_is_stated_as_a_fact(b):
     b.tabs["t1"] = Tab("t1", "s", page(), takeover=True, live_seen=time.monotonic())
     error, text = call("snapshot", {"tab": "t1"})
-    assert error and text.endswith("Human takeover active on tab t1; action not attempted.")
+    assert error
+    assert text.endswith("Human takeover active on tab t1; action not attempted.")
 
 
 def test_programming_error_stays_a_logged_crash(b, monkeypatch, caplog):
@@ -247,7 +247,8 @@ def test_programming_error_stays_a_logged_crash(b, monkeypatch, caplog):
     monkeypatch.setattr(web.browser, "summary", AsyncMock(side_effect=KeyError("secret detail")))
     with caplog.at_level(logging.ERROR):
         error, text = call("dialogs", {"tab": "t1"})
-    assert error and text == "Error executing tool dialogs"
+    assert error
+    assert text == "Error executing tool dialogs"
     assert any(r.exc_info and isinstance(r.exc_info[1].__cause__, KeyError) for r in caplog.records)
 
 
@@ -259,7 +260,8 @@ def test_text_results_are_plain_text_not_json(b, monkeypatch):
             return await session.call_tool("status", {})
 
     result = asyncio.run(asyncio.wait_for(run(), 30))
-    assert not result.is_error and result.structured_content is None
+    assert not result.is_error
+    assert result.structured_content is None
     assert result.content[0].text.startswith("browser: stopped")
 
 
@@ -345,4 +347,6 @@ def test_two_clients_share_no_implicit_tab(b, monkeypatch):
     assert (first, second) == ((False, "tab: t1"), (False, "tab: t2"))
     assert sorted(t.goal for t in b.tabs.values()) == ["client A research", "client B research"]
     error, text = call("snapshot", {})
-    assert error and "tab" in text and "Field required" in text
+    assert error
+    assert "tab" in text
+    assert "Field required" in text

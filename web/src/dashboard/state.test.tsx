@@ -232,3 +232,16 @@ test("a takeover resolving after a focus change releases its lease", async () =>
     "/live/t1/release?k=old",
   ]);
 });
+
+test("a takeover reply that cannot be read after a focus change adds no event", async () => {
+  const reply = Promise.withResolvers<Response>();
+  vi.stubGlobal("fetch", vi.fn().mockReturnValueOnce(reply.promise));
+  focus("t1");
+  const done = startTakeover("t1");
+  await Promise.resolve();
+  focus("t2");
+  reply.resolve(new Response("{", { status: 200 }));
+  await done;
+  flush();
+  expect([dash.live, dash.ev]).toEqual([null, []]);
+});

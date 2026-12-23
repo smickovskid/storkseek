@@ -1,7 +1,7 @@
 import { createSignal, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
-import { mount, text } from "../dashboard/testing";
-import { required } from "../required";
+import { required } from "../testing/required";
+import { mount, text } from "../testing/testing";
 import { ConfirmButton } from "./ConfirmButton";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { ThemeToggle } from "./ThemeToggle";

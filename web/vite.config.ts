@@ -32,5 +32,14 @@ export default defineConfig({
     rolldownOptions: { input: { dashboard: "dashboard.html", login: "login.html" } },
   },
   // format.test.ts checks DST: a zone that has it, whatever the machine or CI runs in
-  test: { environment: "jsdom", env: { TZ: "Europe/Berlin" } },
+  test: {
+    environment: "jsdom",
+    env: { TZ: "Europe/Berlin" },
+    coverage: {
+      provider: "v8",
+      include: ["src/**/*.{ts,tsx}"],
+      exclude: ["src/testing/**"],
+      reporter: ["text-summary", ["lcovonly", { projectRoot: ".." }]],
+    },
+  },
 });

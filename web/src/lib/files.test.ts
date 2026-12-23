@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
+import { tab } from "../testing/fixtures";
 import { groupFiles } from "./files";
-import { tab } from "./fixtures";
 import type { FileEntry } from "./types";
 
 const f = (name: string, session: string): FileEntry => ({

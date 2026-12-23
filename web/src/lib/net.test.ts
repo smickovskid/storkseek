@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
-import { req } from "./fixtures";
+import { req } from "../testing/fixtures";
 import { hhmmss } from "./format";
 import { detailLines, NET_CAP, netEmptyText, netOk, statusCell, upsertNet } from "./net";
 

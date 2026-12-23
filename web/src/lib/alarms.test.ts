@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { expect, test } from "vitest";
+import { tab } from "../testing/fixtures";
 import { alarmsOf, closesSoon, levelOf, quietText, sortedAlarms } from "./alarms";
-import { tab } from "./fixtures";
 
 test("each alarm rule, with its level and text", () => {
   expect(alarmsOf(tab())).toEqual([]);

@@ -1,12 +1,12 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
-import { tab } from "../lib/fixtures";
-import { required } from "../required";
+import { tab } from "../testing/fixtures";
+import { required } from "../testing/required";
+import { byLabel, mount, reset, state, stubFullscreen, text } from "../testing/testing";
+import st from "../ui/Stat.module.css";
 import { FocusBar, TabControls } from "./FocusBar";
 import { LiveView } from "./LiveView";
-import st from "../ui/Stat.module.css";
 import { addFrame, addNet, applyState, dash, focus } from "./state";
-import { byLabel, mount, reset, state, stubFullscreen, text } from "./testing";
 
 let restoreFullscreen = () => {};
 afterEach(() => {
@@ -122,8 +122,7 @@ test("full screen during a takeover keeps the takeover; the button and Escape bo
   canvas.tabIndex = 0;
   el.append(canvas);
   Object.defineProperty(iframe, "contentDocument", { value: { querySelector: () => canvas } });
-  const typingReachesThePage = () =>
-    vi.waitFor(() => expect(document.activeElement === canvas).toBe(true));
+  const typingReachesThePage = () => vi.waitFor(() => expect(document.activeElement).toBe(canvas));
   const sent = [...fetches];
   required(byLabel(el, "Full screen")).click();
   await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());

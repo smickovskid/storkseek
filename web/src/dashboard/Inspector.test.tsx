@@ -1,14 +1,14 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test } from "vitest";
-import { req, tab } from "../lib/fixtures";
 import { hhmmss } from "../lib/format";
-import { required } from "../required";
+import { req, tab } from "../testing/fixtures";
+import { required } from "../testing/required";
+import { mount, reset, state, text } from "../testing/testing";
 import lb from "../ui/Label.module.css";
 import { Inspector } from "./Inspector";
 import n from "./NetworkPane.module.css";
 import p from "./Pane.module.css";
 import { addCon, addEv, addNet, applySnap, applyState, dash, focus, focused } from "./state";
-import { mount, reset, state, text } from "./testing";
 
 afterEach(reset);
 

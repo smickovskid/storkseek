@@ -2,8 +2,8 @@ import { render } from "@solidjs/web";
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { nav } from "../lib/api";
-import { tab } from "../lib/fixtures";
-import { required } from "../required";
+import { tab } from "../testing/fixtures";
+import { required } from "../testing/required";
 import { dash, focus, frame } from "./state";
 import { setVisible, useStream } from "./stream";
 

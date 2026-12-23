@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, test, vi } from "vitest";
-import { required } from "../required";
+import { required } from "../testing/required";
 import { closeTab, getJson, killBrowser, nav, release, saveSettings, takeover } from "./api";
 
 const calls: [string, RequestInit][] = [];

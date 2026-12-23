@@ -1,9 +1,9 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import type { Setting } from "../lib/types";
-import { required } from "../required";
+import { required } from "../testing/required";
+import { byText, mount, text } from "../testing/testing";
 import { Settings } from "./Settings";
-import { byText, mount, text } from "./testing";
 
 const row = (key: string, group: string, value: number): Setting => ({
   key,

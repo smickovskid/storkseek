@@ -62,5 +62,5 @@ audit-fe:
 	npm --prefix web audit --audit-level=low
 
 test:
-	uv run --locked pytest
-	npm --prefix web test
+	uv run --locked pytest --cov=storkseek --cov-report=xml:reports/coverage.xml --no-cov-on-fail
+	npm --prefix web test -- --coverage

@@ -1,11 +1,11 @@
 import { flush } from "solid-js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { tab } from "../lib/fixtures";
-import { required } from "../required";
+import { tab } from "../testing/fixtures";
+import { required } from "../testing/required";
+import { byLabel, byText, mount, reset, state, stubFullscreen, text } from "../testing/testing";
 import { Dashboard } from "./Dashboard";
 import { StatusBar } from "./StatusBar";
 import { applyState, dash, setLink } from "./state";
-import { byLabel, byText, mount, reset, state, stubFullscreen, text } from "./testing";
 
 class FakeES {
   static all: FakeES[] = [];

@@ -8,9 +8,7 @@
   "ignoreIdentifiers": false,
   "ignore": [
     "**/*.test.*",
-    "**/fixtures.ts",
-    "**/testing.tsx",
-    "**/required.ts"
+    "**/testing/**"
   ],
   "reporters": [
     "console"

@@ -183,3 +183,24 @@ def test_gpu_launch_failure_relaunches_on_xvfb_and_reports_degraded(host, monkey
 async def _healthz(monkeypatch, b):
     monkeypatch.setattr(app, "browser", b)
     return await app.healthz(None)
+
+
+def test_a_browser_upgrade_keeps_the_pinned_gpu(host, monkeypatch):
+    host.gpus = [Card()]
+    module.stable_config()
+    monkeypatch.setattr(module, "installed_verstr", lambda: "160.0-beta.1")
+    config, rendering, _ = module.stable_config()
+    assert config["navigator.userAgent"] == UA.replace("159.0", "160.0")
+    assert rendering == {"mode": "gpu", "pci": Card.pci_address, "gpu": str(Card())}
+    pinned = json.loads(module.FINGERPRINT.read_text())
+    assert pinned == config | {module.RENDERING: rendering}
+    assert len(host.drawn) == 1
+
+
+def test_an_unusable_gpu_is_logged(host, monkeypatch, caplog):
+    host.gpus = [Card()]
+    monkeypatch.setattr(module, "GpuDisplay", Mock(side_effect=CannotFindXorg("no Xorg")))
+    module.stable_config()
+    warnings = [r.getMessage() for r in caplog.records if r.levelname == "WARNING"]
+    assert len(warnings) == 1
+    assert warnings[0].endswith("pinning an identity for Xvfb")

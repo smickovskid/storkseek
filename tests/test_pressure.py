@@ -583,3 +583,182 @@ def test_retirement_during_eviction_fails_before_creation():
         ctx.new_page.assert_not_awaited()
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize(
+    "found, age, kept",
+    [(False, 10, True), (True, 10, False), (False, module.REPORT_TTL + 1, False)],
+)
+def test_a_minimize_report_is_looked_for_until_found_or_expired(found, age, kept):
+    b = browser_with()
+    b.report_since = since = time.time() - age
+    with patch.object(module, "drop_report", return_value=found) as look:
+        asyncio.run(b.relieve())
+    look.assert_called_once_with(since)
+    assert b.report_since == (since if kept else 0.0)
+
+
+def test_relieve_stops_when_the_browser_is_replaced_during_the_report_scan():
+    b = browser_with(tab("t1", 900))
+    b.memory, b.report_since, b.level = sample(2.7), time.time(), "soft"
+
+    def replace(_):
+        b.ctx = object()
+        return False
+
+    with (
+        patch.object(module, "drop_report", replace),
+        patch.object(module.os, "kill") as kill,
+    ):
+        asyncio.run(b.relieve())
+        b.memory["parent_pid"] = None  # nothing to minimize: the next step would close the tab
+        b.minimized_at = time.monotonic() - 30
+        asyncio.run(b.relieve())
+    kill.assert_not_called()
+    assert b.level == "soft"
+    assert list(b.tabs) == ["t1"]
+
+
+def test_a_browser_process_that_is_gone_does_not_count_as_minimized():
+    b = browser_with(tab("t1", 900))
+    b.memory, before = sample(2.2), b.minimized_at
+    with patch.object(module.os, "kill", side_effect=ProcessLookupError) as kill:
+        asyncio.run(b.relieve())
+    kill.assert_called_once_with(4242, module.signal.SIGRTMIN + 1)
+    assert b.minimized_at == before
+    assert "memory_minimize" not in b.outcomes.hosts.get("", {})
+
+
+def test_a_content_process_that_is_gone_does_not_count_as_killed():
+    async def run():
+        busy = tab("t1", 900)
+        b = browser_with(busy)
+        b.memory = sample(2.7, content=[(11, 300_000)])
+        b.minimized_at = before = time.monotonic() - 30
+        with patch.object(module.os, "kill", side_effect=ProcessLookupError) as kill:
+            async with busy.lock:
+                await b.relieve()
+        kill.assert_called_once_with(11, module.signal.SIGKILL)
+        assert b.minimized_at == before
+        assert "retirement_memory_process" not in b.outcomes.hosts.get("", {})
+
+    asyncio.run(run())
+
+
+async def closed_after_the_lock(b, work, replaced):
+    """Run `work` with the browser's lock held until it waits for it; how often it then closes the
+    browser, which is another one by then when `replaced`.
+    """
+    b._close = AsyncMock()
+    async with asyncio.timeout(3):
+        async with b.lock:
+            task = asyncio.create_task(work())
+            while not (b.lock._waiters or task.done()):
+                await asyncio.sleep(0.002)
+            b._close.assert_not_awaited()
+            if replaced:
+                b.ctx = object()
+        await task
+    return b._close.await_count
+
+
+def over_the_hard_line():
+    b = browser_with()
+    b.memory, b.minimized_at = sample(2.7), time.monotonic() - 30
+    return b
+
+
+def test_the_last_retirement_waits_for_the_lock_and_spares_a_new_browser():
+    b = over_the_hard_line()
+    assert asyncio.run(closed_after_the_lock(b, b.relieve, replaced=True)) == 0
+
+
+def test_the_last_retirement_goes_on_once_the_lock_is_free():
+    b = over_the_hard_line()
+    assert asyncio.run(closed_after_the_lock(b, b.relieve, replaced=False)) == 1
+
+
+@pytest.fixture
+def calm(monkeypatch):
+    """`reap` finds no memory pressure and no processes."""
+    monkeypatch.setattr(module, "memory_sample", lambda *_: sample(1.0))
+    monkeypatch.setattr(module, "proc_memory", lambda: {"parent_pid": None})
+
+
+def crashed_browser():
+    """Dead, and past every other limit too."""
+    b = browser_with()
+    b.dead, b.empty_since = True, time.monotonic() - module.BROWSER_IDLE - 1
+    b.launched = time.monotonic() - module.MAX_AGE - 1
+    return b
+
+
+def idle_browser():
+    b = browser_with()
+    b.launched, b.empty_since = time.monotonic(), time.monotonic() - module.BROWSER_IDLE - 1
+    return b
+
+
+def old_browser():
+    b = browser_with(tab("t1", 1))
+    b.launched = time.monotonic() - module.MAX_AGE - 1
+    return b
+
+
+@pytest.mark.parametrize(
+    "browser, reason, cause",
+    [
+        (crashed_browser, "browser crashed or disconnected", "crash"),
+        (idle_browser, "no session tab for 120 s", "idle"),
+        (old_browser, "browser older than 21600 s", "age"),
+    ],
+)
+def test_reap_closes_the_browser(calm, browser, reason, cause):
+    async def run():
+        b = browser()
+        b._close = AsyncMock()
+        await b.reap()
+        b._close.assert_awaited_once_with(reason, cause)
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("use", ["inflight", "admission"])
+def test_reap_leaves_a_browser_in_use(calm, use):
+    async def run():
+        b = crashed_browser()
+        b._close = AsyncMock()
+        if use == "inflight":
+            b.inflight = 1
+        else:
+            await b.admission_lock.acquire()
+        await b.reap()
+        b._close.assert_not_awaited()
+
+    asyncio.run(run())
+
+
+def test_reap_waits_for_the_lock_and_spares_a_new_browser(calm):
+    b = crashed_browser()
+    assert asyncio.run(closed_after_the_lock(b, b.reap, replaced=True)) == 0
+
+
+def test_reap_goes_on_once_the_lock_is_free(calm):
+    b = crashed_browser()
+    assert asyncio.run(closed_after_the_lock(b, b.reap, replaced=False)) == 1
+
+
+def test_reap_closes_only_a_free_idle_tab(calm):
+    async def run():
+        idle = module.TAB_IDLE + 1
+        free, locked, taken = tab("free", idle), tab("locked", idle), tab("taken", idle)
+        taken.takeover, taken.live_seen = True, time.monotonic()
+        b = browser_with(free, locked, taken)
+        b.launched = time.monotonic()
+        async with locked.lock:
+            await b.reap()
+        assert set(b.tabs) == {"locked", "taken"}
+        assert b.lost["free"][0] == "closed after 600 s idle"
+        free.page.close.assert_awaited_once()
+
+    asyncio.run(run())

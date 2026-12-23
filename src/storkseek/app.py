@@ -387,6 +387,55 @@ FILM_TOOLS = frozenset(
 )
 
 
+def call_error(e: Exception, tool_name: str, started: float) -> tuple[str, bool]:
+    if isinstance(e, TimeoutError):  # CALL_MAX_S, or the mouse's shorter limit
+        return (
+            f"{tool_name} did not finish in {time.monotonic() - started:.1f} s; "
+            "the page or browser is not "
+            "responding. Actions were not replayed."
+        ), True
+    # TimeoutError too; the first line, not the call log below it
+    if isinstance(e, PlaywrightError):
+        return str(e).split("\n", 1)[0], True
+    if isinstance(e, (ValueError, FileNotFoundError)):  # BrowserConflictError is a ValueError
+        return str(e), True
+    if browser.dead:
+        # the browser or its driver died under the call: say so, not "Error executing tool"
+        return browser.last_reason, True
+    # a programming error: the crash, logged with its traceback
+    return f"{type(e).__name__}: {e}", False
+
+
+def record_call(
+    ctx: Context | None,
+    tab: str | None,
+    kwargs: dict,
+    call: dict,
+    started: float,
+    ok: bool,
+    error: str | None,
+) -> None:
+    ms = int((time.monotonic() - started) * 1000)
+    client = client_info(ctx)
+    db.action(
+        sid(ctx) if ctx else "",
+        client,
+        call["tool"],
+        tab,
+        kwargs,
+        ok,
+        ms,
+        call["at"],
+        error,
+    )
+    if tab:
+        browser.publish("call", {**call, "ok": ok, "ms": ms, "error": error}, tab)
+        if t := browser.tabs.get(tab):
+            t.agent = t.agent or client[0] or ""
+            if call["tool"] in FILM_TOOLS:
+                browser.film(t, call["tool"])
+
+
 def tool(*, annotations: ToolAnnotations, name: str | None = None) -> Callable:
     """mcp.tool with plain-text output whose anticipated failures reach the agent.
     The SDK sends only "Error executing tool X" for any exception but ToolError; a programming error
@@ -407,28 +456,11 @@ def tool(*, annotations: ToolAnnotations, name: str | None = None) -> Callable:
                 result = await asyncio.wait_for(fn(*args, **kwargs), CALL_MAX_S)
                 ok = True
                 return result
-            except TimeoutError as e:
-                error = (  # CALL_MAX_S, or the mouse's shorter limit
-                    f"{tool_name} did not finish in {time.monotonic() - started:.1f} s; "
-                    "the page or browser is not "
-                    "responding. Actions were not replayed."
-                )
-                raise ToolError(error) from e
-            except (
-                PlaywrightError
-            ) as e:  # TimeoutError too; the first line, not the call log below it
-                error = str(e).split("\n", 1)[0]
-                raise ToolError(error) from e
-            except (ValueError, FileNotFoundError) as e:  # BrowserConflictError is a ValueError
-                error = str(e)
-                raise ToolError(error) from e
             except Exception as e:
-                if not browser.dead:  # a programming error: the crash, logged with its traceback
-                    error = f"{type(e).__name__}: {e}"
-                    raise
-                # the browser or its driver died under the call: say so, not "Error executing tool"
-                error = browser.last_reason
-                raise ToolError(error) from e
+                error, told = call_error(e, tool_name, started)
+                if told:
+                    raise ToolError(error) from e
+                raise
             except (
                 BaseException
             ) as e:  # a cancelled call: the agent saw no reason, history keeps the type
@@ -442,25 +474,7 @@ def tool(*, annotations: ToolAnnotations, name: str | None = None) -> Callable:
                 TOOL_TAB.reset(token)
                 TOOL_CALL.reset(call_token)
                 CALL_DEADLINE.reset(deadline_token)
-                ms = int((time.monotonic() - started) * 1000)
-                client = client_info(cast(Context | None, ctx))
-                db.action(
-                    sid(cast(Context, ctx)) if ctx else "",
-                    client,
-                    tool_name,
-                    tab,
-                    kwargs,
-                    ok,
-                    ms,
-                    call["at"],
-                    error,
-                )
-                if tab:
-                    browser.publish("call", {**call, "ok": ok, "ms": ms, "error": error}, tab)
-                    if t := browser.tabs.get(tab):
-                        t.agent = t.agent or client[0] or ""
-                        if tool_name in FILM_TOOLS:
-                            browser.film(t, tool_name)
+                record_call(cast(Context | None, ctx), tab, kwargs, call, started, ok, error)
 
         return mcp.tool(structured_output=False, annotations=annotations, name=name)(wrapper)
 
@@ -1285,6 +1299,19 @@ async def screenshot(
         ]
 
 
+async def drag(m: Mouse, start: tuple[float, float], end: tuple[float, float]) -> None:
+    await m.move(*start)
+    await m.down()
+    try:
+        if any(map(browser.taken, browser.tabs.values())):
+            # a person waits for the mouse: skip the human pacing while the button is down
+            await Mouse.move(m, *end, steps=15)
+        else:
+            await m.move(*end, steps=15)
+    finally:
+        await m.up()
+
+
 @tool(annotations=ACT)
 async def mouse(
     x: float,
@@ -1316,17 +1343,7 @@ async def mouse(
         await t.page.evaluate(MO_START)
         m = t.page.mouse
         if action == "drag":
-            assert to_x is not None and to_y is not None
-            await m.move(x, y)
-            await m.down()
-            try:
-                if any(map(browser.taken, browser.tabs.values())):
-                    # a person waits for the mouse: skip the human pacing while the button is down
-                    await Mouse.move(m, to_x, to_y, steps=15)
-                else:
-                    await m.move(to_x, to_y, steps=15)
-            finally:
-                await m.up()
+            await drag(m, *points)
         elif action == "right":
             await m.click(x, y, button="right")
         elif action == "double":
@@ -2140,6 +2157,18 @@ def sse(kind: str, data: object) -> str:
 STATE_EVERY = 5  # also keeps proxies from timing the stream out, so no separate ping comment
 
 
+def unsent(viewer: Viewer) -> Iterator[tuple[str, object]]:
+    while viewer.events:
+        yield viewer.events.popleft()
+    if viewer.dropped:
+        yield "dropped", viewer.dropped
+        viewer.dropped = 0
+    if viewer.frame:
+        ts, data = viewer.frame
+        viewer.frame = None
+        yield "frame", {"ts": ts, "jpg": base64.b64encode(data).decode()}
+
+
 @mcp.custom_route("/dashboard/events", methods=["GET"])
 async def dashboard_events(request: Request) -> Response:
     """One SSE stream per dashboard window: state every 5 s and on lifecycle events, plus the
@@ -2178,17 +2207,9 @@ async def dashboard_events(request: Request) -> Response:
                     )
                 viewer.wake.clear()
                 dirty = False
-                while viewer.events:
-                    kind, data = viewer.events.popleft()
+                for kind, data in unsent(viewer):
                     dirty |= kind == "life"
                     yield sse(kind, data)
-                if viewer.dropped:
-                    yield sse("dropped", viewer.dropped)
-                    viewer.dropped = 0
-                if viewer.frame:
-                    ts, data = viewer.frame
-                    viewer.frame = None
-                    yield sse("frame", {"ts": ts, "jpg": base64.b64encode(data).decode()})
                 if dirty or time.monotonic() >= next_state:
                     yield sse("state", await overview.read())
                     next_state = time.monotonic() + STATE_EVERY
@@ -2439,6 +2460,10 @@ async def dashboard_save_settings(request: Request) -> Response:
 SESSION_PATHS = (DASH_PATH, LOGIN_PATH, "/logout", "/oauth/consent")
 
 
+def session_path(path: str) -> bool:
+    return path in SESSION_PATHS or path.startswith("/dashboard/")
+
+
 class Guard:
     """Host/Origin checks on every route but /healthz, including the control WebSocket; the login
     session cookie and a BODY_LIMIT on the dashboard and the OAuth consent page. Everything else
@@ -2461,7 +2486,7 @@ class Guard:
             if path == "/token":
                 oauth.user_agent.set(request.headers.get("user-agent", ""))
             denied = await self.security.validate_request(request)
-            if path in SESSION_PATHS or path.startswith("/dashboard/"):
+            if session_path(path):
                 denied = denied or dash_denied(request)
                 if not denied:
                     return await self.limited(scope, receive, send)

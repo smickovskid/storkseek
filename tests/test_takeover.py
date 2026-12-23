@@ -584,6 +584,46 @@ def test_a_takeover_checks_its_lease_again_after_the_raise(monkeypatch, change):
     asyncio.run(run())
 
 
+def lose(b, how):
+    if how == "never launched":
+        b.ctx = None
+    elif how == "gone":
+        b.tabs.clear()
+    else:
+        setattr(b, how, True)
+
+
+@pytest.mark.parametrize("how", ["never launched", "dead", "closing", "gone"])
+def test_a_takeover_needs_a_live_tab(monkeypatch, how):
+    async def run():
+        b, tab = taken_tab(monkeypatch)
+        b.release_takeover(tab)
+        lose(b, how)
+        with pytest.raises(
+            BrowserConflictError, match=r"^Tab unavailable; takeover was not started\.$"
+        ):
+            await b.start_takeover(tab)
+        assert not tab.takeover
+        assert b.inflight == 0
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("how", ["closing", "gone"])
+def test_a_takeover_fails_when_its_tab_or_browser_goes_during_the_raise(monkeypatch, how):
+    async def run():
+        b, tab = taken_tab(monkeypatch)
+        b.release_takeover(tab)
+        tab.page.bring_to_front = AsyncMock(side_effect=lambda: lose(b, how))
+        with pytest.raises(
+            BrowserConflictError, match=r"^Tab closed or released before the takeover\.$"
+        ):
+            await b.start_takeover(tab)
+        assert b.inflight == 0
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("how", ["closed", "gone", "browser"])
 def test_a_tab_or_browser_that_goes_away_frees_the_mouse(monkeypatch, how):
     async def run():
@@ -1017,6 +1057,64 @@ def test_dashboard_viewers_get_the_takeovers_pictures_instead_of_the_screencast(
             await until(lambda: late.frame[1] == b"6")
         await until(lambda: tab.casting)
         assert tab.page.screencast.start.await_count == 2
+
+    asyncio.run(run())
+
+
+def test_at_the_ack_limit_no_picture_is_taken_without_a_dashboard_viewer(monkeypatch):
+    monkeypatch.setattr(page_view, "FRAME", 0.01)
+    monkeypatch.setattr(page_view, "QUIET_S", 0.01)
+
+    async def run():
+        _, tab = taken_tab(monkeypatch)
+        tab.page.screenshot = AsyncMock(side_effect=[b"%d" % i for i in range(500)])
+        async with viewer(tab) as ws:
+            await until(lambda: len(ws.sent) == page_view.MAX_UNACKED)
+            await asyncio.sleep(0.2)
+            assert tab.page.screenshot.await_count == page_view.MAX_UNACKED
+
+    asyncio.run(run())
+
+
+def test_at_the_ack_limit_again_the_server_stays_responsive(monkeypatch):
+    async def run():
+        _, tab = taken_tab(monkeypatch)
+        tab.page.pictures = [b"%d" % i for i in range(500)]
+        async with viewer(tab) as ws:
+            await until(lambda: len(ws.sent) == 2)
+            ws.send("move", 1, 1)  # recent input: `show` skips its quiet wait
+            await until(lambda: tab.page.calls("move"))
+            started = time.monotonic()
+            ws.send("ack")
+            await until(lambda: len(ws.sent) == 3)
+            await asyncio.sleep(0.05)
+            assert time.monotonic() - started < 0.5
+
+    asyncio.run(run())
+
+
+def test_no_picture_is_taken_on_a_replaced_lease(monkeypatch):
+    async def run():
+        _, tab = taken_tab(monkeypatch)
+        tab.page.screenshot = AsyncMock(return_value=b"picture")
+        async with viewer(tab) as ws:
+            await until(lambda: ws.sent)
+            tab.live_key = "replacement"
+            await until(lambda: ws.closed_with)
+            assert ws.closed_with == 1008
+            tab.page.screenshot.assert_awaited_once()
+
+    asyncio.run(run())
+
+
+def test_a_closed_page_ends_the_socket(monkeypatch):
+    async def run():
+        _, tab = taken_tab(monkeypatch)
+        tab.page.closed = True
+        tab.page.screenshot = AsyncMock(side_effect=PlaywrightError("closed"))
+        async with viewer(tab) as ws:
+            await until(lambda: ws.closed_with)
+            assert ws.closed_with == 1011
 
     asyncio.run(run())
 

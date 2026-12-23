@@ -1,6 +1,8 @@
 import asyncio
+import base64
 import json
 import threading
+import time
 from types import SimpleNamespace
 from typing import ClassVar
 from unittest.mock import AsyncMock
@@ -402,6 +404,184 @@ def test_overview_routes_share_scan_and_survive_disconnect(monkeypatch):
         app.overview.expires = 0
         await app.dashboard_state(request)
         assert len(scans) == 2
+
+    run(go())
+
+
+STATE = {"browser": "ready"}
+
+
+class Stream:
+    """One dashboard stream of a fresh Browser, read event by event."""
+
+    def __init__(self, monkeypatch, browser_, tab_id=""):
+        monkeypatch.setattr(app, "browser", browser_)
+        monkeypatch.setattr(app, "overview", SimpleNamespace(read=AsyncMock(return_value=STATE)))
+        self.browser, self.query = browser_, f"tab={tab_id}".encode()
+
+    async def open(self):
+        """Up to its first state: the viewer is watching."""
+        request = Request({"type": "http", "query_string": self.query})
+        self.body = (await app.dashboard_events(request)).body_iterator
+        assert await self.next() == ("state", STATE)
+        (self.viewer,) = self.browser.overview
+
+    async def next(self):
+        async with asyncio.timeout(3):
+            text = await anext(self.body)
+        event, data = text.removesuffix("\n\n").split("\n")
+        return event.removeprefix("event: "), json.loads(data.removeprefix("data: "))
+
+    async def take(self, n):
+        return [await self.next() for _ in range(n)]
+
+    async def silent_until(self, kind, data):
+        """Nothing of the last round comes again: the next event is this one."""
+        waiting = asyncio.create_task(self.next())
+        await asyncio.sleep(0.02)
+        assert not waiting.done()
+        self.viewer.push(kind, data)
+        assert await waiting == (kind, data)
+
+
+def picture(data):
+    return base64.b64encode(data).decode()
+
+
+def test_a_tab_stream_starts_with_state_backlog_and_calls(monkeypatch):
+    async def go():
+        b = Browser()
+        tab = b._register(Page(), "s1")
+        tab.network.append({"url": "https://e.com/"})
+        tab.console.append("[log] hi")
+        tab.dialogs.append("alert: Hi -> dismissed")
+        for at, tool in ((2, "click"), (1, "browse")):
+            app.db.action("s1", (None, None), tool, tab.id, {"ref": at}, True, 5, at)
+        stream = Stream(monkeypatch, b, tab.id)
+        await stream.open()
+        (snap, backlog), (calls, rows) = await stream.take(2)
+        assert (snap, calls) == ("snap", "calls")
+        assert backlog == {
+            "net": [{"url": "https://e.com/"}],
+            "console": ["[log] hi"],
+            "dialogs": ["alert: Hi -> dismissed"],
+        }
+        assert [(c["at"], c["tool"], c["args"]) for c in rows] == [
+            (1, "browse", {"ref": 1}),
+            (2, "click", {"ref": 2}),
+        ]
+        await stream.body.aclose()
+
+    app.db.open()
+    try:
+        run(go())
+    finally:
+        app.db.close()
+
+
+def test_a_stream_sends_events_then_the_dropped_count_then_the_frame(monkeypatch):
+    monkeypatch.setattr(browser, "QUEUE_MAX", 2)
+
+    async def go():
+        stream = Stream(monkeypatch, Browser())
+        await stream.open()
+        stream.viewer.put_frame(b"jpg")
+        for text in ("a", "b", "c"):
+            stream.viewer.push("console", text)
+        ts = stream.viewer.frame[0]
+        assert await stream.take(4) == [
+            ("console", "b"),
+            ("console", "c"),
+            ("dropped", 1),
+            ("frame", {"ts": ts, "jpg": picture(b"jpg")}),
+        ]
+        await stream.silent_until("console", "d")
+        await stream.silent_until("console", "e")
+        await stream.body.aclose()
+
+    run(go())
+
+
+def test_what_arrives_while_the_count_or_the_frame_is_sent(monkeypatch):
+    monkeypatch.setattr(browser, "QUEUE_MAX", 1)
+
+    async def go():
+        stream = Stream(monkeypatch, Browser())
+        await stream.open()
+        for text in ("a", "b"):
+            stream.viewer.push("console", text)
+        stream.viewer.put_frame(b"one")
+        assert await stream.take(2) == [("console", "b"), ("dropped", 1)]
+        for text in ("c", "d"):  # c is dropped, and never counted
+            stream.viewer.push("console", text)
+        kind, frame = await stream.next()
+        assert (kind, frame["jpg"]) == ("frame", picture(b"one"))
+        stream.viewer.put_frame(b"two")
+        assert await stream.next() == ("console", "d")
+        kind, frame = await stream.next()
+        assert (kind, frame["jpg"]) == ("frame", picture(b"two"))
+        await stream.body.aclose()
+
+    run(go())
+
+
+def test_an_event_that_arrives_while_one_is_sent_goes_out_before_the_frame(monkeypatch):
+    async def go():
+        stream = Stream(monkeypatch, Browser())
+        await stream.open()
+        stream.viewer.push("console", "a")
+        stream.viewer.dropped = 3
+        stream.viewer.put_frame(b"jpg")
+        assert await stream.next() == ("console", "a")
+        stream.viewer.push("console", "b")
+        assert await stream.take(2) == [("console", "b"), ("dropped", 3)]
+        assert (await stream.next())[0] == "frame"
+        await stream.body.aclose()
+
+    run(go())
+
+
+def test_a_life_event_sends_state_at_the_end_of_its_round(monkeypatch):
+    async def go():
+        stream = Stream(monkeypatch, Browser())
+        await stream.open()
+        stream.viewer.push("life", "browser up")
+        stream.viewer.push("console", "a")
+        stream.viewer.put_frame(b"jpg")
+        assert [kind for kind, _ in await stream.take(4)] == ["life", "console", "frame", "state"]
+        await stream.silent_until("console", "b")
+        await stream.body.aclose()
+
+    run(go())
+
+
+def test_a_quiet_stream_sends_state_once_per_interval(monkeypatch):
+    monkeypatch.setattr(app, "STATE_EVERY", 0.1)
+
+    async def go():
+        stream = Stream(monkeypatch, Browser())
+        await stream.open()
+        assert await stream.next() == ("state", STATE)
+        first = time.monotonic()
+        assert await stream.next() == ("state", STATE)
+        assert time.monotonic() - first >= 0.08
+        await stream.body.aclose()
+
+    run(go())
+
+
+def test_a_stream_left_in_the_middle_of_a_round_is_unwatched(monkeypatch):
+    async def go():
+        b = Browser()
+        stream = Stream(monkeypatch, b, "t9")
+        await stream.open()
+        assert b.viewers == {"t9": {stream.viewer}}
+        for text in ("a", "b"):
+            stream.viewer.push("console", text)
+        assert await stream.next() == ("console", "a")
+        await stream.body.aclose()
+        assert not b.overview
+        assert not b.viewers
 
     run(go())
 

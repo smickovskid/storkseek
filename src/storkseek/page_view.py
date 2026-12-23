@@ -283,17 +283,20 @@ class Control:
         if not browser.taken(self.tab) or self.tab.live_key != self.key:
             raise ClosedError(1008)
 
+    async def pause(self) -> None:
+        if self.unacked >= MAX_UNACKED:
+            self.acked.clear()
+            with suppress(TimeoutError):
+                await asyncio.wait_for(self.acked.wait(), FRAME)
+        if time.monotonic() - self.last_input > 1:
+            with suppress(TimeoutError):
+                await asyncio.wait_for(self.active.wait(), QUIET_S)
+        self.active.clear()
+
     async def show(self) -> None:
         page, last = self.tab.page, None
         while True:
-            if self.unacked >= MAX_UNACKED:
-                self.acked.clear()
-                with suppress(TimeoutError):
-                    await asyncio.wait_for(self.acked.wait(), FRAME)
-            if time.monotonic() - self.last_input > 1:
-                with suppress(TimeoutError):
-                    await asyncio.wait_for(self.active.wait(), QUIET_S)
-            self.active.clear()
+            await self.pause()
             self.check()
             if self.unacked >= MAX_UNACKED and not browser.viewers.get(self.tab.id):
                 continue

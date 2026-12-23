@@ -17,7 +17,7 @@ from PIL import Image
 
 from storkseek import app, browser, files
 from storkseek import db as db_module
-from storkseek.browser import Browser
+from storkseek.browser import Browser, Tab
 from storkseek.db import ARG_MAX, DB, KEEP_DAYS, MIGRATIONS, now_ms, safe_args
 from storkseek.db import db as store
 
@@ -253,6 +253,29 @@ def test_tool_calls_are_recorded(monkeypatch):
             ("", "files", None, "{}", 0, "KeyError: 'boom'"),
         ]  # files_ has no ctx: session ""
         assert asyncio.run(store.read("SELECT id, client FROM session")) == [("", None)]
+    finally:
+        store.close()
+
+
+def test_a_cancelled_call_is_recorded_with_its_type(monkeypatch):
+    b = Browser()
+    b._ensure, b.film = AsyncMock(), lambda *_: None
+    b.tabs["t1"] = t = Tab("t1", "s", SimpleNamespace())
+    monkeypatch.setattr(app, "browser", b)
+
+    async def run():
+        waiting = asyncio.create_task(app.wait_for(None, seconds=60, tab="t1"))
+        async with asyncio.timeout(3):
+            while not t.lock.locked():
+                await asyncio.sleep(0)
+        waiting.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await waiting
+        return await store.read("SELECT tool, tab, ok, error FROM action")
+
+    store.open()
+    try:
+        assert asyncio.run(run()) == [("wait_for", "t1", 0, "CancelledError: ")]
     finally:
         store.close()
 

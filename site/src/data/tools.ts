@@ -67,7 +67,7 @@ export const groups: { name: string; tools: [string, string][] }[] = [
   {
     name: 'Ops',
     tools: [
-      ['live_view', 'VNC link for a person to take over the tab'],
+      ['live_view', 'Link to a live view where a person takes over the tab'],
       ['status', 'Browser state, tabs, memory and versions'],
     ],
   },

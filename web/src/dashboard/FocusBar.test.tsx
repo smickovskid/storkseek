@@ -2,13 +2,16 @@ import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import { tab } from "../testing/fixtures";
 import { required } from "../testing/required";
-import { byLabel, mount, reset, state, text } from "../testing/testing";
+import { byLabel, mount, reset, state, stubFullscreen, text } from "../testing/testing";
 import st from "../ui/Stat.module.css";
 import { FocusBar, TabControls } from "./FocusBar";
 import { LiveView } from "./LiveView";
 import { addFrame, addNet, applyState, dash, focus } from "./state";
 
+let restoreFullscreen = () => {};
 afterEach(() => {
+  restoreFullscreen();
+  restoreFullscreen = () => {};
   reset();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -46,7 +49,7 @@ test("focus bar text: nothing, the tab, a closed tab reads as nothing", () => {
   dispose();
 });
 
-test("take over shows the VNC view and becomes Release; Open controls when someone else holds it", async () => {
+test("take over shows the control view and becomes Release; Open controls when someone else holds it", async () => {
   stubFetch();
   const { el, dispose } = mount(() => (
     <>
@@ -77,6 +80,102 @@ test("take over shows the VNC view and becomes Release; Open controls when someo
   applyState(state([tab({ id: "t1", live: true })]));
   flush();
   expect(byLabel(el, "Open controls")).toBeDefined();
+  dispose();
+});
+
+const fullscreen = () => {
+  const fs = stubFullscreen();
+  restoreFullscreen = fs.restore;
+  return fs;
+};
+const mountScreen = () => {
+  const m = mount(() => (
+    <section id="screen">
+      <TabControls />
+      <LiveView />
+    </section>
+  ));
+  applyState(state([tab({ id: "t1" })]));
+  focus("t1");
+  flush();
+  return m;
+};
+
+test("no Full screen button in a browser without the Fullscreen API", () => {
+  const { el, dispose } = mountScreen();
+  expect(byLabel(el, "Full screen")).toBeUndefined();
+  dispose();
+});
+
+test("full screen during a takeover keeps the takeover; the button and Escape both leave it", async () => {
+  stubFetch();
+  const fs = fullscreen();
+  const { el, dispose } = mountScreen();
+  required(byLabel(el, "Take over")).click();
+  await vi.waitFor(() => {
+    flush();
+    expect(dash.live).not.toBeNull();
+  });
+  const iframe = required(el.querySelector("iframe"));
+  // jsdom does not load the page in the iframe: this canvas stands in for the one it holds
+  const canvas = document.createElement("canvas");
+  canvas.tabIndex = 0;
+  el.append(canvas);
+  Object.defineProperty(iframe, "contentDocument", { value: { querySelector: () => canvas } });
+  const typingReachesThePage = () =>
+    vi.waitFor(() => expect(document.activeElement === canvas).toBe(true));
+  const sent = [...fetches];
+  required(byLabel(el, "Full screen")).click();
+  await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());
+  expect(fs.calls).toEqual([required(el.querySelector("#screen"))]);
+  await typingReachesThePage();
+  canvas.blur(); // the click on the exit button takes the focus
+  required(byLabel(el, "Exit full screen")).click();
+  await vi.waitFor(() => expect(byLabel(el, "Full screen")).toBeDefined());
+  await typingReachesThePage();
+  required(byLabel(el, "Full screen")).click();
+  await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());
+  fs.change(null); // Escape: the browser leaves full screen without a click
+  expect(byLabel(el, "Full screen")).toBeDefined();
+  expect(el.querySelector("iframe")).toBe(iframe);
+  expect([fetches, dash.live !== null]).toEqual([sent, true]);
+  dispose();
+});
+
+test("a tab that closes in full screen leaves the exit button enabled", async () => {
+  fullscreen();
+  const { el, dispose } = mountScreen();
+  required(byLabel(el, "Full screen")).click();
+  await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());
+  applyState(state([]));
+  flush();
+  const exit = required(byLabel(el, "Exit full screen"));
+  expect(exit.disabled).toBe(false);
+  exit.click();
+  await vi.waitFor(() => expect(required(byLabel(el, "Full screen")).disabled).toBe(true));
+  dispose();
+});
+
+test("a refused request or exit lands in Events and leaves the label", async () => {
+  const fs = fullscreen();
+  fs.refuse = true;
+  const { el, dispose } = mountScreen();
+  required(byLabel(el, "Full screen")).click();
+  await vi.waitFor(() => {
+    flush();
+    expect(dash.ev.map((e) => e.text)).toEqual(["Full screen failed"]);
+  });
+  expect(byLabel(el, "Full screen")).toBeDefined();
+  fs.refuse = false;
+  required(byLabel(el, "Full screen")).click();
+  await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());
+  fs.refuse = true;
+  required(byLabel(el, "Exit full screen")).click();
+  await vi.waitFor(() => {
+    flush();
+    expect(dash.ev.map((e) => e.text)).toEqual(["Full screen failed", "Full screen failed"]);
+  });
+  expect(byLabel(el, "Exit full screen")).toBeDefined();
   dispose();
 });
 

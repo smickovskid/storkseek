@@ -101,6 +101,11 @@
   white-space: nowrap;
   pointer-events: none;
 }
+/* in full screen the buttons sit at the bottom edge */
+:fullscreen .iconOnly[aria-label]:is(:hover, :focus-visible)::after {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
 /* the tooltip look, for the icon button's tooltip and for any element given .tooltip */
 .iconOnly[aria-label]:is(:hover, :focus-visible)::after,
 .tooltip {

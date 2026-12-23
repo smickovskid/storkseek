@@ -54,7 +54,7 @@
 /* Middle row of the focus column: tool calls card | screen card */
 .stage {
   display: grid;
-  grid-template-columns: 503px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 503px) minmax(280px, 1fr);
   gap: 8px;
   min-height: 0;
 }
@@ -120,6 +120,20 @@
   top: 10px;
   right: 10px;
   box-shadow: var(--shadow-resting-small);
+}
+/* controls at the bottom: at the top the macOS menu bar and the browser's toolbar slide over them */
+.screen:fullscreen {
+  flex-direction: column-reverse;
+  border: 0;
+  border-radius: 0;
+}
+.screen:fullscreen .cardHead {
+  border-top: 1px solid var(--borderColor-default);
+  border-bottom: 0;
+}
+/* the badge would cover the page's top right corner */
+.screen:fullscreen .badge {
+  display: none;
 }
 @media (max-width: 800px) {
   .stage {

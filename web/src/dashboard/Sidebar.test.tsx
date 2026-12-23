@@ -1,13 +1,13 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test } from "vitest";
-import { tab } from "../lib/fixtures";
-import { required } from "../required";
+import { tab } from "../testing/fixtures";
+import { required } from "../testing/required";
+import { mount, reset, state, text } from "../testing/testing";
 import { AlarmBar } from "./AlarmBar";
 import { Sidebar } from "./Sidebar";
 import sb from "./Sidebar.module.css";
 import { applyState, focused, resetDash } from "./state";
 import t from "./TabCard.module.css";
-import { mount, reset, state, text } from "./testing";
 
 afterEach(reset);
 

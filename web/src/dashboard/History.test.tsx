@@ -1,9 +1,9 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import type { HistorySession, SessionDetail } from "../lib/types";
-import { required } from "../required";
+import { required } from "../testing/required";
+import { mount, text } from "../testing/testing";
 import { History } from "./History";
-import { mount, text } from "./testing";
 
 const sess = (id: string, last: number, o: Partial<HistorySession> = {}): HistorySession => ({
   id,

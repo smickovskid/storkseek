@@ -1,10 +1,10 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
 import type { SessionDetail, TabLog } from "../lib/types";
-import { required } from "../required";
+import { required } from "../testing/required";
+import { byText, mount, text } from "../testing/testing";
 import { TabHistory } from "./TabHistory";
 import { Timeline } from "./Timeline";
-import { byText, mount, text } from "./testing";
 
 const T = 1_796_314_900_000;
 const detail: SessionDetail = {

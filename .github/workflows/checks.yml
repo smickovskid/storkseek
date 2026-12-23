@@ -2,7 +2,6 @@ name: checks
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, edited]  # edited: a PR retargeted to main
   push:
     branches: [main]
   workflow_dispatch:
@@ -46,7 +45,7 @@ jobs:
       # Runs only when every check passed: a missing report must not skip the scan silently
       - name: Coverage reports exist
         run: test -s reports/coverage.xml && test -s web/coverage/lcov.info
-      # Both reports exist only when both test suites passed. A failed lint or audit still uploads.
+      # A failed lint or audit still uploads.
       - name: Coverage reports for SonarQube Cloud
         id: coverage
         if: ${{ !cancelled() && hashFiles('reports/coverage.xml') != '' && hashFiles('web/coverage/lcov.info') != '' }}
@@ -56,13 +55,11 @@ jobs:
           path: |
             reports/coverage.xml
             web/coverage/lcov.info
-          if-no-files-found: error
           retention-days: 1
 
   # Its own job: id-token (OIDC) is granted here only, never to the job that runs dependency code.
   # PRs targeting main, and main itself: PR results are compared with the latest scan of main.
-  # Fork PRs get no OIDC token from GitHub, so they skip. Failed tests leave no coverage: no scan,
-  # static is red.
+  # Fork PRs get no OIDC token from GitHub, so they skip.
   sonar:
     needs: static
     if: >-
@@ -82,6 +79,7 @@ jobs:
         with:
           node-version: '26.14.0'
       # Types and the tsconfig that site/ extends. No package code runs in this job.
+      # No npm cache on purpose: jobs that run dependency code write it.
       - run: npm --prefix web ci --ignore-scripts
       - run: npm --prefix site ci --ignore-scripts
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2

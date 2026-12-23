@@ -1,12 +1,12 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
-import { tab } from "../lib/fixtures";
-import { required } from "../required";
+import { tab } from "../testing/fixtures";
+import { required } from "../testing/required";
+import { byLabel, mount, reset, state, text } from "../testing/testing";
+import st from "../ui/Stat.module.css";
 import { FocusBar, TabControls } from "./FocusBar";
 import { LiveView } from "./LiveView";
-import st from "../ui/Stat.module.css";
 import { addFrame, addNet, applyState, dash, focus } from "./state";
-import { byLabel, mount, reset, state, text } from "./testing";
 
 afterEach(() => {
   reset();

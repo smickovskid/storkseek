@@ -1,9 +1,10 @@
 import { render } from "@solidjs/web";
 import { createEffect, createSignal, For, flush } from "solid-js";
 import { afterEach, expect, test, vi } from "vitest";
-import { req, tab } from "../lib/fixtures";
 import type { DashState, TabRow } from "../lib/types";
-import { required } from "../required";
+import { req, tab } from "../testing/fixtures";
+import { required } from "../testing/required";
+import { mount } from "../testing/testing";
 import { LogPane } from "./ConsolePane";
 import {
   addCalls,
@@ -21,7 +22,6 @@ import {
   type Line,
   startTakeover,
 } from "./state";
-import { mount } from "./testing";
 
 const state = (tabs: TabRow[]): DashState => ({
   browser: "ready",

@@ -1,9 +1,9 @@
 import { flush } from "solid-js";
 import { afterEach, expect, test } from "vitest";
-import { tab } from "../lib/fixtures";
+import { tab } from "../testing/fixtures";
+import { mount, state, text } from "../testing/testing";
 import { addCalls, applyState, clearFocusData, focus } from "./state";
 import { ToolCalls } from "./ToolCalls";
-import { mount, state, text } from "./testing";
 
 afterEach(() => {
   clearFocusData();

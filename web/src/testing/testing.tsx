@@ -3,8 +3,8 @@
 import type { JSX } from "@solidjs/web";
 import { render } from "@solidjs/web";
 import { flush } from "solid-js";
+import { clearFocusData, focus, resetDash } from "../dashboard/state";
 import type { DashState, TabRow } from "../lib/types";
-import { clearFocusData, focus, resetDash } from "./state";
 
 // jsdom reflects <dialog open> but has no showModal/close (its HTMLDialogElement-impl.js is empty): the two the
 // app calls, with close firing "close" like a browser (synchronously here, a queued task in a browser)

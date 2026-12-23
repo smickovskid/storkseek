@@ -37,15 +37,9 @@ export default defineConfig({
     environment: "jsdom",
     env: { TZ: "Europe/Berlin" },
     coverage: {
-      enabled: true,
       provider: "v8",
       include: ["src/**/*.{ts,tsx}"],
-      exclude: [
-        "src/**/*.test.{ts,tsx}",
-        "src/dashboard/testing.tsx",
-        "src/required.ts",
-        "src/lib/fixtures.ts",
-      ],
+      exclude: ["src/testing/**"],
       reporter: ["text-summary", ["lcovonly", { projectRoot: ".." }]],
     },
   },

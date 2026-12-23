@@ -7,7 +7,7 @@ engines:
   security: true
 # These are test data, not production service URLs.
 exclude:
-  - src/lib/fixtures.ts
+  - src/testing/fixtures.ts
 ci:
   failBelow: 70
   format: json

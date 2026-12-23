@@ -1,5 +1,5 @@
 // Test builders (imported by *.test.ts only).
-import type { NetEvent, TabRow } from "./types";
+import type { NetEvent, TabRow } from "../lib/types";
 
 export const tab = (o: Partial<TabRow> = {}): TabRow => ({
   id: "t1",

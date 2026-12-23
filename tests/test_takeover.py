@@ -14,6 +14,7 @@ from starlette.testclient import TestClient
 from starlette.websockets import WebSocketDisconnect
 
 from storkseek import app as web
+from storkseek import browser as browser_module
 from storkseek import page_view
 from storkseek import pointer as pointer_module
 from storkseek.browser import Browser, BrowserConflictError, Tab, Viewer
@@ -33,15 +34,19 @@ def one_mouse():
         setattr(Mouse, name, method)
 
 
+async def with_mouse(work):
+    """One of several event loops in a test: each needs a lock of its own."""
+    pointer.lock, pointer.hold = asyncio.Lock(), None
+    return await work
+
+
 class Page:
     """A page whose public Mouse and Keyboard end in `log`; `slow` holds back a call by name."""
 
     def __init__(self, name="p", log=None):
         self.name, self.log = name, [] if log is None else log
         self.url, self.closed, self.slow, self.fail = "https://a.test/", False, {}, {}
-        loop = asyncio.get_event_loop_policy().new_event_loop()
-        loop.close()
-        impl = SimpleNamespace(_loop=loop, _dispatcher_fiber=None)
+        impl = SimpleNamespace(_loop=None)
         for call in ("move", "down", "up", "wheel", "press", "insert_text"):
             setattr(impl, call, self._call(call))
         self.mouse, self.keyboard = Mouse(impl), Keyboard(impl)
@@ -282,6 +287,132 @@ def test_a_slow_call_keeps_the_mouse_only_for_its_first_moments():
     asyncio.run(run())
 
 
+def opening_browser(monkeypatch, new_page):
+    monkeypatch.setattr(browser_module, "memory_sample", lambda *_: {})
+    b = Browser()
+    b._ensure, b.ctx = AsyncMock(), SimpleNamespace(new_page=new_page)
+    return b
+
+
+def new_page_fake():
+    return SimpleNamespace(url="about:blank", on=lambda *_: None, close=AsyncMock())
+
+
+def test_a_new_tab_cancelled_before_the_mouse_is_free_opens_no_page(monkeypatch):
+    async def run():
+        new_page, other = AsyncMock(), Page("other")
+        b = opening_browser(monkeypatch, new_page)
+        await other.mouse.down()
+        opening = asyncio.create_task(b.new_tab("s"))
+        await asyncio.sleep(0.01)
+        opening.cancel()
+        await asyncio.wait({opening})
+        await other.mouse.up()
+        await asyncio.sleep(0.01)
+        assert opening.cancelled() and not new_page.called
+
+    asyncio.run(run())
+
+
+def test_a_new_tab_cancelled_while_its_page_opens_closes_the_page(monkeypatch):
+    async def run():
+        page, started, arrive = new_page_fake(), asyncio.Event(), asyncio.Event()
+
+        async def new_page():
+            started.set()
+            await arrive.wait()
+            return page
+
+        b = opening_browser(monkeypatch, new_page)
+        opening = asyncio.create_task(b.new_tab("s"))
+        await started.wait()
+        opening.cancel()
+        await asyncio.wait({opening})
+        assert opening.cancelled() and not page.close.called
+        arrive.set()
+        await until(lambda: page.close.await_count == 1)
+        assert not b.tabs
+
+    asyncio.run(run())
+
+
+def test_a_new_tab_cancelled_just_after_its_page_opened_closes_the_page(monkeypatch):
+    async def run(ticks):
+        page, arrived = new_page_fake(), asyncio.Event()
+
+        async def new_page():
+            arrived.set()
+            return page
+
+        b = opening_browser(monkeypatch, new_page)
+        opening = asyncio.create_task(b.new_tab("s"))
+        await arrived.wait()
+        for _ in range(ticks):  # the page passes through several tasks on its way to new_tab
+            await asyncio.sleep(0)
+        opening.cancel()
+        await asyncio.wait({opening})
+        await asyncio.gather(*b.tasks)
+        assert page.close.await_count == opening.cancelled() == (not b.tabs)
+        return opening.cancelled()
+
+    cancelled = [asyncio.run(with_mouse(run(ticks))) for ticks in range(12)]
+    assert cancelled[0] and not cancelled[-1]
+
+
+def test_a_browser_closed_just_after_a_page_opened_gets_no_tab(monkeypatch):
+    async def run(ticks):
+        page, arrived = new_page_fake(), asyncio.Event()
+
+        async def new_page():
+            arrived.set()
+            return page
+
+        b = opening_browser(monkeypatch, new_page)
+        opening = asyncio.create_task(b.new_tab("s"))
+        await arrived.wait()
+        for _ in range(ticks):
+            await asyncio.sleep(0)
+        registered = bool(b.tabs)
+        b.ctx = None  # what a shutdown leaves
+        b.tabs.clear()
+        await asyncio.wait({opening})
+        await asyncio.gather(*b.tasks)
+        assert not b.tabs and page.close.await_count == (not registered)
+        assert isinstance(opening.exception(), BrowserConflictError) == (not registered)
+        return registered
+
+    registered = [asyncio.run(with_mouse(run(ticks))) for ticks in range(12)]
+    assert not registered[0] and registered[-1]
+
+
+@pytest.mark.parametrize("hangs", ["opening", "opening, relaunched", "closing"])
+def test_a_cancelled_new_tab_on_a_hung_browser_ends_within_the_limit(monkeypatch, hangs):
+    monkeypatch.setattr(browser_module, "NEW_PAGE_S", 0.05)
+
+    async def run():
+        page, started = new_page_fake(), asyncio.Event()
+        page.close = lambda: asyncio.Event().wait()
+
+        async def new_page():
+            started.set()
+            if hangs != "closing":
+                await asyncio.Event().wait()
+            return page
+
+        b = opening_browser(monkeypatch, new_page)
+        opening = asyncio.create_task(b.new_tab("s"))
+        await started.wait()
+        opening.cancel()
+        await asyncio.wait({opening})
+        if hangs == "opening, relaunched":
+            b.ctx = object()
+        assert b.tasks and not b.dead
+        await until(lambda: not b.tasks)
+        assert opening.cancelled() and b.dead == (hangs == "opening")
+
+    asyncio.run(run())
+
+
 @pytest.mark.parametrize("taken", [True, False])
 def test_an_agents_drag_is_unpaced_only_while_a_person_has_a_tab(monkeypatch, taken):
     async def run():
@@ -300,23 +431,39 @@ def test_an_agents_drag_is_unpaced_only_while_a_person_has_a_tab(monkeypatch, ta
     asyncio.run(run())
 
 
-def test_element_actions_wait_for_the_mouse(monkeypatch):
+@pytest.mark.parametrize(
+    "tool, args, action",
+    [
+        ("fill_form", ({"1": "x"}, None), "fill"),
+        ("select_option", (1, ["x"], None), "select_option"),
+        ("click", (1, None), "click"),
+        ("hover", (1, None), "hover"),
+        ("download", (None, None, 1), "click"),
+    ],
+)
+def test_element_actions_wait_for_the_mouse(monkeypatch, tool, args, action):
     async def run():
         b, person = taken_tab(monkeypatch)
         monkeypatch.setattr(web, "browser", b)
         monkeypatch.setattr(web, "head", AsyncMock(return_value="tab: t2"))
+        monkeypatch.setattr(web, "after_action", AsyncMock(return_value=["done"]))
+        monkeypatch.setattr(web, "file_result", AsyncMock(return_value=["done"]))
+        b.new_downloads = AsyncMock()
         field = AsyncMock()
+        field.bounding_box.return_value = None  # no box: Playwright's own click and hover
         field.evaluate.return_value = ["INPUT", "text"]
         monkeypatch.setattr(web, "element", AsyncMock(return_value=field))
-        b.tabs["t2"] = Tab("t2", "s", Page("agent"))
+        page = Page("agent")
+        page.evaluate = AsyncMock()
+        b.tabs["t2"] = Tab("t2", "s", page)
         await person.page.mouse.down()
-        filling = asyncio.create_task(web.fill_form({"1": "x"}, None, tab="t2"))
+        acting = asyncio.create_task(getattr(web, tool)(*args, tab="t2"))
         await until(lambda: field.scroll_into_view_if_needed.await_count)
         await asyncio.sleep(0.02)
-        field.fill.assert_not_awaited()
+        getattr(field, action).assert_not_awaited()
         await person.page.mouse.up()
-        await filling
-        field.fill.assert_awaited_once()
+        await acting
+        getattr(field, action).assert_awaited_once()
 
     asyncio.run(run())
 
@@ -360,6 +507,61 @@ def test_a_takeover_waiting_for_the_mouse_leaves_the_tab_free_and_checks_it_agai
         with pytest.raises(BrowserConflictError):
             await start
         tab.page.bring_to_front.assert_not_awaited()
+
+    asyncio.run(run())
+
+
+def take_over(tab):
+    return web.dashboard_takeover(SimpleNamespace(path_params={"tab": tab.id}))
+
+
+@pytest.mark.parametrize("error", [None, PlaywrightError("not raised")])
+def test_a_window_that_cannot_be_raised_leaves_the_takeover_standing(monkeypatch, error):
+    monkeypatch.setattr(pointer_module, "TURN_S", 0.1)
+
+    async def run():
+        b, tab = taken_tab(monkeypatch)
+        monkeypatch.setattr(web, "browser", b)
+        b.release_takeover(tab)
+        raising, fail = asyncio.Event(), asyncio.Event()
+
+        async def bring_to_front():
+            raising.set()
+            await fail.wait()
+            raise error
+
+        tab.page.bring_to_front = bring_to_front
+        first = asyncio.create_task(take_over(tab))
+        await raising.wait()
+        second = await take_over(tab)
+        async with viewer(tab) as ws:
+            if error:
+                fail.set()
+            answer = await first  # without an error to raise: at the end of its turn
+            assert answer.status_code == 200 and answer.body == second.body
+            ws.send("move", 5, 5)
+            await until(lambda: tab.page.calls("move"))
+            assert b.taken(tab) and ws.closed_with is None
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("change", ["replaced", "dead"])
+def test_a_takeover_checks_its_lease_again_after_the_raise(monkeypatch, change):
+    async def run():
+        b, tab = taken_tab(monkeypatch)
+        monkeypatch.setattr(web, "browser", b)
+        b.release_takeover(tab)
+
+        async def bring_to_front():
+            if change == "dead":
+                b.dead = True
+            else:
+                tab.live_key = "replacement"
+
+        tab.page.bring_to_front = bring_to_front
+        assert (await take_over(tab)).status_code == 409
+        assert change == "dead" or (b.taken(tab) and tab.live_key == "replacement")
 
     asyncio.run(run())
 
@@ -562,17 +764,12 @@ def test_a_late_up_while_another_tab_holds_the_mouse_neither_moves_nor_waits(mon
 def test_a_viewer_that_leaves_in_a_chord_leaves_no_modifier_down(monkeypatch):
     async def run():
         _, tab = taken_tab(monkeypatch)
-        page, released = tab.page, []
-
-        async def key_up(key):
-            released.append(key)
-
-        page.keyboard._impl_obj.up = key_up
+        page = tab.page
         page.slow["press"] = asyncio.Event()
         async with viewer(tab) as ws:
             ws.send("key", "Control+a")
             await until(lambda: page.calls("press"))
-        assert released == ["Control"]
+        assert page.calls("up") == [("up", "Control")]
 
     asyncio.run(run())
 
@@ -580,20 +777,16 @@ def test_a_viewer_that_leaves_in_a_chord_leaves_no_modifier_down(monkeypatch):
 def test_refused_input_keeps_the_socket_and_the_keyboard_usable(monkeypatch):
     async def run():
         _, tab = taken_tab(monkeypatch)
-        page, released = tab.page, []
-
-        async def key_up(key):
-            released.append(key)
-
-        page.keyboard._impl_obj.up = key_up
+        page = tab.page
         async with viewer(tab) as ws:
             page.fail["press"] = PlaywrightError("Unknown key")
             ws.send("key", "Control+Shift+Nope")
-            await until(lambda: len(released) == 2)
+            await until(lambda: len(page.calls("up")) == 2)
             page.fail.clear()
             ws.send("key", "a")
             await until(lambda: ("press", "a") in page.calls("press"))
-            assert released == ["Control", "Shift"] and ws.closed_with is None
+            assert page.calls("up") == [("up", "Control"), ("up", "Shift")]
+            assert ws.closed_with is None
             page.closed, page.fail["press"] = True, PlaywrightError("closed")
             ws.send("key", "b")
             await until(lambda: ws.closed_with)
@@ -679,6 +872,21 @@ def test_a_message_on_a_replaced_lease_closes_without_the_pictures_help(monkeypa
     asyncio.run(run())
 
 
+def test_input_waiting_for_the_tab_does_not_run_on_a_replaced_lease(monkeypatch):
+    async def run():
+        _, tab = taken_tab(monkeypatch)
+        tab.page.screenshot = lambda **_: asyncio.Event().wait()  # no help from the pictures
+        async with viewer(tab) as ws:
+            async with tab.lock:
+                ws.send("key", "F8")
+                await until(lambda: tab.lock._waiters)
+                tab.live_key, tab.live_seen = "replacement", time.monotonic()
+            await until(lambda: ws.closed_with or tab.page.calls("press"))
+            assert ws.closed_with == 1008 and not tab.page.calls("press")
+
+    asyncio.run(run())
+
+
 def test_a_lease_replaced_during_the_handshake_shows_nothing(monkeypatch):
     async def run():
         _, tab = taken_tab(monkeypatch)
@@ -692,6 +900,28 @@ def test_a_lease_replaced_during_the_handshake_shows_nothing(monkeypatch):
         assert ws.closed_with == 1008 and not ws.sent
 
     asyncio.run(run())
+
+
+def test_every_crash_is_logged_next_to_a_disconnect_without_its_message(monkeypatch, caplog):
+    typed = "typed text"
+
+    async def broken_write():
+        raise TypeError(typed)
+
+    async def broken_show():
+        raise KeyError(typed)
+
+    async def run():
+        _, tab = taken_tab(monkeypatch)
+        control = Control(Socket(tab), tab)
+        control.read = AsyncMock(side_effect=WebSocketDisconnect(1000))
+        control.write, control.show = broken_write, broken_show
+        assert await control.run() is None
+
+    asyncio.run(run())
+    for part in ("TypeError", "in broken_write", "KeyError", "in broken_show"):
+        assert part in caplog.text
+    assert typed not in caplog.text
 
 
 def test_a_failed_picture_is_tried_again(monkeypatch):
@@ -774,8 +1004,7 @@ def client(monkeypatch, tmp_path):
         yield c, tab
 
 
-@pytest.mark.parametrize("event", [["ping"], ["ack"], ["key", "F8"]])
-def test_pictures_and_input_are_bound_to_the_lease(client, event):
+def test_release_closes_the_viewers_socket(client):
     c, tab = client
     with c.websocket_connect(WS + "/live/t1/control?k=secret-key") as ws:
         assert ws.receive_bytes() == b"picture"
@@ -783,13 +1012,9 @@ def test_pictures_and_input_are_bound_to_the_lease(client, event):
         while not tab.page.calls("press"):
             time.sleep(0.01)
         assert c.post("/live/t1/release?k=secret-key").status_code == 204
-        tab.takeover, tab.live_key, tab.live_seen = True, "replacement", time.monotonic()
-        seen = tab.live_seen
-        ws.send_json(event)
         with pytest.raises(WebSocketDisconnect) as refused:
             ws.receive_bytes()
-        assert refused.value.code == 1008 and tab.live_seen == seen
-        assert tab.page.calls("press") == [("press", "F8")]
+        assert refused.value.code == 1008
 
 
 @pytest.mark.parametrize(

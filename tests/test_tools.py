@@ -641,10 +641,16 @@ def test_history_navigation_clears_refs_and_observes_cooldown(monkeypatch, tool_
     assert getattr(page, method).await_count == 1
 
 
-def test_a_call_that_never_finishes_fails_and_frees_its_tab(monkeypatch):
-    """No tool call outlives CALL_MAX_S; the tab's lock is released."""
-    monkeypatch.setattr(app, "CALL_MAX_S", 0.1)
-    page = SimpleNamespace(wait_for_selector=lambda *_, **__: asyncio.Event().wait())
+@pytest.mark.parametrize(
+    "limit, work",
+    [(0.1, lambda *_, **__: asyncio.Event().wait()), (60, AsyncMock(side_effect=TimeoutError))],
+)
+def test_a_call_that_never_finishes_fails_and_frees_its_tab(monkeypatch, limit, work):
+    """No tool call outlives CALL_MAX_S; the tab's lock is released. A shorter limit inside the
+    call is reported with its own time.
+    """
+    monkeypatch.setattr(app, "CALL_MAX_S", limit)
+    page = SimpleNamespace(wait_for_selector=work)
     t = tab(page)
     b = Browser()
     b._ensure = AsyncMock()
@@ -653,7 +659,7 @@ def test_a_call_that_never_finishes_fails_and_frees_its_tab(monkeypatch):
     with pytest.raises(
         ToolError,
         match=(
-            r"^wait_for did not finish in 0\.1 s; the page or browser is not responding\. "
+            r"^wait_for did not finish in 0\.\d s; the page or browser is not responding\. "
             r"Actions were not replayed\.$"
         ),
     ):

@@ -402,8 +402,9 @@ def tool(*, annotations: ToolAnnotations, name: str | None = None) -> Callable:
                 ok = True
                 return result
             except TimeoutError as e:
-                error = (
-                    f"{tool_name} did not finish in {CALL_MAX_S} s; the page or browser is not "
+                error = (  # CALL_MAX_S, or the mouse's shorter limit
+                    f"{tool_name} did not finish in {time.monotonic() - started:.1f} s; "
+                    "the page or browser is not "
                     "responding. Actions were not replayed."
                 )
                 raise ToolError(error) from e

@@ -16,7 +16,7 @@ const full = document.querySelector('#fullscreen');
 const url = new URL(location.href);
 url.hash = ''; url.pathname += '/control'; url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const ws = new WebSocket(url);
-let start, lastClick, waiting, frame = 0;
+let start, lastClick, waiting, frame = 0, ended = 'Disconnected';
 const send = event => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(event)); };
 function flush() {
   cancelAnimationFrame(frame); frame = 0;
@@ -46,7 +46,7 @@ let drawn = Promise.resolve();  // one after the other: a picture decoded late m
 ws.onmessage = ({data}) => { drawn = drawn.then(() => draw(data)); };
 ws.onclose = () => {
   bar.hidden = false; img.getContext('2d').clearRect(0,0,img.width,img.height);
-  status.textContent = 'Disconnected';
+  status.textContent = ended;
 };
 function point(e) {
   const r = img.getBoundingClientRect();
@@ -106,6 +106,6 @@ document.addEventListener('fullscreenchange', () => {
 release.onclick = async () => {
   release.disabled = true;
   const r = await fetch(location.pathname+'/release'+location.search,{method:'POST'});
-  ws.close(); status.textContent = r.ok ? 'Released' : 'Lease expired';
+  status.textContent = ended = r.ok ? 'Released' : 'Lease expired'; ws.close();
 };
 </script></html>

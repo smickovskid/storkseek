@@ -1205,19 +1205,46 @@ class Browser:
             await self._check_admission(evicted)
             if ctx is None or self.ctx is not ctx or self.dead or self.closing:
                 raise BrowserConflictError("Browser retired during admission; new tab not opened.")
+
+            opening: asyncio.Task[Page] | None = None
+
+            async def opened() -> Page:  # new_page() is only created once the mouse is free
+                nonlocal opening
+                opening = asyncio.create_task(asyncio.wait_for(ctx.new_page(), NEW_PAGE_S))
+                return await asyncio.shield(opening)
+
             try:
                 # timed inside its turn: waiting for a drag to end is not a hung browser
-                page = await pointer.start(asyncio.wait_for(ctx.new_page(), NEW_PAGE_S), 2)
+                page = await pointer.start(opened(), 2)
+                if self.ctx is not ctx or self.dead or self.closing:
+                    raise BrowserConflictError("Browser closed meanwhile; new tab not opened.")
+            except (asyncio.CancelledError, BrowserConflictError):
+                if opening:  # the browser opens it all the same, and no caller gets it
+                    self.spawn(self._close_unclaimed(ctx, opening))
+                raise
             except TimeoutError:
-                self.dead = True
-                self.last_reason = (
-                    f"browser did not open a page in {NEW_PAGE_S} s; relaunching on the next call"
-                )
-                self.outcomes.record("", "browser_unresponsive")
-                raise BrowserConflictError(self.last_reason) from None
+                raise BrowserConflictError(self._unresponsive(ctx)) from None
             tab = self._register(page, session, goal)
             TOOL_TAB.set(tab.id)
             return tab
+
+    def _unresponsive(self, ctx: BrowserContext) -> str:
+        """Mark the browser dead, unless it was replaced meanwhile; the reason."""
+        reason = f"browser did not open a page in {NEW_PAGE_S} s; relaunching on the next call"
+        if self.ctx is ctx and not self.dead:
+            self.dead, self.last_reason = True, reason
+            self.outcomes.record("", "browser_unresponsive")
+        return reason
+
+    async def _close_unclaimed(self, ctx: BrowserContext, opening: asyncio.Task[Page]) -> None:
+        """Close a page whose caller is gone, now or when it arrives."""
+        with suppress(Exception):  # the driver raises a bare Exception once its connection closed
+            try:
+                page = await opening
+            except TimeoutError:
+                self._unresponsive(ctx)
+            else:
+                await asyncio.wait_for(page.close(), NEW_PAGE_S)
 
     async def _check_admission(self, evicted: bool) -> None:
         level, numbers = self.admission_pressure()
@@ -1302,11 +1329,19 @@ class Browser:
                 tab.live_seen = time.monotonic()
                 key = tab.live_key
             if new:  # outside tab.lock: its turn may wait for the release of a drag on this tab
-                async with pointer.turn():
-                    leased = self.taken(tab) and tab.live_key == key
-                    if self.tabs.get(tab.id) is not tab or not leased:
-                        raise BrowserConflictError("Tab closed or released before the takeover.")
-                    await tab.page.bring_to_front()
+
+                def leased() -> bool:
+                    gone = self.dead or self.closing or self.tabs.get(tab.id) is not tab
+                    return not gone and self.taken(tab) and tab.live_key == key
+
+                try:
+                    async with pointer.turn():
+                        if leased():
+                            await tab.page.bring_to_front()
+                except (PlaywrightError, TimeoutError) as e:  # another viewer may already use it
+                    log.debug("window of %s not raised: %s", tab.id, type(e).__name__)
+                if not leased():
+                    raise BrowserConflictError("Tab closed or released before the takeover.")
         finally:
             self.inflight -= 1
 

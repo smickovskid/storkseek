@@ -3,6 +3,7 @@ cancel, a press in another, so a press owns the mouse until its release and ever
 """
 
 import asyncio
+import logging
 import time
 from collections.abc import AsyncIterator, Callable, Coroutine
 from contextlib import asynccontextmanager, suppress
@@ -12,6 +13,8 @@ from typing import Any
 
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import Mouse
+
+log = logging.getLogger("storkseek.pointer")
 
 STUCK_S = 10  # a hold unused this long is let go for the next waiter
 TURN_S = 10  # a hung page cannot keep the mouse longer
@@ -49,7 +52,7 @@ class Pointer:
             @wraps(RAW[name])
             async def method(mouse: Mouse, *args: float, **kwargs: object) -> None:
                 if special:
-                    await special(mouse, **kwargs)
+                    await special(mouse, *args, **kwargs)
                 elif hold := self._held(mouse):
                     hold.used = time.monotonic()
                     await RAW[name](mouse, *args, **kwargs)
@@ -114,6 +117,7 @@ class Pointer:
                     *(RAW["up"](mouse, **up) for up in ups), return_exceptions=True
                 )
         except TimeoutError:
+            log.debug("mouse release not answered in %s s", UP_S)
             return None
         return next((r for r in results if isinstance(r, PlaywrightError)), None)
 

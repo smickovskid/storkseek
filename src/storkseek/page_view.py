@@ -6,6 +6,7 @@ import json
 import logging
 import math
 import time
+import traceback
 from collections import deque
 from contextlib import suppress
 from pathlib import Path
@@ -16,7 +17,7 @@ from playwright.async_api import Keyboard, Mouse
 from starlette.requests import HTTPConnection
 from starlette.websockets import WebSocket, WebSocketDisconnect
 
-from .browser import FRAME, Tab, browser
+from .browser import FRAME, BrowserConflictError, Tab, browser
 from .pointer import UP_S, Hold, pointer
 
 log = logging.getLogger("storkseek.page_view")
@@ -87,6 +88,10 @@ class ClosedError(Exception):
         self.code = code
 
 
+# what may end a viewer's socket; any other exception of its tasks is a crash
+EXPECTED = (ClosedError, WebSocketDisconnect, BrowserConflictError, PlaywrightError, TimeoutError)
+
+
 class Control:
     """One viewer's socket on a taken tab: input goes in while pictures go out."""
 
@@ -121,18 +126,17 @@ class Control:
                     await pointer.let_go(self.hold.mouse)
                 self.ended.set()
         errors = [e for task in tasks if not task.cancelled() and (e := task.exception())]
+        for e in errors:
+            if not isinstance(e, EXPECTED):  # its message could quote the viewer's input
+                trace = "".join(traceback.format_tb(e.__traceback__))
+                log.error("takeover of %s crashed: %s\n%s", self.tab.id, type(e).__name__, trace)
         if any(isinstance(e, WebSocketDisconnect) for e in errors):
             return None
         if not errors:  # ended from outside: the tab was released
             return 1008
-        try:
-            raise errors[0]
-        except ClosedError as e:
-            return e.code
-        except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
-            return 1008  # BrowserConflictError is a ValueError
-        except (PlaywrightError, TimeoutError):
-            return 1011
+        if isinstance(errors[0], ClosedError):
+            return errors[0].code
+        return 1008 if isinstance(errors[0], BrowserConflictError) else 1011
 
     async def end(self) -> None:
         for task in self.tasks:
@@ -141,11 +145,14 @@ class Control:
 
     async def read(self) -> None:
         while True:
-            raw = await asyncio.wait_for(self.ws.receive_text(), 15)
-            if len(raw) > MAX_MESSAGE:
-                raise ClosedError(1009)
-            event = json.loads(raw)
-            known = isinstance(event, list) and valid(event)
+            try:
+                raw = await asyncio.wait_for(self.ws.receive_text(), 15)
+                if len(raw) > MAX_MESSAGE:
+                    raise ClosedError(1009)
+                event = json.loads(raw)
+                known = isinstance(event, list) and valid(event)
+            except (ValueError, KeyError, TypeError, OverflowError, RecursionError):
+                raise ClosedError(1008) from None  # not text, not JSON, or a number too large
             if not known or live_tab(self.ws) is not self.tab:
                 raise ClosedError(1008)
             if event[0] == "ack":
@@ -292,9 +299,10 @@ class Control:
                 continue
             try:
                 picture = await page.screenshot(type="jpeg", quality=75, scale="css", timeout=5000)
-            except (PlaywrightError, TimeoutError):
+            except (PlaywrightError, TimeoutError) as e:
                 if page.is_closed():
                     raise
+                log.debug("picture of %s skipped: %s", self.tab.id, type(e).__name__)
                 await asyncio.sleep(QUIET_S)
                 continue
             self.check()

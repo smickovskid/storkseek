@@ -19,6 +19,19 @@ curl -fsSL https://storkseek.com/install.sh | sh
 Or with Compose: save [`compose.yml`](compose.yml) and run `docker compose up -d` next to it. With no
 password set, the first start makes one: `docker compose logs storkseek | grep "login made"`.
 
+To stay on one [release](https://github.com/smickovskid/storkseek/releases) instead of
+`latest`, put its version in `.env` next to `compose.yml`:
+
+```sh
+STORKSEEK_VERSION=1.0.0
+```
+
+Verify that an image was built by this repository:
+
+```sh
+gh attestation verify oci://ghcr.io/smickovskid/storkseek-mcp:1.0.0 --repo smickovskid/storkseek
+```
+
 Settings (`PUBLIC_URL`, `DASH_USER`, `DASH_PASSWORD`, `ALLOWED_HOSTS`) and uninstalling:
 [storkseek.com/install](https://storkseek.com/install/).
 
@@ -33,7 +46,7 @@ The MCP endpoint is `http://localhost:8931/mcp` (streamable HTTP, OAuth login wi
 
 Any other client that speaks MCP streamable HTTP with OAuth works the same way.
 
-## Upgrading to 3.0
+## Upgrading from an older image
 
 For `back`, `forward` and `reload`, replace `old_name(tab)` → `page_navigation(tab, action=old_name)`.
 Update client prompts and tool allowlists before upgrading. The combined tool marks all three

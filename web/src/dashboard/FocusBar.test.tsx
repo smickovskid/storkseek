@@ -49,7 +49,7 @@ test("focus bar text: nothing, the tab, a closed tab reads as nothing", () => {
   dispose();
 });
 
-test("take over shows the VNC view and becomes Release; Open controls when someone else holds it", async () => {
+test("take over shows the control view and becomes Release; Open controls when someone else holds it", async () => {
   stubFetch();
   const { el, dispose } = mount(() => (
     <>

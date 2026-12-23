@@ -23,7 +23,6 @@ export default defineConfig({
       },
       "/logout": backend,
       "/assets/": backend,
-      "/novnc/": backend,
       "/live/": { ...backend, ws: true },
     },
   },

@@ -61,7 +61,7 @@ valid one hour, with SHA-256.
 - One fingerprint is kept across restarts; timezone and language follow your IP.
 - One navigation at a time per site; 429 and 503 start a cooldown that honours `Retry-After`.
 - Common challenges (Cloudflare, reCAPTCHA, hCaptcha, Incapsula) are detected and reported to the agent.
-  There is no CAPTCHA solver: the agent calls `live_view`, and a person solves it over VNC in the same tab.
+  There is no CAPTCHA solver: the agent calls `live_view`, and a person solves it in a live view of the same tab.
 - The browser runs on a virtual display in the container, so nothing opens on your desktop.
 
 ## Benchmark

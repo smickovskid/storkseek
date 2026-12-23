@@ -46,7 +46,7 @@ from mcp.server.transport_security import (
 from mcp_types import ToolAnnotations
 from playwright._impl._api_structures import SetCookieParam
 from playwright._impl._connection import Connection
-from playwright.async_api import ElementHandle, Frame, Page
+from playwright.async_api import ElementHandle, Frame, Mouse, Page
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import TimeoutError as PlaywrightTimeout
 from pydantic import Field
@@ -61,7 +61,7 @@ from starlette.responses import (
     Response,
     StreamingResponse,
 )
-from starlette.routing import Mount, Route, Router, WebSocketRoute
+from starlette.routing import Mount, WebSocketRoute
 from starlette.staticfiles import StaticFiles
 from starlette.types import ASGIApp, Receive, Scope, Send
 from starlette.websockets import WebSocketClose
@@ -83,10 +83,12 @@ from .browser import (
     vitals,
 )
 from .db import TIMED, db, now_ms, safe_args
-from .page_view import LIVE_HTML, live_socket, live_tab
+from .page_view import LIVE_HTML, end_controls, live_socket, live_tab
+from .pointer import pointer
 
 BODY_LIMIT = 4096  # forms and settings under SESSION_PATHS; the SDK caps its own routes
 NAV_ATTEMPTS = 3
+ELEMENT_MS = 5_000  # an element action keeps the browser's one mouse; it is scrolled to before
 
 log = logging.getLogger("storkseek")
 
@@ -672,7 +674,8 @@ async def human_click(t: Tab, el: ElementHandle) -> None:
     if p := await point(el):
         await t.page.mouse.click(*p)
     else:
-        await el.click(timeout=15_000)
+        async with pointer.turn():
+            await el.click(timeout=ELEMENT_MS)
 
 
 async def expected(el: ElementHandle, ref: int, expect: str | None) -> None:
@@ -1027,7 +1030,10 @@ async def page_navigation(
     method = {"back": "go_back", "forward": "go_forward", "reload": "reload"}[action]
     async with browser.use(tab) as t, browser.navigation(t.page.url):
         await t.clear_refs()
-        await getattr(t.page, method)(wait_until="domcontentloaded", timeout=60_000)
+        moved = getattr(t.page, method)(wait_until="domcontentloaded", timeout=60_000)
+        await (
+            pointer.start(moved, 0.5) if action == "reload" else moved
+        )  # reload raises the window
         return await head(t)
 
 
@@ -1136,14 +1142,15 @@ async def fill_form(fields: dict[str, str | bool], ctx: Context, *, tab: TabId) 
         for key, value in fields.items():
             el = await element(t, int(key))
             tag, kind = await el.evaluate("e => [e.tagName, (e.type || '').toLowerCase()]")
-            if tag == "SELECT":
-                await el.select_option(str(value))
-            elif kind in ("checkbox", "radio"):
-                await el.set_checked(
-                    value is True or str(value).lower() in ("true", "1", "yes", "on")
-                )
-            else:
-                await el.fill(str(value))
+            await el.scroll_into_view_if_needed(timeout=15_000)
+            async with pointer.turn():
+                if tag == "SELECT":
+                    await el.select_option(str(value), timeout=ELEMENT_MS)
+                elif kind in ("checkbox", "radio"):
+                    on = value is True or str(value).lower() in ("true", "1", "yes", "on")
+                    await el.set_checked(on, timeout=ELEMENT_MS)
+                else:
+                    await el.fill(str(value), timeout=ELEMENT_MS)
         return await head(t)
 
 
@@ -1165,7 +1172,10 @@ async def select_option(
     label. Use fill_form when updating several fields together.
     """
     async with browser.use(tab) as t, browser.navigation(t.page.url):
-        selected = await (await element(t, ref)).select_option(values)
+        el = await element(t, ref)
+        await el.scroll_into_view_if_needed(timeout=15_000)
+        async with pointer.turn():
+            selected = await el.select_option(values, timeout=ELEMENT_MS)
         return f"{await head(t)}\nselected: {selected}"
 
 
@@ -1179,7 +1189,8 @@ async def hover(ref: ElementRef, ctx: Context, *, tab: TabId) -> str:
         if p := await point(el):
             await t.page.mouse.move(*p)
         else:
-            await el.hover(timeout=15_000)
+            async with pointer.turn():
+                await el.hover(timeout=ELEMENT_MS)
         return await head(t)
 
 
@@ -1267,7 +1278,11 @@ async def mouse(
             await m.move(x, y)
             await m.down()
             try:
-                await m.move(to_x, to_y, steps=15)
+                if any(map(browser.taken, browser.tabs.values())):
+                    # a person waits for the mouse: skip the human pacing while the button is down
+                    await Mouse.move(m, to_x, to_y, steps=15)
+                else:
+                    await m.move(to_x, to_y, steps=15)
             finally:
                 await m.up()
         elif action == "right":
@@ -1322,7 +1337,10 @@ async def download(
         else:
             async with browser.navigation(t.page.url):
                 assert ref is not None
-                await (await element(t, ref)).click(timeout=15_000)
+                el = await element(t, ref)
+                await el.scroll_into_view_if_needed(timeout=15_000)
+                async with pointer.turn():
+                    await el.click(timeout=ELEMENT_MS)
         return await file_result(t, await browser.new_downloads(t, before, 15))
 
 
@@ -1632,20 +1650,6 @@ async def get_file(request: Request) -> Response:
     return FileResponse(path, filename=path.name)
 
 
-NOVNC = (
-    Path(__file__).resolve().parents[2] / "novnc"
-)  # noVNC core, unpacked into the image (Dockerfile)
-
-
-async def novnc(request: Request) -> Response:  # mounted at /novnc behind gzip in build_app
-    path = (NOVNC / request.path_params["path"]).resolve()
-    if not path.is_relative_to(NOVNC) or not path.is_file():
-        return Response("not found", status_code=404)
-    return FileResponse(
-        path, headers={"cache-control": "no-cache"}
-    )  # noVNC's EMBEDDING.md: revalidate on upgrade
-
-
 @mcp.custom_route("/live/{tab}", methods=["GET"])
 async def live_page(request: Request) -> Response:
     return (
@@ -1661,10 +1665,14 @@ async def live_release(request: Request) -> Response:
     t = live_tab(request)
     if not t:
         return Response("no such live view", status_code=404)
+    # first, as an input event of theirs can hold the tab while it waits for the mouse
+    await end_controls(t)
     try:
         async with browser.manual(t):
             if live_tab(request) is not t:
                 return Response("no such live view", status_code=404)
+            if pointer.hold:
+                await pointer.let_go(t.page.mouse)
             browser.release_takeover(t)
     except BrowserConflictError as e:
         return Response(str(e), status_code=409)
@@ -2458,9 +2466,6 @@ def build_app() -> Guard:
     # is HTML only
     app.router.routes.append(
         Mount("/assets", GZipMiddleware(StaticFiles(directory=WEB / "assets", check_dir=False)))
-    )
-    app.router.routes.append(
-        Mount("/novnc", GZipMiddleware(Router([Route("/{path:path}", novnc)])))
     )
     inner = app.router.lifespan_context
 

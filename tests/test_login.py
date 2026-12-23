@@ -3,6 +3,7 @@
 import asyncio
 import time
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 from starlette.testclient import TestClient
@@ -106,7 +107,8 @@ def test_body_cap(c):
 
 
 def test_control_websocket_refused_from_a_foreign_origin(c, monkeypatch):
-    tab = Tab("t1", "s", SimpleNamespace(url="https://a.test/"), live_key="k", takeover=True)
+    page = SimpleNamespace(url="https://a.test/", screenshot=AsyncMock(return_value=b"picture"))
+    tab = Tab("t1", "s", page, live_key="k", takeover=True)
     tab.live_seen = time.monotonic()
     monkeypatch.setattr(web.browser, "tabs", {"t1": tab})
     url = "ws://127.0.0.1:8931/live/t1/control?k=k"

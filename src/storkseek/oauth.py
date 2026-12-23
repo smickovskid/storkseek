@@ -47,6 +47,7 @@ def _h(token: str) -> str:
 class Provider(OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken, AccessToken]):
     def __init__(self, path: Path = PATH) -> None:
         self.path = path
+        self.mcp_token = ""  # hash of MCP_TOKEN; never saved
         self.pending: dict[
             str, tuple[str, AuthorizationParams, float]
         ] = {}  # consent req id -> request
@@ -62,10 +63,11 @@ class Provider(OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken,
             "rotations": {},
         }
 
-    def load(self, password: str) -> None:
+    def load(self, password: str, mcp_token: str = "") -> None:
         """Read oauth.json; a changed DASH_PASSWORD drops every token (clients stay), like
         dashboard sessions.
         """
+        self.mcp_token = _h(mcp_token) if mcp_token else ""
         if self.path.is_file():
             self.state = json.loads(self.path.read_text())
         self.state.setdefault(
@@ -237,6 +239,14 @@ class Provider(OAuthAuthorizationServerProvider[AuthorizationCode, RefreshToken,
         return tokens
 
     async def load_access_token(self, token: str) -> AccessToken | None:
+        if self.mcp_token and secrets.compare_digest(_h(token), self.mcp_token):
+            return AccessToken(
+                token=token,
+                client_id="mcp-token",
+                scopes=[],
+                resource=RESOURCE,
+                subject="owner",
+            )
         now = time.time()
         expired = [h for h, e in self.state["access"].items() if e["expires_at"] < now]
         for h in expired:

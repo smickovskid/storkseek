@@ -36,7 +36,7 @@ Verify that an image was built by this repository:
 gh attestation verify oci://ghcr.io/smickovskid/storkseek-mcp:1.0.0 --repo smickovskid/storkseek
 ```
 
-Settings (`PUBLIC_URL`, `DASH_USER`, `DASH_PASSWORD`, `ALLOWED_HOSTS`, `STORKSEEK_VERSION`) and uninstalling:
+Settings (`PUBLIC_URL`, `DASH_USER`, `DASH_PASSWORD`, `MCP_TOKEN`, `ALLOWED_HOSTS`, `STORKSEEK_VERSION`) and uninstalling:
 [storkseek.com/install](https://storkseek.com/install/).
 
 ## Connect a client
@@ -49,6 +49,15 @@ The MCP endpoint is `http://localhost:8931/mcp` (streamable HTTP, OAuth login wi
 - [OpenCode](https://storkseek.com/clients/opencode/): `opencode mcp add storkseek --url http://localhost:8931/mcp`, then `opencode mcp auth storkseek`.
 
 Any other client that speaks MCP streamable HTTP with OAuth works the same way.
+
+For a client that cannot do the OAuth login, set a token in `.env` next to `compose.yml`:
+
+```sh
+MCP_TOKEN=<output of openssl rand -hex 32>
+```
+
+Run `docker compose up -d`, then have the client send the header `Authorization: Bearer <token>`.
+The token gives full use of the browser: keep it secret, and use HTTPS when connecting from another machine.
 
 ## Upgrading from an image older than 1.0.0
 

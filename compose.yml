@@ -2,8 +2,9 @@
 # Compose pulls the published image (the build context is only read when building). From a checkout,
 # docker compose up -d --build builds this source instead. Nothing to set locally. Behind your own
 # HTTPS proxy: in .env, PUBLIC_URL=https://your.domain, the proxy forwarding to port 8931.
-# Optional .env (never commit it): PUBLIC_URL, DASH_USER, DASH_PASSWORD, ALLOWED_HOSTS, STORKSEEK_VERSION.
-# With no DASH_PASSWORD, the first start makes one: docker compose logs storkseek | grep "login made".
+# Optional .env (never commit it): PUBLIC_URL, DASH_USER, DASH_PASSWORD, MCP_TOKEN, ALLOWED_HOSTS,
+# STORKSEEK_VERSION. With no DASH_PASSWORD, the first start makes one:
+# docker compose logs storkseek | grep "login made".
 services:
   storkseek:
     build: .

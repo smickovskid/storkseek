@@ -204,6 +204,14 @@ MCP_HEADERS = {"accept": "application/json, text/event-stream", "content-type": 
 
 
 @pytest.fixture
+def mcp_token(request, monkeypatch):
+    """Name it before `c`, which builds the app."""
+    monkeypatch.setenv("MCP_TOKEN", request.param)
+    monkeypatch.setattr(web, "MCP_TOKEN", request.param)
+    return request.param
+
+
+@pytest.fixture
 def c(monkeypatch, tmp_path):
     monkeypatch.setattr(web.files, "FILES", tmp_path)
     monkeypatch.setattr(web, "DASH_USER", "u")
@@ -361,6 +369,23 @@ def test_token_and_mcp(c):
         == 200
     )
     assert mcp_init(c, new["access_token"]).status_code == 401
+
+
+@pytest.mark.parametrize("mcp_token", ["secret-token"], indirect=True)
+def test_mcp_token(mcp_token, c):
+    assert mcp_init(c, mcp_token).status_code == 200
+    assert mcp_init(c, "wrong").status_code == 401
+    assert c.post("/mcp", json=INIT, headers=MCP_HEADERS).status_code == 401
+    _, tok = get_tokens(c)
+    assert mcp_init(c, tok["access_token"]).status_code == 200
+    assert mcp_token not in oauth.provider.path.read_text()
+    assert "MCP_TOKEN" not in web.os.environ
+
+
+@pytest.mark.parametrize("mcp_token", [""], indirect=True)
+def test_no_mcp_token_set(mcp_token, c):
+    assert mcp_init(c, mcp_token).status_code == 401
+    assert mcp_init(c, "x").status_code == 401
 
 
 def test_wrong_pkce_verifier(c):

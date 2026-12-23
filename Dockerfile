@@ -30,12 +30,14 @@ USER app
 # are never read. Removed in this RUN, or the layer still holds them.
 ARG CAMOUFOX=0.5.10b2
 RUN --mount=from=ghcr.io/astral-sh/uv:0.13.5,source=/uv,target=/bin/uv \
-    UV_PYTHON_DOWNLOADS=never uv run --no-build --no-project --with "camoufox[geoip]==$CAMOUFOX" python -m camoufox fetch \
+    UV_PYTHON_DOWNLOADS=never uv run --no-build --no-project \
+    --with "camoufox[geoip]==$CAMOUFOX" python -m camoufox fetch \
  && for g in M MW W; do rm -rf /home/app/.cache/camoufox/browsers/official/*/fonts/$g; done
 # uv is mounted for this step only and keeps no cache (UV_NO_CACHE); the venv needs no pip
 COPY --chown=app:app pyproject.toml uv.lock /app/
 RUN --mount=from=ghcr.io/astral-sh/uv:0.13.5,source=/uv,target=/bin/uv \
-    python -m venv --without-pip /home/app/venv && cd /app && uv sync --frozen --no-build --no-dev --active --no-install-project \
+    python -m venv --without-pip /home/app/venv \
+ && cd /app && uv sync --frozen --no-build --no-dev --active --no-install-project \
  && test "$(python -c 'import importlib.metadata as m; print(m.version("camoufox"))')" = "$CAMOUFOX" \
  && python -m camoufox version
 COPY --chown=app:app src /app/src

@@ -122,8 +122,7 @@ test("full screen during a takeover keeps the takeover; the button and Escape bo
   canvas.tabIndex = 0;
   el.append(canvas);
   Object.defineProperty(iframe, "contentDocument", { value: { querySelector: () => canvas } });
-  const typingReachesThePage = () =>
-    vi.waitFor(() => expect(document.activeElement === canvas).toBe(true));
+  const typingReachesThePage = () => vi.waitFor(() => expect(document.activeElement).toBe(canvas));
   const sent = [...fetches];
   required(byLabel(el, "Full screen")).click();
   await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());

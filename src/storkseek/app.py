@@ -795,10 +795,10 @@ async def open_url(t: Tab, url: str) -> str | list:
     await t.clear_refs()
     before = len(t.downloads)
     warm = await browser.warm(t, url)
-    if warm.outcome == "challenge_elsewhere":
+    if warm.outcome == "challenge_elsewhere":  # named like every result: a new tab stays open
         return (
-            f"warmup: challenge preserved in tab {warm.challenge_tab}; requested_target: {url}. "
-            "Resolve there, then browse this target deliberately."
+            f"tab: {t.id}\nwarmup: challenge preserved in tab {warm.challenge_tab}; "
+            f"requested_target: {url}. Resolve there, then browse this target deliberately."
         )
     if warm.outcome == "challenge":
         return await page_text(t, 0, LIMIT)
@@ -847,7 +847,8 @@ def close_if_failed(tab_id: str | None) -> Iterator[None]:
     except BaseException as e:
         if tab_id and (t := browser.tabs.get(tab_id)):
             why = "was cancelled" if isinstance(e, asyncio.CancelledError) else "failed"
-            browser.spawn(browser.close_tab(t, f"closed: the call that opened it {why}"))
+            reason = getattr(e, "close_reason", None) or f"closed: the call that opened it {why}"
+            browser.spawn(browser.close_tab(t, reason))
         raise
 
 
@@ -922,7 +923,38 @@ async def search(
     """
     if engine not in ENGINES:
         raise ValueError(f"engine must be one of {sorted(ENGINES)}")
-    return await navigate(ENGINES[engine] + quote(query), ctx, goal, tab)
+    tab_id = tab or await open_tab(ctx, goal)
+    with close_if_failed(None if tab else tab_id):
+        async with browser.use(tab_id) as t:
+            claim_goal(t, goal)
+            try:
+                return await open_url(t, ENGINES[engine] + quote(query))
+            except ValueError as e:
+                if not (why := refused(e)):
+                    raise
+            # The engine refused (rate limit or cooldown): one try on an independent index, in
+            # the same tab. Google, or Bing when Google refused (duckduckgo results come largely
+            # from Bing). The refusing host is not retried: RFC 6585 section 4, a 429 means "too
+            # many requests in a given amount of time", with Retry-After saying how long to wait.
+            other = "bing" if engine == "google" else "google"
+            try:
+                result = await open_url(t, ENGINES[other] + quote(query))
+            except Exception as e:  # any failure of the second engine (CancelledError passes)
+                second = refused(e) or str(e).rstrip(".") or type(e).__name__
+                msg = f"{engine}: {why}; {other}: {second}; no further fallback."
+                err = ValueError(msg)
+                err.close_reason = f"closed: the call that opened it failed ({msg})"  # type: ignore[attr-defined]
+                raise err from e
+            line = f"engine: {other} ({engine}: {why}; fell back)"
+            return f"{line}\n{result}" if isinstance(result, str) else [line, *result]
+
+
+def refused(e: Exception) -> str | None:
+    """'HTTP 429', 'HTTP 503' or 'cooldown' when the host refused the navigation; else None."""
+    if isinstance(e, BrowserConflictError) and str(e).startswith("Host cooldown on "):
+        return "cooldown"
+    m = re.match(r"HTTP (429|503);", str(e))
+    return f"HTTP {m.group(1)}" if m else None
 
 
 @tool(annotations=READ)

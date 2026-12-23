@@ -14,6 +14,7 @@ import pytest
 from camoufox.pkgman import launch_path
 from mcp.server.mcpserver.exceptions import ToolError
 from playwright.async_api import Error as PlaywrightError
+from playwright.async_api import TimeoutError as PlaywrightTimeout
 from playwright.async_api import async_playwright
 
 from storkseek import app, detect, files
@@ -757,6 +758,149 @@ def test_a_failed_call_closes_the_tab_it_opened(monkeypatch, tool):
     assert t.id not in b.tabs
     assert b.lost[t.id][0] == "closed: the call that opened it failed"
     page.close.assert_awaited_once()
+
+
+RATE_LIMITED = "HTTP {}; Retry-After: absent (local 5s backoff); no automatic retry."
+
+
+@pytest.mark.parametrize(
+    "engine, refusal, fallback, why",
+    [
+        ("brave", ValueError(RATE_LIMITED.format(429)), "google", "HTTP 429"),
+        ("brave", ValueError(RATE_LIMITED.format(503)), "google", "HTTP 503"),
+        ("google", ValueError(RATE_LIMITED.format(429)), "bing", "HTTP 429"),
+        (
+            "brave",
+            app.BrowserConflictError(
+                "Host cooldown on https://search.brave.com: 4.0 s left; action not attempted."
+            ),
+            "google",
+            "cooldown",
+        ),
+    ],
+)
+def test_a_refused_search_falls_back_to_another_engine_in_the_same_tab(
+    monkeypatch, engine, refusal, fallback, why
+):
+    page = SimpleNamespace(url="about:blank", close=AsyncMock())
+    t = tab(page)
+    t.goal = "a goal of words"
+    b = Browser()
+    b._ensure = AsyncMock()
+    b.tabs[t.id] = t
+    monkeypatch.setattr(app, "browser", b)
+    calls = []
+
+    async def open_url(tab_, url):
+        calls.append((tab_, url))
+        if url.startswith(app.ENGINES[engine]):
+            raise refusal
+        return f"tab: {tab_.id}\nurl: {url}"
+
+    monkeypatch.setattr(app, "open_url", open_url)
+    out = asyncio.run(app.search("rate limits", CTX, engine=engine, tab=t.id))
+    assert out.splitlines()[0] == f"engine: {fallback} ({engine}: {why}; fell back)"
+    assert out.splitlines()[1] == f"tab: {t.id}"
+    assert [u for _, u in calls] == [
+        app.ENGINES[engine] + "rate%20limits",
+        app.ENGINES[fallback] + "rate%20limits",
+    ]
+    assert all(x is t for x, _ in calls)  # the same tab, no new one
+    assert b.tabs == {t.id: t}
+
+
+def test_a_search_failing_otherwise_does_not_fall_back(monkeypatch):
+    page = SimpleNamespace(url="about:blank", close=AsyncMock())
+    t = tab(page)
+    t.goal = "a goal of words"
+    b = Browser()
+    b._ensure = AsyncMock()
+    b.tabs[t.id] = t
+    monkeypatch.setattr(app, "browser", b)
+    calls = []
+
+    async def open_url(tab_, url):
+        calls.append(url)
+        raise ValueError("navigation timeout")
+
+    monkeypatch.setattr(app, "open_url", open_url)
+    with pytest.raises(ToolError, match=r"^navigation timeout$"):
+        asyncio.run(app.search("q", CTX, engine="brave", tab=t.id))
+    assert len(calls) == 1
+
+
+@pytest.mark.parametrize(
+    "second, why",
+    [
+        (ValueError(RATE_LIMITED.format(503)), "HTTP 503"),
+        (
+            PlaywrightTimeout("Page.goto: Timeout 60000ms exceeded."),
+            "Page.goto: Timeout 60000ms exceeded",
+        ),
+        (TimeoutError(), "TimeoutError"),  # no message: its type names it
+    ],
+)
+def test_a_search_refused_by_both_engines_names_both_and_closes_its_tab(monkeypatch, second, why):
+    page = SimpleNamespace(url="about:blank", close=AsyncMock())
+    t = tab(page)
+    t.goal = "a goal of words"
+    b = Browser()
+    b._ensure = AsyncMock()
+    monkeypatch.setattr(app, "browser", b)
+
+    async def open_tab(ctx, goal):
+        b.tabs[t.id] = t
+        return t.id
+
+    async def open_url(tab_, url):
+        raise second if "google" in url else ValueError(RATE_LIMITED.format(429))
+
+    monkeypatch.setattr(app, "open_tab", open_tab)
+    monkeypatch.setattr(app, "open_url", open_url)
+    msg = f"brave: HTTP 429; google: {why}; no further fallback."
+
+    async def run():
+        with pytest.raises(ToolError) as raised:
+            await app.search("q", CTX, "a goal of words", engine="brave")
+        assert str(raised.value) == msg
+        await asyncio.gather(*b.tasks)
+
+    asyncio.run(run())
+    assert t.id not in b.tabs
+    assert b.lost[t.id][0] == f"closed: the call that opened it failed ({msg})"
+    page.close.assert_awaited_once()
+
+
+def test_a_fallback_held_by_a_challenge_elsewhere_names_its_open_tab(monkeypatch):
+    """Brave 429, then Google's warm-up finds a challenge held in another tab: the result must
+    name the tab this call opened, which stays open, or the caller can never close it."""
+    page = SimpleNamespace(url="about:blank", close=AsyncMock())
+    t = tab(page)
+    b = Browser()
+    b._ensure = AsyncMock()
+    monkeypatch.setattr(app, "browser", b)
+
+    async def open_tab(ctx, goal):
+        b.tabs[t.id] = t
+        return t.id
+
+    async def warm(tab_, url):
+        if "google" in url:
+            return WarmResult("challenge_elsewhere", challenge_tab="t2")
+        return WarmResult("skipped")
+
+    async def goto(tab_, url, referer=None):
+        raise ValueError(RATE_LIMITED.format(429))
+
+    monkeypatch.setattr(app, "open_tab", open_tab)
+    monkeypatch.setattr(b, "warm", warm)
+    monkeypatch.setattr(b, "goto", goto)
+    out = asyncio.run(app.search("q", CTX, "a goal of words", engine="brave"))
+    lines = out.splitlines()
+    assert lines[0] == "engine: google (brave: HTTP 429; fell back)"
+    assert lines[1] == f"tab: {t.id}"
+    assert lines[2].startswith("warmup: challenge preserved in tab t2;")
+    assert b.tabs == {t.id: t}
 
 
 def test_a_failed_call_on_a_given_tab_keeps_it(monkeypatch):

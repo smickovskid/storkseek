@@ -79,6 +79,14 @@ def test_pin_drops_gpu_and_locale_keys(profile, monkeypatch, caplog):
     )
 
 
+def test_a_linux_pin_without_a_user_agent_is_kept(profile, monkeypatch):
+    pinned = {"navigator.platform": "Linux x86_64", "fonts": ["DejaVu Sans"]}
+    (profile / "fingerprint.json").write_text(json.dumps(pinned))
+    monkeypatch.setattr(module, "installed_verstr", lambda: "158.0-beta.1")
+    assert module.stable_config() == (pinned, {"mode": "xvfb"}, "")
+    assert json.loads((profile / "fingerprint.json").read_text()) == pinned
+
+
 def test_windows_pin_is_redrawn_as_linux(profile, monkeypatch, caplog):
     """A legacy Windows fingerprint is regenerated for the Linux host."""
     win = {

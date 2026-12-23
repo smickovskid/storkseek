@@ -4,10 +4,10 @@ import asyncio
 import json
 import os
 import time
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, suppress
 from types import SimpleNamespace
 from typing import ClassVar
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock, call
 from urllib.parse import urlparse
 
 import pytest
@@ -18,7 +18,7 @@ from playwright.async_api import TimeoutError as PlaywrightTimeout
 from playwright.async_api import async_playwright
 
 from storkseek import app, detect, files
-from storkseek.browser import Browser, Tab, WarmResult
+from storkseek.browser import TOOL_CALL, TOOL_TAB, Browser, Tab, WarmResult
 
 GONE = (
     "JSHandle.get_properties: Execution context was destroyed, most likely because of a navigation"
@@ -266,6 +266,49 @@ def test_mouse_rejects_points_outside_the_viewport(monkeypatch):
     assert m.click.await_args.args == (10, 20) and m.click.await_args.kwargs == {"button": "right"}
     asyncio.run(app.mouse(10, 20, CTX, action="drag", to_x=90, to_y=20, tab="t1"))
     assert m.down.await_count == m.up.await_count == 1 and m.move.await_args.kwargs == {"steps": 15}
+
+
+def mouse_on_tab(monkeypatch):
+    done = []  # an entry only once the call is awaited; mock_calls lists it without
+
+    def recorded(name):
+        async def run(*args, **kw):
+            done.append(getattr(call, name)(*args, **kw))
+
+        return AsyncMock(side_effect=run)
+
+    m = SimpleNamespace(**{name: recorded(name) for name in ("move", "down", "up", "click")})
+    page = SimpleNamespace(
+        url="https://e.com/", evaluate=AsyncMock(return_value=[100, 50]), mouse=m
+    )
+    on_tab(monkeypatch, tab(page))
+    monkeypatch.setattr(app, "after_action", AsyncMock(return_value=["done"]))
+    return m, done
+
+
+def test_mouse_click_and_double_click(monkeypatch):
+    _, done = mouse_on_tab(monkeypatch)
+    asyncio.run(app.mouse(10, 20, CTX, tab="t1"))
+    asyncio.run(app.mouse(30, 40, CTX, action="double", tab="t1"))
+    assert done == [call.click(10, 20), call.click(30, 40, click_count=2)]
+
+
+def test_a_paced_drag_presses_at_its_start_and_ends_at_its_target(monkeypatch):
+    _, done = mouse_on_tab(monkeypatch)
+    asyncio.run(app.mouse(10, 20, CTX, action="drag", to_x=90, to_y=30, tab="t1"))
+    assert done == [call.move(10, 20), call.down(), call.move(90, 30, steps=15), call.up()]
+
+
+def test_a_drag_that_fails_lets_the_button_up(monkeypatch):
+    m, _ = mouse_on_tab(monkeypatch)
+    m.move.side_effect = [None, PlaywrightError("move failed")]
+
+    async def run():
+        with pytest.raises(ToolError, match=r"^move failed$"):
+            await app.mouse(10, 20, CTX, action="drag", to_x=90, to_y=30, tab="t1")
+
+    asyncio.run(run())
+    m.up.assert_awaited_once_with()
 
 
 class Request:  # hashable, as Browser.pending keys requests
@@ -666,6 +709,89 @@ def test_a_call_that_never_finishes_fails_and_frees_its_tab(monkeypatch, limit, 
     ):
         asyncio.run(app.wait_for(CTX, selector="#never", tab="t1"))
     assert not t.lock.locked() and b.inflight == 0
+
+
+def keyboard_tab(monkeypatch, error=None):
+    """A real Browser with one tab whose keyboard answers, or fails with `error`."""
+    keyboard = SimpleNamespace(press=AsyncMock(side_effect=error))
+    t = tab(SimpleNamespace(url="https://e.com/", evaluate=AsyncMock(), keyboard=keyboard))
+    b = Browser()
+    b._ensure, b.film = AsyncMock(), Mock()
+    b.tabs[t.id] = t
+    monkeypatch.setattr(app, "browser", b)
+    monkeypatch.setattr(app, "head", AsyncMock(return_value="tab: t1"))
+    return b, t
+
+
+@pytest.mark.parametrize("error", [None, PlaywrightError("refused")])
+def test_a_call_restores_the_callers_context_before_it_is_recorded(monkeypatch, error):
+    b, _ = keyboard_tab(monkeypatch, error)
+    seen, oks = [], []
+
+    def look(*_):
+        seen.append((TOOL_TAB.get(), TOOL_CALL.get(), app.CALL_DEADLINE.get()))
+
+    def action(_session, _client, _tool, _tab, _kwargs, ok, *_):
+        oks.append(ok)
+        look()
+
+    monkeypatch.setattr(app.db, "action", action)
+    b.film = look
+    callers = ("t9", {"tool": "outer"}, 12.5)
+
+    async def run():
+        for var, value in zip((TOOL_TAB, TOOL_CALL, app.CALL_DEADLINE), callers, strict=True):
+            var.set(value)
+        with suppress(ToolError):
+            await app.press("Enter", CTX, tab="t1")
+        look()
+
+    asyncio.run(run())
+    assert oks == [error is None]
+    assert seen == [callers] * 3  # the history row, the frame, after the call
+
+
+SLOW_PRESS = (
+    r"^press did not finish in \d+\.\d s; the page or browser is not responding\. "
+    r"Actions were not replayed\.$"
+)
+
+
+@pytest.mark.parametrize(
+    "error, told",
+    [
+        (PlaywrightError("Unknown key\nCall log:\n  - pressing"), r"^Unknown key\Z"),
+        (TimeoutError(), SLOW_PRESS),
+    ],
+)
+def test_a_failure_keeps_its_first_line_and_its_cause(monkeypatch, error, told):
+    keyboard_tab(monkeypatch, error)
+
+    async def run():
+        with pytest.raises(ToolError, match=told) as failed:
+            await app.press("Enter", CTX, tab="t1")
+        assert failed.value.__cause__ is error
+
+    asyncio.run(run())
+
+
+def test_only_page_changing_calls_leave_a_frame(monkeypatch):
+    b, t = keyboard_tab(monkeypatch)
+    monkeypatch.setattr(app, "page_text", AsyncMock(return_value="text"))
+    asyncio.run(app.snapshot(CTX, tab="t1"))
+    b.film.assert_not_called()
+    asyncio.run(app.press("Enter", CTX, tab="t1"))
+    b.film.assert_called_once_with(t, "press")
+
+
+def test_a_tab_keeps_its_first_agent_name(monkeypatch):
+    _, t = keyboard_tab(monkeypatch)
+    t.agent = "first"
+    params = SimpleNamespace(client_info=SimpleNamespace(name="second", version="1"))
+    session = SimpleNamespace(client_params=params)
+    ctx = SimpleNamespace(request_context=SimpleNamespace(request=None, session=session))
+    asyncio.run(app.press("Enter", ctx, tab="t1"))
+    assert t.agent == "first"
 
 
 @pytest.mark.parametrize("tool", ["browse", "search", "tab_new"])

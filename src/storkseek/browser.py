@@ -313,6 +313,21 @@ def draw(gpu: GpuDevice | None) -> dict:
     }
 
 
+def draw_identity() -> tuple[dict, dict, str]:
+    gpu, note = find_gpu()
+    if gpu:
+        try:
+            config, rendering = draw(gpu), {"mode": "gpu", "pci": gpu.pci_address, "gpu": str(gpu)}
+        except Exception as e:  # Xorg missing or unusable, or the card renders in software
+            first = str(e).splitlines()[0] if str(e) else ""
+            note = f"GPU {gpu.pci_address} unusable ({type(e).__name__}: {first})"
+            gpu = None
+            log.warning("%s; pinning an identity for Xvfb", note)
+    if not gpu:
+        config, rendering = draw(None), {"mode": "xvfb"}
+    return config, rendering, note
+
+
 def stable_config() -> tuple[dict, dict, str]:
     """The pinned fingerprint, how it renders ({"mode": "xvfb"} or {"mode": "gpu", "pci": ..}) and
     a note on how the first pin chose that. A new browser major rewrites only the UA's version
@@ -349,17 +364,7 @@ def stable_config() -> tuple[dict, dict, str]:
             )  # pinned before the rendering entry existed: today's identity
             return config, rendering, ""
         log.warning("pinned identity is %s, host is Linux: drawing a Linux identity", platform)
-    gpu, note = find_gpu()
-    if gpu:
-        try:
-            config, rendering = draw(gpu), {"mode": "gpu", "pci": gpu.pci_address, "gpu": str(gpu)}
-        except Exception as e:  # Xorg missing or unusable, or the card renders in software
-            first = str(e).splitlines()[0] if str(e) else ""
-            note = f"GPU {gpu.pci_address} unusable ({type(e).__name__}: {first})"
-            gpu = None
-            log.warning("%s; pinning an identity for Xvfb", note)
-    if not gpu:
-        config, rendering = draw(None), {"mode": "xvfb"}
+    config, rendering, note = draw_identity()
     _pin(config | {RENDERING: rendering})
     log.info(
         "pinned new fingerprint (%s): %s", rendering["mode"], config.get("navigator.userAgent")
@@ -1312,6 +1317,10 @@ class Browser:
     def taken(self, tab: Tab) -> bool:
         return tab.takeover and time.monotonic() - tab.live_seen < LIVE_GRACE
 
+    def _leased(self, tab: Tab, key: str) -> bool:
+        gone = self.dead or self.closing or self.tabs.get(tab.id) is not tab
+        return not gone and self.taken(tab) and tab.live_key == key
+
     async def start_takeover(self, tab: Tab) -> None:
         """Lease an existing tab after its running action; never launch a browser."""
         self.inflight += 1
@@ -1334,18 +1343,13 @@ class Browser:
                 tab.live_seen = time.monotonic()
                 key = tab.live_key
             if new:  # outside tab.lock: its turn may wait for the release of a drag on this tab
-
-                def leased() -> bool:
-                    gone = self.dead or self.closing or self.tabs.get(tab.id) is not tab
-                    return not gone and self.taken(tab) and tab.live_key == key
-
                 try:
                     async with pointer.turn():
-                        if leased():
+                        if self._leased(tab, key):
                             await tab.page.bring_to_front()
                 except (PlaywrightError, TimeoutError) as e:  # another viewer may already use it
                     log.debug("window of %s not raised: %s", tab.id, type(e).__name__)
-                if not leased():
+                if not self._leased(tab, key):
                     raise BrowserConflictError("Tab closed or released before the takeover.")
         finally:
             self.inflight -= 1
@@ -1660,6 +1664,37 @@ class Browser:
         except sqlite3.Error as e:
             return f"unknown ({e})"
 
+    async def _reclaim(self, sampled_ctx: BrowserContext | None, numbers: str, now: float) -> None:
+        idle = [t for t in self.tabs.values() if not t.lock.locked() and not self.taken(t)]
+        if idle:
+            tab = min(idle, key=lambda t: t.last_used)
+            log.warning(
+                "memory pressure: %s; closing idle tab %s (%s)", numbers, tab.id, tab.page.url
+            )
+            self.outcomes.record("", "retirement_memory_tab")
+            await self.close_tab(tab, f"closed under memory pressure: {numbers}")
+        elif self.tabs and (content := self.memory.get("content")):
+            # which tabs a process holds cannot be read from outside: kill the largest
+            victim, anon_kb = max(content, key=lambda c: c[1])
+            try:
+                os.kill(victim, signal.SIGKILL)
+            except ProcessLookupError:
+                return
+            self.minimized_at = (
+                now  # the next action waits MINIMIZE_SETTLE; its tabs report via _crashed
+            )
+            self.outcomes.record("", "retirement_memory_process")
+            log.warning(
+                "memory pressure: %s; every tab busy, killed content process %d (%d MB)",
+                numbers,
+                victim,
+                anon_kb >> 10,
+            )
+        elif not self.tabs:
+            async with self.lock:
+                if self.ctx is sampled_ctx and not self.tabs and not self.admission_lock.locked():
+                    await self._close(f"memory: {numbers} with no tab left", "memory")
+
     async def relieve(self) -> None:
         """Act on memory pressure whatever tools are in flight, before the kernel's OOM killer
         does: minimize memory (SIGRTMIN+1 to the parent), then close idle tabs least recently
@@ -1692,35 +1727,20 @@ class Browser:
             return
         if self.level != "hard" or now - self.minimized_at < MINIMIZE_SETTLE:
             return
-        idle = [t for t in self.tabs.values() if not t.lock.locked() and not self.taken(t)]
-        if idle:
-            tab = min(idle, key=lambda t: t.last_used)
-            log.warning(
-                "memory pressure: %s; closing idle tab %s (%s)", numbers, tab.id, tab.page.url
-            )
-            self.outcomes.record("", "retirement_memory_tab")
-            await self.close_tab(tab, f"closed under memory pressure: {numbers}")
-        elif self.tabs and (content := self.memory.get("content")):
-            # which tabs a process holds cannot be read from outside: kill the largest
-            victim, anon_kb = max(content, key=lambda c: c[1])
-            try:
-                os.kill(victim, signal.SIGKILL)
-            except ProcessLookupError:
+        await self._reclaim(sampled_ctx, numbers, now)
+
+    async def _retire(self, sampled_ctx: BrowserContext, now: float) -> None:
+        async with self.lock:
+            if self.ctx is not sampled_ctx or self.inflight or self.admission_lock.locked():
                 return
-            self.minimized_at = (
-                now  # the next action waits MINIMIZE_SETTLE; its tabs report via _crashed
-            )
-            self.outcomes.record("", "retirement_memory_process")
-            log.warning(
-                "memory pressure: %s; every tab busy, killed content process %d (%d MB)",
-                numbers,
-                victim,
-                anon_kb >> 10,
-            )
-        elif not self.tabs:
-            async with self.lock:
-                if self.ctx is sampled_ctx and not self.tabs and not self.admission_lock.locked():
-                    await self._close(f"memory: {numbers} with no tab left", "memory")
+            if self.dead:
+                await self._close("browser crashed or disconnected", "crash")
+            elif not self.tabs and now - self.empty_since > BROWSER_IDLE:
+                await self._close(f"no session tab for {BROWSER_IDLE} s", "idle")
+            elif now - self.launched > MAX_AGE and not any(
+                self.taken(t) for t in self.tabs.values()
+            ):
+                await self._close(f"browser older than {MAX_AGE} s", "age")
 
     async def reap(self) -> None:
         sampled_ctx = self.ctx
@@ -1743,17 +1763,7 @@ class Browser:
             self.empty_since = now
         if not sampled_ctx:
             return
-        async with self.lock:
-            if self.ctx is not sampled_ctx or self.inflight or self.admission_lock.locked():
-                return
-            if self.dead:
-                await self._close("browser crashed or disconnected", "crash")
-            elif not self.tabs and now - self.empty_since > BROWSER_IDLE:
-                await self._close(f"no session tab for {BROWSER_IDLE} s", "idle")
-            elif now - self.launched > MAX_AGE and not any(
-                self.taken(t) for t in self.tabs.values()
-            ):
-                await self._close(f"browser older than {MAX_AGE} s", "age")
+        await self._retire(sampled_ctx, now)
 
     async def reaper(self) -> None:
         while True:

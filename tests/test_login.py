@@ -106,6 +106,23 @@ def test_body_cap(c):
     assert "content-length" not in chunked.request.headers and chunked.status_code == 413
 
 
+def test_healthz_answers_any_host(c):
+    assert c.get("/healthz", headers={"host": "evil.test"}).status_code == 200
+
+
+def test_a_foreign_host_or_origin_is_refused_before_the_login(c):
+    assert c.get("/dashboard", headers={"host": "evil.test"}).status_code == 421
+    assert c.get("/dashboard", headers={"origin": "https://evil.test"}).status_code == 403
+
+
+def test_a_path_that_only_starts_like_the_dashboard_is_not_found(c):
+    assert c.get("/dashboardx").status_code == 404
+
+
+def test_logout_has_the_body_cap(c):
+    assert c.post("/logout", content=b"x" * 5000).status_code == 413
+
+
 def test_control_websocket_refused_from_a_foreign_origin(c, monkeypatch):
     page = SimpleNamespace(url="https://a.test/", screenshot=AsyncMock(return_value=b"picture"))
     tab = Tab("t1", "s", page, live_key="k", takeover=True)

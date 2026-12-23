@@ -111,6 +111,12 @@ DASH_PASSWORD = os.environ.get("DASH_PASSWORD", "")  # unset: build_app makes on
 PASSWORD_FILE = "dashboard-password"  # in the profile volume
 LIMIT = 20000
 STATIC = {"image", "font", "stylesheet", "media"}
+NO_ROWS = "(none)"
+NOT_FOUND = "not found"
+NO_LIVE_VIEW = "no such live view"
+NO_TAB = "no such tab"
+DASH_PATH = "/dashboard"
+LOGIN_PATH = "/login"
 
 mcp = MCPServer(
     "storkseek",
@@ -127,13 +133,13 @@ mcp = MCPServer(
     ),
     # MCP login (OAuth), always on: the issuer is PUBLIC_URL
     auth=AuthSettings.model_validate(
-        dict(
-            issuer_url=oauth.ISSUER,
-            resource_server_url=oauth.RESOURCE,
-            validate_token_resource=True,
-            client_registration_options=ClientRegistrationOptions(enabled=True),
-            revocation_options=RevocationOptions(enabled=True),
-        )
+        {
+            "issuer_url": oauth.ISSUER,
+            "resource_server_url": oauth.RESOURCE,
+            "validate_token_resource": True,
+            "client_registration_options": ClientRegistrationOptions(enabled=True),
+            "revocation_options": RevocationOptions(enabled=True),
+        }
     ),
     auth_server_provider=oauth.provider,
 )
@@ -695,6 +701,16 @@ async def after_nav(t: Tab, url_before: str) -> None:
         await t.clear_refs()
 
 
+def outcome_kind(downloaded: bool, new_tabs: bool, navigated: bool, changes: int | None) -> str:
+    if downloaded:
+        return "download"
+    if new_tabs:
+        return "new_tab"
+    if navigated:
+        return "navigated"
+    return "dom_changed" if changes else "no_change"
+
+
 async def outcome(t: Tab, url: str, downloaded: bool = False, new_tabs: bool = False) -> str:
     """The line saying what an action did, the first that applies; MO_START ran before the
     action.
@@ -703,17 +719,8 @@ async def outcome(t: Tab, url: str, downloaded: bool = False, new_tabs: bool = F
         changes = await t.page.evaluate(MO_READ)
     except PlaywrightError:  # the document went away mid-read
         changes = None
-    kind = (
-        "download"
-        if downloaded
-        else "new_tab"
-        if new_tabs
-        else "navigated"
-        if t.page.url != url or changes is None
-        else "dom_changed"
-        if changes
-        else "no_change"
-    )
+    navigated = t.page.url != url or changes is None
+    kind = outcome_kind(downloaded, new_tabs, navigated, changes)
     return f"\noutcome: {kind}"
 
 
@@ -746,11 +753,12 @@ def dialog_plan(t: Tab, dialog: str | None, prompt_text: str | None) -> Iterator
     """The decision for every dialog this one action opens (prompt_text implies accept); yields a
     function giving the result lines for the dialogs seen so far. Never outlives the action.
     """
-    t.dialog_plan = (
-        ("accept", prompt_text)
-        if prompt_text is not None or dialog == "accept"
-        else (("dismiss", None) if dialog == "dismiss" else None)
-    )
+    if prompt_text is not None or dialog == "accept":
+        t.dialog_plan = ("accept", prompt_text)
+    elif dialog == "dismiss":
+        t.dialog_plan = ("dismiss", None)
+    else:
+        t.dialog_plan = None
     before = t.dialog_count
     try:
 
@@ -1456,7 +1464,7 @@ async def console(ctx: Context, level: str | None = None, limit: int = 100, *, t
     """
     async with browser.use(tab) as t:
         rows = [r for r in t.console if not level or r.startswith(f"[{level}")]
-        return f"{await head(t)}\n\n" + (untrusted("\n".join(rows[-limit:])) if rows else "(none)")
+        return f"{await head(t)}\n\n" + (untrusted("\n".join(rows[-limit:])) if rows else NO_ROWS)
 
 
 @tool(annotations=READ)
@@ -1479,7 +1487,7 @@ async def network(
             for e in t.network
             if (static or e["type"] not in STATIC) and (not pattern or pattern.search(e["url"]))
         ]
-        return f"{await head(t)}\n\n" + ("\n".join(rows[-limit:]) or "(none)")
+        return f"{await head(t)}\n\n" + ("\n".join(rows[-limit:]) or NO_ROWS)
 
 
 SECRET_HEADERS = {"set-cookie", "cookie", "authorization", "proxy-authorization"}
@@ -1530,7 +1538,7 @@ async def dialogs(ctx: Context, *, tab: TabId) -> str:
     response, set dialog and any prompt_text on the click, press or type call that opens it.
     """
     async with browser.use(tab) as t:
-        return f"{await head(t)}\n\n" + (untrusted("\n".join(t.dialogs)) if t.dialogs else "(none)")
+        return f"{await head(t)}\n\n" + (untrusted("\n".join(t.dialogs)) if t.dialogs else NO_ROWS)
 
 
 COOKIE_KEYS = {
@@ -1642,6 +1650,7 @@ async def live_view(ctx: Context, *, tab: TabId) -> str:
 async def status(ctx: Context) -> str:
     """Browser state, open tabs, memory, exchange dir and versions."""
     age = f"{int(time.monotonic() - browser.launched)} s" if browser.ctx else "-"
+    anon = cgroup_anon()
     return "\n".join(
         [
             f"browser: {browser.state}, age {age}; last reason: {browser.last_reason or 'none'}",
@@ -1650,7 +1659,7 @@ async def status(ctx: Context) -> str:
             f"launch stages: {browser.launch_stages}; memory observation: {browser.memory}",
             f"tabs: {len(browser.tabs)} open (+1 anchor when up)",
             f"cookies: {await browser.cookie_count()}",
-            f"cgroup anon: {'unknown' if (anon := cgroup_anon()) is None else f'{anon >> 20} MB'}",
+            f"cgroup anon: {'unknown' if anon is None else f'{anon >> 20} MB'}",
             f"exchange dir: {await asyncio.to_thread(files.total_bytes) >> 20} MB",
             f"versions: camoufox {version('camoufox')}, browser {installed_verstr()}, "
             f"playwright {version('playwright')}, mcp {version('mcp')}",
@@ -1680,17 +1689,13 @@ async def get_file(request: Request) -> Response:
     try:
         path = files.path_of(name)
     except FileNotFoundError:
-        return Response("not found", status_code=404)
+        return Response(NOT_FOUND, status_code=404)
     return FileResponse(path, filename=path.name)
 
 
 @mcp.custom_route("/live/{tab}", methods=["GET"])
 async def live_page(request: Request) -> Response:
-    return (
-        HTMLResponse(LIVE_HTML)
-        if live_tab(request)
-        else Response("no such live view", status_code=404)
-    )
+    return HTMLResponse(LIVE_HTML) if live_tab(request) else Response(NO_LIVE_VIEW, status_code=404)
 
 
 @mcp.custom_route("/live/{tab}/release", methods=["POST"])
@@ -1698,13 +1703,13 @@ async def live_release(request: Request) -> Response:
     """Hand the tab back to automation and revoke the live key."""
     t = live_tab(request)
     if not t:
-        return Response("no such live view", status_code=404)
+        return Response(NO_LIVE_VIEW, status_code=404)
     # first, as an input event of theirs can hold the tab while it waits for the mouse
     await end_controls(t)
     try:
         async with browser.manual(t):
             if live_tab(request) is not t:
-                return Response("no such live view", status_code=404)
+                return Response(NO_LIVE_VIEW, status_code=404)
             if pointer.hold:
                 await pointer.let_go(t.page.mouse)
             browser.release_takeover(t)
@@ -1767,7 +1772,7 @@ def may_log_in(request: Request) -> bool:
 
 def safe_next(n: str) -> str:
     """Local path only: no '//host' or '/\\host' (browsers read a backslash as a slash)."""
-    return n if n.startswith("/") and not n.startswith("//") and "\\" not in n else "/dashboard"
+    return n if n.startswith("/") and not n.startswith("//") and "\\" not in n else DASH_PATH
 
 
 def dash_denied(request: Request) -> Response | None:
@@ -1775,7 +1780,7 @@ def dash_denied(request: Request) -> Response | None:
     if not (DASH_USER and DASH_PASSWORD):
         return Response("dashboard off: set DASH_USER and DASH_PASSWORD", status_code=503)
     path = request.url.path
-    if path in ("/login", "/logout") or valid_session(request.cookies.get(COOKIE)):
+    if path in (LOGIN_PATH, "/logout") or valid_session(request.cookies.get(COOKIE)):
         return None
     if path in (*DASH_PAGES, "/oauth/consent") and request.method == "GET":
         return RedirectResponse(
@@ -1785,14 +1790,14 @@ def dash_denied(request: Request) -> Response | None:
     return JSONResponse({"error": "unauthorized"}, status_code=401)
 
 
-@mcp.custom_route("/login", methods=["GET"])
+@mcp.custom_route(LOGIN_PATH, methods=["GET"])
 async def login_page(request: Request) -> Response:
     if not may_log_in(request):
-        return RedirectResponse(PUBLIC_URL + "/login")
+        return RedirectResponse(PUBLIC_URL + LOGIN_PATH)
     return web_page("login.html")
 
 
-@mcp.custom_route("/login", methods=["POST"])
+@mcp.custom_route(LOGIN_PATH, methods=["POST"])
 async def login(request: Request) -> Response:
     if not may_log_in(request):
         return Response(f"log in over {PUBLIC_URL}", status_code=403)
@@ -1800,7 +1805,7 @@ async def login(request: Request) -> Response:
     user, pw = (form.get(k, [""])[0] for k in ("username", "password"))
     ok = secrets.compare_digest(user.encode(), DASH_USER.encode())
     ok &= secrets.compare_digest(pw.encode(), DASH_PASSWORD.encode())
-    nxt = safe_next(request.query_params.get("next", "/dashboard"))
+    nxt = safe_next(request.query_params.get("next", DASH_PATH))
     if not ok:  # no lockout; use a long random DASH_PASSWORD. Add one if that is not enough.
         log.warning("dashboard login failed")
         return RedirectResponse("/login?bad=1&next=" + quote(nxt, safe=""), 303)
@@ -1813,7 +1818,7 @@ async def login(request: Request) -> Response:
 
 @mcp.custom_route("/logout", methods=["GET"])
 async def logout(request: Request) -> Response:
-    response = RedirectResponse("/login", 303)
+    response = RedirectResponse(LOGIN_PATH, 303)
     response.delete_cookie(COOKIE, httponly=True, secure=True, samesite="lax")
     return response
 
@@ -1876,10 +1881,10 @@ async def root(request: Request) -> Response:
     """The site's front page is the dashboard (which sends a visitor without a session to
     /login).
     """
-    return RedirectResponse("/dashboard", 303)
+    return RedirectResponse(DASH_PATH, 303)
 
 
-DASH_PAGES = ("/dashboard", "/dashboard/history", "/dashboard/settings")
+DASH_PAGES = (DASH_PATH, "/dashboard/history", "/dashboard/settings")
 
 
 @mcp.custom_route(DASH_PAGES[0], methods=["GET"])
@@ -1903,7 +1908,7 @@ async def title_of(t: Tab) -> str:
 async def dash_state() -> dict:
     now, wall = time.monotonic(), time.time()
     rows = []
-    for t in list(browser.tabs.values()):
+    for t in browser.tabs.values():
         rows.append(
             {
                 "id": t.id,
@@ -2120,7 +2125,7 @@ async def dashboard_history_shot(request: Request) -> Response:
     """One timeline frame. Retention can recycle its numeric id."""
     rows = await db.read("SELECT webp FROM shot WHERE id = ?", (request.path_params["id"],))
     if not rows:
-        return Response("not found", status_code=404)
+        return Response(NOT_FOUND, status_code=404)
     return Response(
         rows[0][0],
         media_type="image/webp",
@@ -2201,7 +2206,7 @@ async def dashboard_events(request: Request) -> Response:
 async def dashboard_shot(request: Request) -> Response:
     t = browser.tabs.get(request.path_params["tab"])
     if not t:
-        return Response("no such tab", status_code=404)
+        return Response(NO_TAB, status_code=404)
     quality = 80 if "full" in request.query_params else 45
     # a new JPEG only after activity: repainting idle tabs undoes a memory minimize
     key = (t.last_used, t.page.url, quality)
@@ -2215,7 +2220,7 @@ async def dashboard_file(request: Request) -> Response:
     try:
         path = files.path_of(request.path_params["name"])
     except FileNotFoundError:
-        return Response("not found", status_code=404)
+        return Response(NOT_FOUND, status_code=404)
     return FileResponse(path, filename=path.name)
 
 
@@ -2223,7 +2228,7 @@ async def dashboard_file(request: Request) -> Response:
 async def dashboard_close_tab(request: Request) -> Response:
     t = browser.tabs.get(request.path_params["tab"])
     if not t:
-        return Response("no such tab", status_code=404)
+        return Response(NO_TAB, status_code=404)
     log.info("dashboard: closing tab %s", t.id)
     try:
         await browser.close_tab(t, "closed from the dashboard")
@@ -2239,7 +2244,7 @@ async def dashboard_takeover(request: Request) -> Response:
     """
     t = browser.tabs.get(request.path_params["tab"])
     if not t:
-        return Response("no such tab", status_code=404)
+        return Response(NO_TAB, status_code=404)
     try:
         await browser.start_takeover(t)
     except BrowserConflictError as e:
@@ -2431,7 +2436,7 @@ async def dashboard_save_settings(request: Request) -> Response:
     return JSONResponse(settings_rows())
 
 
-SESSION_PATHS = ("/dashboard", "/login", "/logout", "/oauth/consent")
+SESSION_PATHS = (DASH_PATH, LOGIN_PATH, "/logout", "/oauth/consent")
 
 
 class Guard:
@@ -2532,7 +2537,7 @@ def dump_waits(*_: object) -> None:
     """
     out = io.StringIO()
     for conn in (o for o in gc.get_objects() if isinstance(o, Connection)):
-        for cid, callback in list(conn._callbacks.items()):
+        for cid, callback in conn._callbacks.items():
             if not callback.future.done():
                 out.write(f"pending Playwright call #{cid}, called from:\n")
                 out.write("".join(callback.stack_trace.format()))

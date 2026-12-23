@@ -42,5 +42,6 @@ export const sortedAlarms = (tabs: TabRow[]): AlarmRow[] =>
 export function quietText(d: Pick<DashState, "browser" | "tabs">, alarmed: number): string {
   if (d.browser !== "ready") return `Browser ${d.browser}`;
   const quiet = d.tabs.length - alarmed;
-  return quiet ? `${quiet} other ${quiet === 1 ? "tab" : "tabs"} quiet` : "";
+  if (!quiet) return "";
+  return `${quiet} other ${quiet === 1 ? "tab" : "tabs"} quiet`;
 }

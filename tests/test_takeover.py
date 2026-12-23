@@ -160,10 +160,13 @@ def test_a_foreign_or_repeated_up_is_ignored():
         await a.mouse.down()
         await b.mouse.up()
         await a.mouse.up(button="right")
-        assert pointer.hold and not a.calls("up") and not b.calls("up")
+        assert pointer.hold
+        assert not a.calls("up")
+        assert not b.calls("up")
         await a.mouse.up()
         await a.mouse.up()
-        assert a.calls("up") == [("up",)] and not pointer.lock.locked()
+        assert a.calls("up") == [("up",)]
+        assert not pointer.lock.locked()
 
     asyncio.run(run())
 
@@ -178,7 +181,8 @@ def test_a_cancelled_down_frees_the_mouse():
         with suppress(asyncio.CancelledError):
             await press
         assert a.calls("up") == [("up", "right")]
-        assert pointer.hold is None and not pointer.lock.locked()
+        assert pointer.hold is None
+        assert not pointer.lock.locked()
 
     asyncio.run(run())
 
@@ -200,7 +204,8 @@ def test_one_of_two_buttons_that_fails_to_come_up_does_not_keep_the_mouse(monkey
             await asyncio.gather(a.mouse.up(), a.mouse.up(button="right"))
         a.fail.clear()
         await a.mouse.up(button="right")
-        assert pointer.hold is None and not pointer.lock.locked()
+        assert pointer.hold is None
+        assert not pointer.lock.locked()
 
     asyncio.run(run())
 
@@ -225,7 +230,8 @@ def test_the_mouse_stays_taken_until_every_buttons_up_has_ended():
         hold = pointer.hold
         await asyncio.gather(*ups)
         assert not hold.rising
-        assert pointer.hold is None and not pointer.lock.locked()
+        assert pointer.hold is None
+        assert not pointer.lock.locked()
 
     asyncio.run(run())
 
@@ -238,7 +244,8 @@ def test_a_stuck_hold_is_let_go_with_each_button(monkeypatch):
         await a.mouse.down()
         await a.mouse.down(button="right")
         await b.mouse.move(1, 1)
-        assert a.calls("up") == [("up", "left"), ("up", "right")] and b.calls("move")
+        assert a.calls("up") == [("up", "left"), ("up", "right")]
+        assert b.calls("move")
 
     asyncio.run(run())
 
@@ -250,7 +257,8 @@ def test_an_up_that_fails_or_is_cancelled_still_frees_the_mouse():
         await a.mouse.down()
         with pytest.raises(PlaywrightError, match="page closed"):
             await a.mouse.up()
-        assert pointer.hold is None and not pointer.lock.locked()
+        assert pointer.hold is None
+        assert not pointer.lock.locked()
         a.fail.clear()
         a.slow["up"] = asyncio.Event()
         await a.mouse.down()
@@ -309,7 +317,8 @@ def test_a_new_tab_cancelled_before_the_mouse_is_free_opens_no_page(monkeypatch)
         await asyncio.wait({opening})
         await other.mouse.up()
         await asyncio.sleep(0.01)
-        assert opening.cancelled() and not new_page.called
+        assert opening.cancelled()
+        assert not new_page.called
 
     asyncio.run(run())
 
@@ -328,7 +337,8 @@ def test_a_new_tab_cancelled_while_its_page_opens_closes_the_page(monkeypatch):
         await started.wait()
         opening.cancel()
         await asyncio.wait({opening})
-        assert opening.cancelled() and not page.close.called
+        assert opening.cancelled()
+        assert not page.close.called
         arrive.set()
         await until(lambda: page.close.await_count == 1)
         assert not b.tabs
@@ -356,7 +366,8 @@ def test_a_new_tab_cancelled_just_after_its_page_opened_closes_the_page(monkeypa
         return opening.cancelled()
 
     cancelled = [asyncio.run(with_mouse(run(ticks))) for ticks in range(12)]
-    assert cancelled[0] and not cancelled[-1]
+    assert cancelled[0]
+    assert not cancelled[-1]
 
 
 def test_a_browser_closed_just_after_a_page_opened_gets_no_tab(monkeypatch):
@@ -377,12 +388,14 @@ def test_a_browser_closed_just_after_a_page_opened_gets_no_tab(monkeypatch):
         b.tabs.clear()
         await asyncio.wait({opening})
         await asyncio.gather(*b.tasks)
-        assert not b.tabs and page.close.await_count == (not registered)
+        assert not b.tabs
+        assert page.close.await_count == (not registered)
         assert isinstance(opening.exception(), BrowserConflictError) == (not registered)
         return registered
 
     registered = [asyncio.run(with_mouse(run(ticks))) for ticks in range(12)]
-    assert not registered[0] and registered[-1]
+    assert not registered[0]
+    assert registered[-1]
 
 
 @pytest.mark.parametrize("hangs", ["opening", "opening, relaunched", "closing"])
@@ -406,9 +419,11 @@ def test_a_cancelled_new_tab_on_a_hung_browser_ends_within_the_limit(monkeypatch
         await asyncio.wait({opening})
         if hangs == "opening, relaunched":
             b.ctx = object()
-        assert b.tasks and not b.dead
+        assert b.tasks
+        assert not b.dead
         await until(lambda: not b.tasks)
-        assert opening.cancelled() and b.dead == (hangs == "opening")
+        assert opening.cancelled()
+        assert b.dead == (hangs == "opening")
 
     asyncio.run(run())
 
@@ -498,7 +513,8 @@ def test_a_takeover_waiting_for_the_mouse_leaves_the_tab_free_and_checks_it_agai
         start = asyncio.create_task(b.start_takeover(tab))
         await until(lambda: b.taken(tab))
         await asyncio.sleep(0)
-        assert not tab.lock.locked() and not start.done()
+        assert not tab.lock.locked()
+        assert not start.done()
         if lost == "released":
             b.release_takeover(tab)
         else:
@@ -538,10 +554,12 @@ def test_a_window_that_cannot_be_raised_leaves_the_takeover_standing(monkeypatch
             if error:
                 fail.set()
             answer = await first  # without an error to raise: at the end of its turn
-            assert answer.status_code == 200 and answer.body == second.body
+            assert answer.status_code == 200
+            assert answer.body == second.body
             ws.send("move", 5, 5)
             await until(lambda: tab.page.calls("move"))
-            assert b.taken(tab) and ws.closed_with is None
+            assert b.taken(tab)
+            assert ws.closed_with is None
 
     asyncio.run(run())
 
@@ -591,11 +609,13 @@ def test_an_expired_takeover_hands_the_tab_back_with_its_button_up(monkeypatch):
         await tab.page.mouse.down()
         tab.live_seen -= 60
         async with b.use("t1"):
-            assert tab.page.calls("up") and pointer.hold is None
+            assert tab.page.calls("up")
+            assert pointer.hold is None
         await tab.page.mouse.down()
         async with asyncio.timeout(2):
             await b.start_takeover(tab)
-        assert len(tab.page.calls("up")) == 2 and pointer.hold is None
+        assert len(tab.page.calls("up")) == 2
+        assert pointer.hold is None
 
     asyncio.run(run())
 
@@ -635,12 +655,14 @@ def test_release_in_the_middle_of_a_drag_then_an_agent_then_a_new_takeover(monke
             ws.send("down", "left", 1, 1, 1)
             await until(lambda: pointer.hold)
             assert (await web.live_release(ws)).status_code == 204
-            assert pointer.hold is None and len(tab.page.calls("up")) == 1
+            assert pointer.hold is None
+            assert len(tab.page.calls("up")) == 1
             async with b.use("t1") as t:
                 await t.page.mouse.down()
                 ws.send("up", "left", 2, 2, 1)
                 await until(lambda: ws.closed_with)
-                assert ws.closed_with == 1008 and pointer.hold  # the agent's press is untouched
+                assert ws.closed_with == 1008
+                assert pointer.hold  # the agent's press is untouched
                 await t.page.mouse.up()
         await b.start_takeover(tab)
         async with viewer(tab) as again:
@@ -661,7 +683,8 @@ def test_closing_the_viewer_in_a_drag_frees_the_mouse(monkeypatch):
         async with viewer(tab) as ws:
             ws.send("down", "right", 3, 4, 1)
             await until(lambda: pointer.hold)
-        assert tab.page.calls("up") == [("up", "right")] and pointer.hold is None
+        assert tab.page.calls("up") == [("up", "right")]
+        assert pointer.hold is None
 
     asyncio.run(run())
 
@@ -738,11 +761,13 @@ def test_release_does_not_wait_for_a_drag_in_another_tab(monkeypatch):
             async with asyncio.timeout(1):
                 assert (await web.live_release(ws)).status_code == 204
             await until(lambda: ws.closed_with)
-            assert ws.closed_with == 1008 and not b.taken(tab)
+            assert ws.closed_with == 1008
+            assert not b.taken(tab)
             assert pointer.hold.mouse is other.mouse
         await other.mouse.up()
         await asyncio.sleep(0.01)
-        assert not tab.page.calls("move") and not page_view.controls
+        assert not tab.page.calls("move")
+        assert not page_view.controls
 
     asyncio.run(run())
 
@@ -756,7 +781,8 @@ def test_a_late_up_while_another_tab_holds_the_mouse_neither_moves_nor_waits(mon
         await other.mouse.down()
         async with asyncio.timeout(0.5):
             await control.dispatch(["up", "left", 2, 2, 1])
-        assert tab.page.calls("move") == [("move", 1, 1)] and pointer.hold.mouse is other.mouse
+        assert tab.page.calls("move") == [("move", 1, 1)]
+        assert pointer.hold.mouse is other.mouse
 
     asyncio.run(run())
 
@@ -850,7 +876,9 @@ def test_a_picture_taken_before_a_replacement_lease_is_not_sent(monkeypatch):
             seen = tab.live_seen
             finish.set()
             await until(lambda: ws.closed_with)
-            assert ws.closed_with == 1008 and not ws.sent and tab.live_seen == seen
+            assert ws.closed_with == 1008
+            assert not ws.sent
+            assert tab.live_seen == seen
 
     asyncio.run(run())
 
@@ -882,7 +910,8 @@ def test_input_waiting_for_the_tab_does_not_run_on_a_replaced_lease(monkeypatch)
                 await until(lambda: tab.lock._waiters)
                 tab.live_key, tab.live_seen = "replacement", time.monotonic()
             await until(lambda: ws.closed_with or tab.page.calls("press"))
-            assert ws.closed_with == 1008 and not tab.page.calls("press")
+            assert ws.closed_with == 1008
+            assert not tab.page.calls("press")
 
     asyncio.run(run())
 
@@ -897,7 +926,8 @@ def test_a_lease_replaced_during_the_handshake_shows_nothing(monkeypatch):
 
         ws.accept = accept
         await page_view.live_socket(ws)
-        assert ws.closed_with == 1008 and not ws.sent
+        assert ws.closed_with == 1008
+        assert not ws.sent
 
     asyncio.run(run())
 
@@ -930,7 +960,8 @@ def test_a_failed_picture_is_tried_again(monkeypatch):
         tab.page.screenshot = AsyncMock(side_effect=[PlaywrightError("Timeout"), b"next"] * 50)
         async with viewer(tab) as ws:
             await until(lambda: ws.sent)
-            assert ws.sent == [b"next"] and ws.closed_with is None
+            assert ws.sent == [b"next"]
+            assert ws.closed_with is None
 
     asyncio.run(run())
 

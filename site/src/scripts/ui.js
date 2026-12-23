@@ -1,6 +1,14 @@
 // Tabs (the tool-call panel and the tool groups) and copy buttons. Markup ships every panel
 // visible-by-structure and the first one selected, so the page reads fine without JS.
 
+function nextTab(key, i, tabs) {
+  const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[key];
+  if (step) return tabs[(i + step + tabs.length) % tabs.length];
+  if (key === 'Home') return tabs[0];
+  if (key === 'End') return tabs.at(-1);
+  return null;
+}
+
 // WAI-ARIA tabs: click or arrow keys select; only the selected tab is in the tab order.
 for (const list of document.querySelectorAll('[role="tablist"]')) {
   const tabs = [...list.querySelectorAll('[role="tab"]')];
@@ -19,9 +27,7 @@ for (const list of document.querySelectorAll('[role="tablist"]')) {
   list.addEventListener('keydown', (e) => {
     const i = tabs.indexOf(document.activeElement);
     if (i < 0) return;
-    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
-    const next = step ? tabs[(i + step + tabs.length) % tabs.length]
-      : e.key === 'Home' ? tabs[0] : e.key === 'End' ? tabs.at(-1) : null;
+    const next = nextTab(e.key, i, tabs);
     if (!next) return;
     e.preventDefault();
     select(next);

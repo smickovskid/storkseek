@@ -30,6 +30,11 @@ export const rel = (ms: number) => {
   return `${m}m ${String(Math.floor(v % 60)).padStart(2, "0")}s`;
 };
 
+function barText(c: ToolCall) {
+  const { action } = c.args;
+  return c.tool === "page_navigation" && typeof action === "string" ? action : c.tool;
+}
+
 /** The latest frame at or before `at`, by index; -1 before the first. */
 const frameAt = (shots: Shot[], at: number) => shots.findLastIndex((f) => f.at <= at);
 
@@ -66,7 +71,8 @@ export function Timeline(props: {
   const when = (f: Shot) => `+${rel(f.at - start())}`;
   const what = (f: Shot) => {
     const c = props.calls.findLast((x) => x.tool === f.tool && x.at <= f.at);
-    return f.tool === "load" ? "page load" : c ? callText(c) : f.tool;
+    if (f.tool === "load") return "page load";
+    return c ? callText(c) : f.tool;
   };
   const caption = (f: Shot) => `${when(f)}, ${what(f)}`; // for screen readers
   /** The frame's facts as icon cells, like every stat line on the history pages. */
@@ -145,7 +151,7 @@ export function Timeline(props: {
                 }}
                 title={`${callText(c)}, at +${rel(c.at - start())}`}
               >
-                {c.tool === "page_navigation" ? String(c.args.action ?? c.tool) : c.tool}
+                {barText(c)}
               </span>
             )}
           </For>

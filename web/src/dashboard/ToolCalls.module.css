@@ -68,7 +68,7 @@ details[open] > .failed {
   margin: 0;
   padding: 8px 12px 10px 38px;
   white-space: pre-wrap;
-  word-break: break-word;
+  overflow-wrap: anywhere;
   border-bottom: 1px solid var(--borderColor-muted);
   background: var(--hi-bg);
   color: var(--hi-fg);

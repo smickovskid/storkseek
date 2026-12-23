@@ -58,7 +58,7 @@ test("groups the settings, saves only the changed one, shows what the server kep
   await settle();
   expect(posts).toEqual([{ b: 60 }]);
   expect(required(el.querySelector<HTMLInputElement>("input[name=b]")).value).toBe("60");
-  expect(text(el.querySelector("[role=status]"))).toMatch(/^Saved/);
+  expect(text(el.querySelector("output"))).toMatch(/^Saved/);
   expect(save.disabled).toBe(true);
   dispose();
 });

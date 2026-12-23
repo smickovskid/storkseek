@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       libasound2 libatk1.0-0t64 libavcodec61 libcairo-gobject2 libcairo2 libdbus-1-3 libdbus-glib-1-2 \
       libfontconfig1 libfreetype6 libgdk-pixbuf-2.0-0 libglib2.0-0t64 libgtk-3-0t64 libharfbuzz0b libpango-1.0-0 \
       libpangocairo-1.0-0 libx11-6 libx11-xcb1 libxcb-shm0 libxcb1 libxcomposite1 libxcursor1 libxdamage1 \
-      libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 libxtst6 xvfb procps \
+      libxext6 libxfixes3 libxi6 libxrandr2 libxrender1 libxtst6 procps xvfb \
  && rm -rf /var/lib/apt/lists/* \
  && useradd -m -u 1000 app && mkdir -p /data/files /data/profile /app && chown -R app:app /data /app
 USER app
@@ -32,7 +32,7 @@ ARG CAMOUFOX=0.5.10b2
 RUN --mount=from=ghcr.io/astral-sh/uv:0.13.5,source=/uv,target=/bin/uv \
     UV_PYTHON_DOWNLOADS=never uv run --no-build --no-project \
     --with "camoufox[geoip]==$CAMOUFOX" python -m camoufox fetch \
- && for g in M MW W; do rm -rf /home/app/.cache/camoufox/browsers/official/*/fonts/$g; done
+ && for g in M MW W; do rm -rf /home/app/.cache/camoufox/browsers/official/*/fonts/"$g"; done
 # uv is mounted for this step only and keeps no cache (UV_NO_CACHE); the venv needs no pip
 COPY --chown=app:app pyproject.toml uv.lock /app/
 RUN --mount=from=ghcr.io/astral-sh/uv:0.13.5,source=/uv,target=/bin/uv \

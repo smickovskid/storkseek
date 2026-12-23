@@ -83,6 +83,27 @@ test("take over shows the control view and becomes Release; Open controls when s
   dispose();
 });
 
+test("a takeover reply that cannot be read lands in Events; the next good one opens the controls", async () => {
+  vi.stubGlobal("fetch", async () => new Response("{", { status: 200 }));
+  const { el, dispose } = mount(() => <TabControls />);
+  applyState(state([tab({ id: "t1" })]));
+  focus("t1");
+  flush();
+  required(byLabel(el, "Take over")).click();
+  await vi.waitFor(() => {
+    flush();
+    expect(dash.ev.map((e) => e.text)).toEqual(["Take over failed (200)"]);
+  });
+  expect(dash.live).toBeNull();
+  stubFetch();
+  required(byLabel(el, "Take over")).click();
+  await vi.waitFor(() => {
+    flush();
+    expect(dash.live).toBe("http://localhost:3000/live/t1?k=key");
+  });
+  dispose();
+});
+
 const fullscreen = () => {
   const fs = stubFullscreen();
   restoreFullscreen = fs.restore;

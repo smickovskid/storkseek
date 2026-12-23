@@ -99,7 +99,8 @@ def test_windows_pin_is_redrawn_as_linux(profile, monkeypatch, caplog):
     assert config == {
         "navigator.userAgent": UA,
         "navigator.platform": "Linux x86_64",
-    } and rendering == {"mode": "xvfb"}
+    }
+    assert rendering == {"mode": "xvfb"}
     assert draws.call_args.kwargs["os"] == "linux"
     assert "pinned identity is Win32, host is Linux: drawing a Linux identity" in caplog.text
 
@@ -159,7 +160,8 @@ def test_top_level_pdf_is_stored_like_a_download(tmp_path, monkeypatch, status, 
         return [p.name for p in paths], [p.read_bytes() for p in paths]
 
     names, bodies = asyncio.run(run())
-    assert names == ([name] if name else []) and bodies == ([b"%PDF-1.7 bytes"] if name else [])
+    assert names == ([name] if name else [])
+    assert bodies == ([b"%PDF-1.7 bytes"] if name else [])
 
 
 @pytest.mark.parametrize("pixels", [700, -250])

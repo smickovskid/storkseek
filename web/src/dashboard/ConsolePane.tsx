@@ -6,6 +6,11 @@ import p from "./Pane.module.css";
 import { dash, focusedTab, type Line } from "./state";
 import { useStick } from "./stick";
 
+function emptyText() {
+  if (!focusedTab()) return "Pick a tab to see its console.";
+  return dash.con.length ? "No lines at this level." : "No console output yet.";
+}
+
 /** Console lines of the focused tab; backlog lines (from the snapshot) have no time. */
 export function ConsolePane(props: { hidden: boolean; level: string }) {
   const lines = createMemo(() => dash.con.filter((l) => !props.level || l.lv === props.level));
@@ -13,15 +18,7 @@ export function ConsolePane(props: { hidden: boolean; level: string }) {
     <LogPane
       lines={lines()}
       hidden={props.hidden}
-      empty={
-        <Empty art="console">
-          {!focusedTab()
-            ? "Pick a tab to see its console."
-            : dash.con.length
-              ? "No lines at this level."
-              : "No console output yet."}
-        </Empty>
-      }
+      empty={<Empty art="console">{emptyText()}</Empty>}
     />
   );
 }

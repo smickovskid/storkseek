@@ -37,7 +37,7 @@ or follow https://docs.docker.com/engine/install/ for your distribution. Then ru
   mkdir -p "$dir"
   cd "$dir"
   say "Saving compose.yml to $dir"
-  curl -fsSL https://storkseek.com/compose.yml -o compose.yml.part
+  curl --proto '=https' -fsSL https://storkseek.com/compose.yml -o compose.yml.part
   mv compose.yml.part compose.yml
 
   # The one secret: the dashboard and MCP login. The server derives its cookie and file-link keys from it.

@@ -1,7 +1,7 @@
 import { createMemo, createSignal, For, onSettled, Show } from "solid-js";
 import { getJson } from "../lib/api";
 import { secs, stamp } from "../lib/format";
-import { tabHref, tabLines, tabSummaries } from "../lib/history";
+import { type TabSummary, tabHref, tabLines, tabSummaries } from "../lib/history";
 import type { SessionDetail, TabLog } from "../lib/types";
 import { PaneTab } from "./InspectorControls";
 import { Stat } from "../ui/Stat";
@@ -17,6 +17,12 @@ import { CallRow } from "./ToolCalls";
 import tc from "./ToolCalls.module.css";
 
 type PaneId = "net" | "con" | "files";
+
+function duration(t: TabSummary) {
+  if (t.ms != null) return secs(t.ms);
+  return t.status === "open" ? "open" : "–";
+}
+
 /** One past tab: its facts, its timeline, then its tool calls (the live view's card) beside Network, Console, Files. */
 export function TabHistory(props: { session: string; tab: string }) {
   const [detail, setDetail] = createSignal<SessionDetail | null>(null);
@@ -103,13 +109,7 @@ export function TabHistory(props: { session: string; tab: string }) {
                     </time>
                   }
                 />
-                <Stat
-                  variant="tile"
-                  label="Duration"
-                  value={
-                    t().ms == null ? (t().status === "open" ? "open" : "–") : secs(t().ms ?? 0)
-                  }
-                />
+                <Stat variant="tile" label="Duration" value={duration(t())} />
                 <Stat
                   variant="tile"
                   label="Tool calls"

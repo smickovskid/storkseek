@@ -39,16 +39,19 @@ def test_password_leaves_the_environment_and_login_still_accepts_it(monkeypatch,
     c = TestClient(web.build_app(), base_url="http://127.0.0.1:8931", follow_redirects=False)
     assert "DASH_PASSWORD" not in web.os.environ
     ok = c.post("/login", data={"username": "u", "password": "pw"}, headers=HTTPS)
-    assert ok.status_code == 303 and web.COOKIE in ok.headers["set-cookie"]
+    assert ok.status_code == 303
+    assert web.COOKIE in ok.headers["set-cookie"]
 
 
 def test_login_flow(c):
     assert c.get("/").headers["location"] == "/dashboard"
     r = c.get("/dashboard?x=1")
-    assert r.status_code == 307 and r.headers["location"] == "/login?next=%2Fdashboard%3Fx%3D1"
+    assert r.status_code == 307
+    assert r.headers["location"] == "/login?next=%2Fdashboard%3Fx%3D1"
     assert c.get("/dashboard/history").headers["location"] == "/login?next=%2Fdashboard%2Fhistory"
     page = c.get("/dashboard/history", headers=cookie(web.session_value()))
-    assert page.status_code == 200 and "<title>dash</title>" in page.text  # conftest's stub build
+    assert page.status_code == 200
+    assert "<title>dash</title>" in page.text  # conftest's stub build
     assert c.get("/dashboard/state.json").status_code == 401
     assert c.get("/dashboard/events").status_code == 401
     assert c.post("/dashboard/browser/kill").status_code == 401
@@ -58,11 +61,16 @@ def test_login_flow(c):
     assert c.post("/login", data={"username": "u", "password": "pw"}).status_code == 403
     assert c.get("/login", headers=HTTPS).status_code == 200
     bad = c.post("/login?next=/dashboard", data={"username": "u", "password": "x"}, headers=HTTPS)
-    assert bad.status_code == 303 and bad.headers["location"] == "/login?bad=1&next=%2Fdashboard"
+    assert bad.status_code == 303
+    assert bad.headers["location"] == "/login?bad=1&next=%2Fdashboard"
     ok = c.post("/login?next=//evil.com", data={"username": "u", "password": "pw"}, headers=HTTPS)
-    assert ok.status_code == 303 and ok.headers["location"] == "/dashboard"
+    assert ok.status_code == 303
+    assert ok.headers["location"] == "/dashboard"
     sc = ok.headers["set-cookie"].lower()
-    assert "httponly" in sc and "secure" in sc and "samesite=lax" in sc and "max-age=2592000" in sc
+    assert "httponly" in sc
+    assert "secure" in sc
+    assert "samesite=lax" in sc
+    assert "max-age=2592000" in sc
     value = sc.split(";")[0].split("=", 1)[1]
     assert c.get("/dashboard", headers=cookie(value)).status_code == 200
     assert c.get("/dashboard/state.json", headers=cookie(value)).json()["browser"] == "stopped"
@@ -80,7 +88,8 @@ def test_assets_are_gzipped_without_a_session(c, web_build):
     (web_build / "assets" / "big.js").write_text("export const x = 1;\n" * 100)
     r = c.get("/assets/big.js", headers={"accept-encoding": "gzip"})
     assert r.status_code == 200
-    assert r.headers["content-encoding"] == "gzip" and r.text == "export const x = 1;\n" * 100
+    assert r.headers["content-encoding"] == "gzip"
+    assert r.text == "export const x = 1;\n" * 100
 
 
 def test_dashboard_without_build_is_503(c, monkeypatch, tmp_path):
@@ -88,7 +97,8 @@ def test_dashboard_without_build_is_503(c, monkeypatch, tmp_path):
     empty.mkdir()
     monkeypatch.setattr(web, "WEB", empty)
     r = c.get("/dashboard", headers=cookie(web.session_value()))
-    assert r.status_code == 503 and "npm run build" in r.text
+    assert r.status_code == 503
+    assert "npm run build" in r.text
 
 
 def test_body_cap(c):
@@ -103,7 +113,8 @@ def test_body_cap(c):
         content=iter([b"x" * 3000, b"x" * 3000]),
         headers=HTTPS | {"content-type": "application/x-www-form-urlencoded"},
     )
-    assert "content-length" not in chunked.request.headers and chunked.status_code == 413
+    assert "content-length" not in chunked.request.headers
+    assert chunked.status_code == 413
 
 
 def test_control_websocket_refused_from_a_foreign_origin(c, monkeypatch):
@@ -136,7 +147,8 @@ def test_session_checks(monkeypatch):
     assert web.valid_session(v)
     assert not web.valid_session(web.session_value(now=time.time() - web.SESSION_S - 1))  # expired
     assert not web.valid_session(v[:-1] + ("0" if v[-1] != "0" else "1"))  # forged
-    assert not web.valid_session(None) and not web.valid_session("x.y")
+    assert not web.valid_session(None)
+    assert not web.valid_session("x.y")
     monkeypatch.setattr(web, "DASH_PASSWORD", "new")
     assert not web.valid_session(v)  # password change logs out
     assert [web.safe_next(n) for n in ("/a?b=1", "//e.com", "/\\e.com", "http://e.com")] == [
@@ -159,7 +171,8 @@ def test_live_release_revokes_lease_and_key(c, monkeypatch):
     )
     monkeypatch.setitem(web.browser.tabs, tab.id, tab)
     assert c.post("/live/release/release?k=k").status_code == 204
-    assert not tab.takeover and not tab.live_key
+    assert not tab.takeover
+    assert not tab.live_key
     assert c.post("/live/release/release?k=k").status_code == 404  # key revoked
     assert c.get("/live/release?k=k").status_code == 404
 
@@ -257,13 +270,16 @@ def test_history_api(c, monkeypatch, store):
     monkeypatch.setattr(web, "HISTORY_ROWS", 3)
     t = c.get("/dashboard/history/s1/t1.json", headers=h).json()
     assert [n["url"] for n in t["net"]] == ["https://e/1", "https://e/2", "https://e/3"]
-    assert t["net"][0]["ms"] == 3 and t["net"][0]["bytes"] == 10
+    assert t["net"][0]["ms"] == 3
+    assert t["net"][0]["bytes"] == 10
     assert [(x["level"], x["text"]) for x in t["console"]] == [("log", "hi")]
-    assert t["net_truncated"] and not t["console_truncated"]
+    assert t["net_truncated"]
+    assert not t["console_truncated"]
     store.add("DELETE FROM tab WHERE session='s1'")
     monkeypatch.setattr(web, "HISTORY_ROWS", 4)
     retained = c.get(paths[2], headers=h).json()
-    assert len(retained["net"]) == 4 and not retained["net_truncated"]
+    assert len(retained["net"]) == 4
+    assert not retained["net_truncated"]
 
 
 def test_tied_history_cursor_and_out_of_order_calls(c, store):
@@ -282,7 +298,8 @@ def test_recycled_screenshot_ids_require_a_fresh_response(c, store):
     store.shot("s1", "t1", 2000, "click", "", b"first")
     image_url = "/dashboard/shots/1.webp?v=2"
     image = c.get(image_url, headers=h)
-    assert image.content == b"first" and "no-store" in image.headers["cache-control"]
+    assert image.content == b"first"
+    assert "no-store" in image.headers["cache-control"]
     store.add("DELETE FROM shot")
     store.shot("s2", "t2", 3000, "click", "", b"second")
     assert c.get(image_url, headers=h).content == b"second"
@@ -299,7 +316,8 @@ def test_settings_apply_at_once_and_again_after_a_restart(c, monkeypatch):
         )
         assert r.status_code == 200
         rows = {row["key"]: row for row in r.json()}
-        assert rows["tab_idle_s"]["value"] == 60 and rows["tab_idle_s"]["default"] == 600
+        assert rows["tab_idle_s"]["value"] == 60
+        assert rows["tab_idle_s"]["default"] == 600
         assert all(row["help"] for row in rows.values())  # every setting explains itself
         assert web.browser_module.TAB_IDLE == 60
         assert round(web.browser_module.SOFT, 6) == 0.8
@@ -331,7 +349,8 @@ def test_local_server_takes_the_login_over_plain_http_from_this_machine_only(mon
     here = TestClient(app, base_url="http://localhost:8931", follow_redirects=False)
     assert here.get("/login").status_code == 200
     ok = here.post("/login", data={"username": "u", "password": "pw"})
-    assert ok.status_code == 303 and web.COOKIE in ok.headers["set-cookie"]
+    assert ok.status_code == 303
+    assert web.COOKIE in ok.headers["set-cookie"]
     lan = TestClient(app, base_url="http://10.0.0.9:8931", follow_redirects=False)
     assert lan.get("/login").headers["location"] == "http://localhost:8931/login"
     assert lan.post("/login", data={"username": "u", "password": "pw"}).status_code == 403

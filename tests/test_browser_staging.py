@@ -121,9 +121,9 @@ def test_element_list_noise_truncation_and_find(tmp_path):
                 t = b._register(await ctx.new_page(), "fixture")
                 await t.page.set_content(html)
                 lines, total = await app.collect_refs(t)
-                assert (
-                    total == 381 and len(lines) == 300 and lines[0] == "[1] <a> link 0 -> /p0"
-                )  # links before roles, [onclick]
+                assert total == 381
+                assert len(lines) == 300
+                assert lines[0] == "[1] <a> link 0 -> /p0"  # links before roles, [onclick]
                 assert app.elements_section(lines, total).startswith(
                     "--- 300 of 381 elements; use find to narrow ---\n[1] <a> link 0"
                 )
@@ -131,16 +131,16 @@ def test_element_list_noise_truncation_and_find(tmp_path):
                     "[1] <div> Open menu"
                 ]  # still reachable
                 lines, total = await app.collect_refs(t, "LINK 342")
-                assert (lines, total) == (["[1] <a> link 342 -> /p342"], 1) and await t.refs[
-                    1
-                ].inner_text() == "link 342"
+                assert (lines, total) == (["[1] <a> link 342 -> /p342"], 1)
+                assert await t.refs[1].inner_text() == "link 342"
                 b._ensure = AsyncMock()
                 with (
                     patch.object(app, "browser", b),
                     patch.object(app, "head", AsyncMock(return_value="tab: t1")),
                 ):
                     paged = await app.page_text(t, 100, 50, elements=False)
-                    assert "elements" not in paged and "--- text (chars 100-150 of" in paged
+                    assert "elements" not in paged
+                    assert "--- text (chars 100-150 of" in paged
                     found = await app.find(
                         "NEEDLE",
                         SimpleNamespace(request_context=SimpleNamespace(request=None)),
@@ -294,7 +294,8 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                             f"<button> Inner button [submit] (frame: 127.0.0.1:{ports[1]})"
                             in joined
                         )
-                        assert "<button> Shadow button" in joined and total == 4 == len(lines)
+                        assert "<button> Shadow button" in joined
+                        assert total == 4 == len(lines)
                         for n, line in enumerate(lines, 1):
                             if "Inner" in line or "Shadow" in line:
                                 await app.click(n, ctx_arg, **call)
@@ -308,10 +309,8 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                         # same click
                         await app.collect_refs(t, "top button")
                         out = (await app.click(1, ctx_arg, prompt_text="Ada", **call))[0]
-                        assert (
-                            "dialog prompt: Name? -> accepted" in out
-                            and "dialog confirm: Sure? -> accepted" in out
-                        )
+                        assert "dialog prompt: Name? -> accepted" in out
+                        assert "dialog confirm: Sure? -> accepted" in out
                         await app.collect_refs(t, "top button")
                         assert (
                             "dialog prompt: Name? -> dismissed"
@@ -335,11 +334,9 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                             await t.page.eval_on_selector("#knob", "e => e.style.left") == "150px"
                         )
                         said = await t.page.inner_text("#out")
-                        assert (
-                            "shadow-clicked" in said
-                            and "prompt=Ada confirm=true" in said
-                            and "prompt=null confirm=false" in said
-                        )
+                        assert "shadow-clicked" in said
+                        assert "prompt=Ada confirm=true" in said
+                        assert "prompt=null confirm=false" in said
                         assert ":true" in said.split("canvas@")[1]
                         _image, line = await app.screenshot(ctx_arg, **call)
                         assert line.startswith(
@@ -359,12 +356,10 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                         )
                         await t.page.goto(origin + "/other.html")
                         body = (await app.network_body(int(row[1:].split()[0]), ctx_arg, **call))[0]
-                        assert (
-                            body.endswith(
-                                '{"secret": "body-ok", "n": 42}\n</untrusted-page-content>'
-                            )
-                            and "content-type: application/json" in body.lower()
+                        assert body.endswith(
+                            '{"secret": "body-ok", "n": 42}\n</untrusted-page-content>'
                         )
+                        assert "content-type: application/json" in body.lower()
                         # cookie import from the exchange dir; values never printed; the
                         # browser sends it
                         (exchange / "jar.json").write_text(
@@ -374,22 +369,21 @@ def test_frames_dialogs_mouse_bodies_cookies_and_markdown(tmp_path, monkeypatch)
                         listed = await app.cookies(
                             ctx_arg, domain="127.0.0.1", import_file="jar.json"
                         )
-                        assert (
-                            "127.0.0.1\tsid\t/\tsession\thttpOnly=True" in listed
-                            and "v1" not in listed
-                            and not (exchange / "jar.json").exists()
-                        )
+                        assert "127.0.0.1\tsid\t/\tsession\thttpOnly=True" in listed
+                        assert "v1" not in listed
+                        assert not (exchange / "jar.json").exists()
                         await t.page.goto(origin + "/other.html")
                         assert "sid=v1" in cookie_headers
                         # article to markdown, link URLs only on request; a listing is
                         # refused
                         await t.page.goto(origin + "/article.html")
                         md = await app.markdown(ctx_arg, **call)
-                        assert "title: Fixture article" in md and "--- markdown (chars 0-" in md
+                        assert "title: Fixture article" in md
+                        assert "--- markdown (chars 0-" in md
                         assert "| Part | Role |\n| --- | --- |\n| Mill | computes |" in md
-                        assert (
-                            "See note 3 for more" in md and "](/note3)" not in md and "![" not in md
-                        )
+                        assert "See note 3 for more" in md
+                        assert "](/note3)" not in md
+                        assert "![" not in md
                         assert f"[note 3]({origin}/note3)" in await app.markdown(
                             ctx_arg, links=True, **call
                         )  # Readability makes URLs absolute
@@ -638,7 +632,8 @@ def test_stale_ref_is_found_again_after_a_rerender_but_not_after_a_relabel(tmp_p
             rerender = "document.getElementById('w').innerHTML = '<button>{}</button>'"
             await t.page.evaluate(rerender.format("Save"))  # same role and label, new node
             again = await app.element(t, 1)
-            assert again is not first and await again.evaluate("e => e.isConnected")
+            assert again is not first
+            assert await again.evaluate("e => e.isConnected")
             await t.page.evaluate(rerender.format("Delete"))
             with pytest.raises(ValueError, match="missing or stale"):
                 await app.element(t, 1)

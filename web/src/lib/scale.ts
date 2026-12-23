@@ -54,16 +54,17 @@ export function foldScale(start: number, end: number, busy: [number, number][]):
   const at0 = pieces[0];
   return {
     x: (t) => {
-      const p = pieces.find((q) => t <= q.b) ?? pieces[pieces.length - 1];
+      const p = pieces.find((q) => t <= q.b) ?? pieces.at(-1) ?? at0;
       return t < start ? 0 : Math.min(lerp(t, p.a, p.b, p.x0, p.x1), 1);
     },
     t: (x) => {
-      const p = pieces.find((q) => x <= q.x1) ?? pieces[pieces.length - 1];
+      const p = pieces.find((q) => x <= q.x1) ?? pieces.at(-1) ?? at0;
       return lerp(x, p.x0, p.x1, p.a, p.b);
     },
     folds: pieces.filter((p) => p.fold),
     ticks: (steps) => {
-      const step = (steps.find((s) => shown / (s * 1000) <= 8) ?? steps[steps.length - 1]) * 1000;
+      const step =
+        (steps.find((s) => shown / (s * 1000) <= 8) ?? steps.at(-1) ?? Number.NaN) * 1000;
       const out: number[] = [];
       for (const p of pieces)
         if (!p.fold)

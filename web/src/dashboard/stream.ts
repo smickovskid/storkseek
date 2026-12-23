@@ -34,9 +34,8 @@ export function useStream() {
       if (!on) return;
       let disposed = false;
       let retry: ReturnType<typeof setTimeout> | undefined;
-      const es = new EventSource(
-        `/dashboard/events${tab ? `?tab=${encodeURIComponent(tab)}` : ""}`,
-      );
+      const query = tab ? `?tab=${encodeURIComponent(tab)}` : "";
+      const es = new EventSource(`/dashboard/events${query}`);
       es.addEventListener("open", clearFocusData);
       es.addEventListener("state", (e) => applyState(data(e)));
       es.addEventListener("snap", (e) => applySnap(data(e)));
@@ -55,8 +54,8 @@ export function useStream() {
         if (es.readyState !== EventSource.CLOSED) return; // the browser retries by itself
         const r = await fetch("/dashboard/state.json", { cache: "no-store" }).catch(() => null);
         if (disposed) return;
-        if (r && r.status === 401)
-          nav.go(`/login?next=${encodeURIComponent(`/dashboard${location.hash}`)}`);
+        const here = `/dashboard${location.hash}`;
+        if (r?.status === 401) nav.go(`/login?next=${encodeURIComponent(here)}`);
         else
           retry = setTimeout(() => {
             clearFocusData();

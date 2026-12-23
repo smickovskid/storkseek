@@ -56,10 +56,9 @@ def test_lines_are_shares_of_memory_max():
     assert pressure(sample(2.0))[0] is None  # 67%
     assert pressure(sample(2.2))[0] == "soft"  # 73%
     level, numbers = pressure(sample(2.7))  # 90%
+    assert level == "hard"
     assert (
-        level == "hard"
-        and numbers
-        == "anon+shmem 2764 MB of memory.max 3072 MB (soft line 2150 MB, hard line 2611 MB)"
+        numbers == "anon+shmem 2764 MB of memory.max 3072 MB (soft line 2150 MB, hard line 2611 MB)"
     )
     assert pressure({"max": "max", "anon": 1, "shmem": 1}) == (None, "")
     assert pressure({"max": 3 * GB, "anon": None, "shmem": None}) == (None, "")
@@ -80,7 +79,8 @@ def test_soft_line_minimizes_at_most_once_per_minute():
             b.minimized_at -= module.MINIMIZE_EVERY
             await b.relieve()
             assert kill.call_count == 2
-        assert b.outcomes.hosts[""]["memory_minimize"] == 2 and list(b.tabs) == ["t1"]
+        assert b.outcomes.hosts[""]["memory_minimize"] == 2
+        assert list(b.tabs) == ["t1"]
 
     asyncio.run(run())
 
@@ -109,7 +109,8 @@ def test_hard_line_closes_idle_tabs_lru_while_a_tool_is_in_flight():
                 await b.relieve()
                 assert set(b.tabs) == {"busy", "taken"}
                 await b.relieve()  # only locked or taken tabs left: nothing to do
-                assert set(b.tabs) == {"busy", "taken"} and b.ctx is not None
+                assert set(b.tabs) == {"busy", "taken"}
+                assert b.ctx is not None
         assert b.outcomes.hosts[""]["retirement_memory_tab"] == 2
         assert b.gone("old").startswith(
             "No tab 'old': closed under memory pressure: anon+shmem 2764 MB of memory.max 3072 MB"
@@ -191,7 +192,8 @@ def test_two_admissions_never_close_the_same_tab_or_a_busy_one():
             await entered.wait()
             others = [asyncio.create_task(b.new_tab("s")) for _ in range(2)]
             await asyncio.sleep(0)
-            assert samples.call_count == 2 and set(b.tabs) == {"c", "recent"}
+            assert samples.call_count == 2
+            assert set(b.tabs) == {"c", "recent"}
             release.set()
             got = await asyncio.gather(first, *others, return_exceptions=True)
         assert set(b.tabs) == {"recent"}  # a and c went, one each; the third was refused
@@ -240,7 +242,8 @@ def test_hard_line_with_every_tab_busy_kills_the_largest_content_process():
             async with one.lock, two.lock:
                 await b.reap()
         kill.assert_called_once_with(12, module.signal.SIGKILL)
-        assert b.outcomes.hosts[""]["retirement_memory_process"] == 1 and set(b.tabs) == {
+        assert b.outcomes.hosts[""]["retirement_memory_process"] == 1
+        assert set(b.tabs) == {
             "t1",
             "t2",
         }
@@ -296,9 +299,11 @@ def test_minimize_report_deleted_but_older_dumps_kept(tmp_path, monkeypatch):
     old.write_bytes(b"x")
     os.utime(old, (1000, 1000))
     since = time.time() - 1
-    assert drop_report(since) is False and old.exists()
+    assert drop_report(since) is False
+    assert old.exists()
     (tmp_path / "unified-memory-report-2-42.json.gz").write_bytes(b"x")
-    assert drop_report(since) is True and [p.name for p in tmp_path.iterdir()] == [old.name]
+    assert drop_report(since) is True
+    assert [p.name for p in tmp_path.iterdir()] == [old.name]
 
 
 def test_no_cgroup_no_action():
@@ -308,7 +313,8 @@ def test_no_cgroup_no_action():
         with patch.object(module.os, "kill") as kill:
             await b.relieve()
         kill.assert_not_called()
-        assert b.level is None and list(b.tabs) == ["t1"]
+        assert b.level is None
+        assert list(b.tabs) == ["t1"]
 
     asyncio.run(run())
 
@@ -386,7 +392,8 @@ def test_reap_discards_process_scan_if_context_changes(monkeypatch):
     ):
         asyncio.run(b.reap())
     kill.assert_not_called()
-    assert b.ctx is replacement and not b.memory
+    assert b.ctx is replacement
+    assert not b.memory
 
 
 def test_memory_max_events_are_hard_pressure_below_the_lines():
@@ -423,7 +430,9 @@ def test_deferred_creation_rechecks_after_hard_pressure_and_one_retirement(monke
         samples = [sample(2.8), sample(2.7), sample(1.5)]
 
         async def reclaim(delay):
-            assert delay == 30 and b.inflight == 0 and not b.admission_lock.locked()
+            assert delay == 30
+            assert b.inflight == 0
+            assert not b.admission_lock.locked()
             assert set(b.tabs) == {"active"}
 
         with (
@@ -477,7 +486,8 @@ def test_creation_retry_deadline_cancellation_and_ambiguous_timeout(monkeypatch)
             b.new_tab.side_effect = BrowserConflictError("new_page timed out")
             with pytest.raises(BrowserConflictError, match="timed out"):
                 await app.open_tab(None, "fixture")
-            assert sleep.await_count == 1 and b.new_tab.await_count == 5
+            assert sleep.await_count == 1
+            assert b.new_tab.await_count == 5
 
     asyncio.run(run())
 
@@ -546,7 +556,8 @@ def test_unsuccessful_close_retains_victim(failure):
             pytest.raises(type(failure)),
         ):
             await b.new_tab("s")
-        assert b.tabs == {"old": old} and not b.lost
+        assert b.tabs == {"old": old}
+        assert not b.lost
         assert not b.outcomes.hosts.get("", {}).get("tab_evicted_memory")
         b.ctx.new_page.assert_not_awaited()
 

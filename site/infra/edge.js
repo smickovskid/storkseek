@@ -13,7 +13,7 @@ function handler(event) {
   }
   if (req.uri.endsWith('/')) {
     req.uri += 'index.html';
-  } else if (req.uri.split('/').pop().indexOf('.') === -1) {
+  } else if (!req.uri.split('/').pop().includes('.')) {
     return redirect(req.uri + '/' + qs);
   }
   return req;

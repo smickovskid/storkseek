@@ -19,9 +19,9 @@ def exchange(tmp_path, monkeypatch):
 def test_meta_and_listing_carry_signed_links(exchange):
     (exchange / "paper.pdf").write_bytes(b"%PDF-1.4 x")
     meta = files.meta(files.path_of("paper.pdf"))
-    assert (
-        "mime: application/pdf" in meta and "size: 10" in meta and "/files/paper.pdf?exp=" in meta
-    )
+    assert "mime: application/pdf" in meta
+    assert "size: 10" in meta
+    assert "/files/paper.pdf?exp=" in meta
     assert "/files/paper.pdf?exp=" in files.listing()
 
 
@@ -85,8 +85,9 @@ def test_concurrent_saves_and_owner_retention(exchange, monkeypatch):
 def test_put_cap(exchange, monkeypatch):
     monkeypatch.setattr(files, "PUT_CAP", 3)
     assert files.put("ok.txt", base64.b64encode(b"abc").decode()).read_bytes() == b"abc"
+    big = base64.b64encode(b"abcd").decode()
     with pytest.raises(ValueError):
-        files.put("big.txt", base64.b64encode(b"abcd").decode())
+        files.put("big.txt", big)
 
 
 def test_retention(exchange):
@@ -102,7 +103,8 @@ def test_retention(exchange):
 def test_dot_files_hidden_from_readouts_but_count_for_retention(exchange):
     (exchange / "x.txt").write_bytes(b"x" * 30)
     (exchange / ".put-1-2").write_bytes(b"y" * 20)  # in-flight temp, as put() and _save() write
-    assert ".put" not in files.listing() and [e["name"] for e in files.entries()] == ["x.txt"]
+    assert ".put" not in files.listing()
+    assert [e["name"] for e in files.entries()] == ["x.txt"]
     assert files.total_bytes() == 30
     files.retention(max_age=10**9, max_total=40)  # 50 B on disk > 40: the older one goes
     assert len(list(exchange.iterdir())) == 1

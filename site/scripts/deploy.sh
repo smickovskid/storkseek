@@ -18,7 +18,7 @@ aws cloudfront create-invalidation --distribution-id "$CLOUDFRONT_DISTRIBUTION_I
 # changed pages (compare dist with the previous build) if Bing ever throttles it.
 KEY=1ac7321aa5d3fe3ca58f602f3d60966e
 urls=$(printf '%s\n' "$synced" | sed -n 's#^upload: dist/\(.*\)index\.html to .*#"https://storkseek.com/\1"#p' | paste -sd, -)
-if [ -n "$urls" ]; then
+if [[ -n "$urls" ]]; then
   curl -sS -o /dev/null -w 'IndexNow: HTTP %{http_code}\n' -H 'Content-Type: application/json; charset=utf-8' \
     --data "{\"host\":\"storkseek.com\",\"key\":\"$KEY\",\"keyLocation\":\"https://storkseek.com/$KEY.txt\",\"urlList\":[$urls]}" \
     https://www.bing.com/indexnow

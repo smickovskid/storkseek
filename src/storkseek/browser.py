@@ -84,6 +84,7 @@ GEO_KEYS = (
 )  # never pinned: re-derived per launch, as webGl* is
 LOCALE = "en-US"  # explicit: geoip alone picks a language of the IP's region (Albanian, Macedonian)
 ACCEPT_LANGUAGES = re.compile(r'^user_pref\("intl\.accept_languages",.*\n?', re.M)
+USER_AGENT = "navigator.userAgent"
 GPU_KEYS = "webGl"  # webGl:* and webGl2:*
 PREFS = {
     "browser.cache.disk.smart_size.enabled": False,
@@ -93,7 +94,7 @@ PREFS = {
 RENDERING = (
     "_rendering"  # fingerprint.json: how the identity renders; ours, never passed to the browser
 )
-UA_VERSION = re.compile(r"(rv:|Firefox/)[0-9][0-9.]*")  # camoufox.fingerprints._UA_VERSION
+UA_VERSION = re.compile(r"(rv:|Firefox/)\d[\d.]*", re.ASCII)  # camoufox.fingerprints._UA_VERSION
 TAB_IDLE = 600
 FILM_TIMEOUT_MS = 10_000  # a hung page: give up on the frame, not the tab
 BROWSER_IDLE = 120
@@ -135,10 +136,16 @@ def vitals(tab: "Tab", wall: float) -> dict:
     doc_bad = doc is not None and (
         "failure" in doc or (doc["status"] or 0) >= HTTPStatus.BAD_REQUEST
     )
+    if doc is None:
+        doc_state = None
+    elif "failure" in doc:
+        doc_state = "failed"
+    else:
+        doc_state = doc["status"]
     return {
         "failed": failed,
         "errors": sum(wall - t < VITALS_WINDOW for t in tab.errors),
-        "doc": None if doc is None else ("failed" if "failure" in doc else doc["status"]),
+        "doc": doc_state,
         "doc_bad": doc_bad,
     }
 
@@ -332,15 +339,15 @@ def stable_config() -> tuple[dict, dict, str]:
                 k for k in pinned if k == "addons" or k.startswith((*GEO_KEYS, GPU_KEYS))
             )
             config = {k: v for k, v in pinned.items() if k not in dropped}
-            if ua := config.get("navigator.userAgent"):
-                config["navigator.userAgent"] = UA_VERSION.sub(rf"\g<1>{major}.0", ua)
+            if ua := config.get(USER_AGENT):
+                config[USER_AGENT] = UA_VERSION.sub(rf"\g<1>{major}.0", ua)
             if config != pinned:
                 log.warning(
                     "pinned fingerprint updated for browser %s: UA %r -> %r; dropped (set per "
                     "launch): %s",
                     major,
-                    pinned.get("navigator.userAgent"),
-                    config.get("navigator.userAgent"),
+                    pinned.get(USER_AGENT),
+                    config.get(USER_AGENT),
                     ", ".join(dropped) or "none",
                 )
                 _pin(config)
@@ -361,9 +368,7 @@ def stable_config() -> tuple[dict, dict, str]:
     if not gpu:
         config, rendering = draw(None), {"mode": "xvfb"}
     _pin(config | {RENDERING: rendering})
-    log.info(
-        "pinned new fingerprint (%s): %s", rendering["mode"], config.get("navigator.userAgent")
-    )
+    log.info("pinned new fingerprint (%s): %s", rendering["mode"], config.get(USER_AGENT))
     return config, rendering, note
 
 
@@ -509,7 +514,12 @@ def pressure(sample: dict) -> tuple[str | None, str]:
     if not isinstance(limit, int) or anon is None or shmem is None:
         return None, ""
     used = anon + shmem
-    level = "hard" if used >= HARD * limit else "soft" if used >= SOFT * limit else None
+    if used >= HARD * limit:
+        level = "hard"
+    elif used >= SOFT * limit:
+        level = "soft"
+    else:
+        level = None
     numbers = (
         f"anon+shmem {used >> 20} MB of memory.max {limit >> 20} MB "
         f"(soft line {int(SOFT * limit) >> 20} MB, hard line {int(HARD * limit) >> 20} MB)"
@@ -718,17 +728,17 @@ class Browser:
             f"{config.get('screen.width', 1920)}x{config.get('screen.height', 1080)}x24"
         )
         pointer.install()
-        launch: dict[str, Any] = dict(
-            geoip=True,
-            config=config,
-            i_know_what_im_doing=True,
-            enable_cache=True,
-            locale=LOCALE,
-            user_data_dir=str(PROFILE),
-            main_world_eval=True,
-            firefox_user_prefs=PREFS,
-            humanize=True,
-        )  # page.mouse/keyboard move like a person (myuri)
+        launch: dict[str, Any] = {
+            "geoip": True,
+            "config": config,
+            "i_know_what_im_doing": True,
+            "enable_cache": True,
+            "locale": LOCALE,
+            "user_data_dir": str(PROFILE),
+            "main_world_eval": True,
+            "firefox_user_prefs": PREFS,
+            "humanize": True,
+        }  # page.mouse/keyboard move like a person (myuri)
         await asyncio.to_thread(drop_accept_languages, PROFILE / "prefs.js")
         if tz := await asyncio.to_thread(identity_timezone):
             launch["env"] = {**os.environ, "TZ": tz}
@@ -793,7 +803,7 @@ class Browser:
             # Playwright delivers each page's close before the context's (measured: parent SIGKILL),
             # so the tabs just forgotten as closed went down with the browser
             now = time.monotonic()
-            for tab_id, (why, url, at) in list(self.lost.items()):
+            for tab_id, (why, url, at) in self.lost.items():
                 if why == PAGE_CLOSED and now - at < CRASH_WINDOW:
                     self.lost[tab_id] = ("the browser crashed or disconnected", url, at)
 
@@ -1629,7 +1639,7 @@ class Browser:
                 "resumed" if resuming else "complete",
                 referer=None if resuming else tab.page.url,
             )
-        except (PlaywrightError, BrowserConflictError, ValueError) as e:  # goto's own errors
+        except (PlaywrightError, ValueError) as e:  # goto's own errors
             if tab.doc_status in (429, 503):
                 raise
             log.warning("warm-up of %s failed: %r", origin, e)

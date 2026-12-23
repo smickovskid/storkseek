@@ -16,7 +16,7 @@ const block = (sel) => {
   const i = css.indexOf(sel + ' {');
   return i < 0 ? null : css.slice(i, css.indexOf('}', i));
 };
-const props = (b) => new Set([...b.matchAll(/(--[\w-]+)\s*:/g)].map((m) => m[1]));
+const props = (b) => new Set([...b.matchAll(/(?<![\w-])(--[\w-]+)\s*:/g)].map((m) => m[1]));
 
 const light = block(':root');
 const dark = block(':root[data-theme="dark"]');

@@ -4,8 +4,10 @@ import { dash, focusedTab, frame } from "./state";
 
 /** The screencast picture, or, while this window has taken the tab over, its control view. */
 export function LiveView() {
-  const hint = () =>
-    !focusedTab() ? "Pick a tab to watch it live." : frame() ? "" : "Waiting for frames";
+  const hint = () => {
+    if (!focusedTab()) return "Pick a tab to watch it live.";
+    return frame() ? "" : "Waiting for frames";
+  };
   return (
     <div class={s.view}>
       <Show

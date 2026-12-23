@@ -58,6 +58,7 @@ from playwright.async_api import TimeoutError as PlaywrightTimeout
 from . import detect, files
 from .db import db, now_ms
 from .outcomes import Outcomes, memory_sample
+from .pointer import pointer
 
 CRASH_WINDOW = 5
 NAV_ATTEMPTS = 3
@@ -112,8 +113,6 @@ RING = 500
 CHALLENGE_WAIT, CHALLENGE_POLL = 25, 0.5  # slowest self-clearing challenge measured: 22.3 s
 NET_TYPES = {"document", "xhr", "fetch"}  # what readiness waits on; websocket/eventsource/media not
 LIVE_GRACE = 30
-# x11vnc on the browser's Xvfb, container-local (-localhost); reached only through /live/{tab}/vnc
-VNC_PORT = 5900
 LOST_MAX = 256  # forgotten tab ids remembered for their error message
 PAGE_CLOSED = "its page closed"
 FRAME = 0.2  # dashboard live view: 5 fps, paced by deadline
@@ -189,6 +188,8 @@ class Tab:
         default_factory=dict
     )  # Request -> its ring entry, until requestfinished/requestfailed
     casting: bool = False
+    controlled: int = 0  # open takeover sockets: their pictures replace the screencast
+    mirrored: tuple[bytes, set["Viewer"]] | None = None  # the last picture passed on, and to whom
     cast_lock: asyncio.Lock = field(default_factory=asyncio.Lock)
     cast_due: float = 0.0
     cast_frames: int = 0
@@ -483,29 +484,6 @@ def proc_memory() -> dict:
     return out
 
 
-def vnc_clip(config: dict) -> str:
-    """x11vnc -clip geometry of the browser window from the identity's window.*; "" (whole root)
-    when one is missing.
-    """
-    keys = ("window.outerWidth", "window.outerHeight", "window.screenX", "window.screenY")
-    if not all(isinstance(config.get(k), int) for k in keys):
-        return ""
-    w, h, x, y = (config[k] for k in keys)
-    return f"{w}x{h}+{x}+{y}"
-
-
-def browser_display() -> str | None:
-    """The X display the browser parent renders on (Camoufox starts its own Xvfb and picks the
-    number).
-    """
-    pid = proc_memory()["parent_pid"]
-    try:
-        env = Path(f"/proc/{pid}/environ").read_bytes().split(b"\0") if pid else []
-    except OSError:
-        return None
-    return next((v.split(b"=", 1)[1].decode() for v in env if v.startswith(b"DISPLAY=")), None)
-
-
 def drop_report(since: float) -> bool:
     """Delete the about:memory report a minimize signal makes Firefox write to its TMPDIR (it
     inherits ours). Only reports written since the signal: an operator's own SIGRTMIN dump from
@@ -653,12 +631,6 @@ class Browser:
             0.0  # wall time of that signal while its memory report is still to be deleted
         )
         self._n = 0
-        self.vnc_proc: asyncio.subprocess.Process | None = (
-            None  # x11vnc for takeovers, started on first use, stopped with the browser
-        )
-        self.vnc_clip = (
-            ""  # x11vnc -clip WxH+X+Y: the browser window inside the Xvfb root, from the identity
-        )
         self.viewers: dict[str, set[Viewer]] = {}  # tab id -> dashboard streams focused on it
         self.lifecycle_generation = 0
         self.overview: set[Viewer] = set()  # every dashboard stream
@@ -740,14 +712,12 @@ class Browser:
         self.pw, self.ctx, self.dead = pw, ctx, False
 
     async def _launch_context(self, pw: Playwright, config: dict, display: dict) -> BrowserContext:
-        # Camoufox's Xvfb root defaults to 1x1; the takeover's VNC shows the root, so make it
-        # the identity's
-        # screen (pages cannot see the root: screen.* comes from the pinned identity)
+        # Camoufox's Xvfb root defaults to 1x1: make it the identity's screen, so the window fits
+        # (pages cannot see the root: screen.* comes from the pinned identity)
         os.environ["CAMOUFOX_VIRTUAL_DISPLAY_SIZE"] = (
             f"{config.get('screen.width', 1920)}x{config.get('screen.height', 1080)}x24"
         )
-        # Clip the takeover to the identity window, excluding the root display margins.
-        self.vnc_clip = vnc_clip(config)
+        pointer.install()
         launch: dict[str, Any] = dict(
             geoip=True,
             config=config,
@@ -818,6 +788,8 @@ class Browser:
             self.outcomes.record("", "browser_death")
             self.dead = True
             self.last_reason = "browser crashed or disconnected; tabs lost, actions not replayed"
+            if pointer.hold:
+                self.spawn(pointer.let_go(pointer.hold.mouse))
             # Playwright delivers each page's close before the context's (measured: parent SIGKILL),
             # so the tabs just forgotten as closed went down with the browser
             now = time.monotonic()
@@ -831,9 +803,6 @@ class Browser:
         self._browser_event(f"interrupted: {reason}; tabs lost, actions not replayed")
         ctx, pw = self.ctx, self.pw
         self.ctx = self.pw = self.anchor = None
-        if self.vnc_proc and self.vnc_proc.returncode is None:
-            self.vnc_proc.kill()
-        self.vnc_proc = None
         for tab in list(self.tabs.values()):
             self._forget(tab, f"browser closed ({reason})")
         self.closing = True
@@ -963,6 +932,8 @@ class Browser:
         db.shot(tab.session, tab.id, at, tool, url, webp)
 
     def _forget(self, tab: Tab, why: str = PAGE_CLOSED) -> None:
+        if pointer.hold and pointer.hold.mouse is tab.page.mouse:
+            self.spawn(pointer.let_go(tab.page.mouse))
         if self.tabs.pop(tab.id, None):
             db.tab_closed(tab.session, tab.id, why)
             self.lost[tab.id] = (why, tab.page.url, time.monotonic())
@@ -1004,9 +975,11 @@ class Browser:
             self.spawn(self._sync_cast(tab))
 
     async def _sync_cast(self, tab: Tab) -> None:
-        """Screencast on while the tab has a viewer, off when it has none; serialised per tab."""
+        """Screencast on while the tab has a viewer and nobody controls it, else off; serialised
+        per tab.
+        """
         async with tab.cast_lock:
-            want = bool(self.viewers.get(tab.id)) and tab.id in self.tabs
+            want = bool(self.viewers.get(tab.id)) and tab.id in self.tabs and not tab.controlled
             try:
                 if want and not tab.casting:
                     tab.cast_due, tab.cast_frames, tab.cast_t0 = 0.0, 0, time.monotonic()
@@ -1032,7 +1005,7 @@ class Browser:
                 log.warning(
                     "screencast %s on %s failed: %r", "start" if want else "stop", tab.id, e
                 )
-                if want:  # stop runs with no viewers: nobody to tell
+                if want:
                     self.publish("event", f"screencast failed to start: {e!r}", tab.id)
 
     async def _frame(self, tab: Tab, frame: ScreencastFrame) -> None:
@@ -1044,6 +1017,21 @@ class Browser:
             viewer.put_frame(frame["data"])
         hold, tab.cast_due = pace(tab.cast_due, time.monotonic())
         await asyncio.sleep(hold)
+
+    def control(self, tab: Tab, change: int) -> None:
+        """A takeover socket opened (1) or ended (-1)."""
+        tab.controlled += change
+        tab.mirrored = None
+        self._recast(tab.id)
+
+    def mirror(self, tab: Tab, picture: bytes) -> None:
+        """Pass a takeover's picture to the tab's dashboard viewers, at most one per FRAME."""
+        viewers, now = self.viewers.get(tab.id, set()), time.monotonic()
+        if not viewers or now < tab.cast_due or tab.mirrored == (picture, viewers):
+            return
+        tab.cast_due, tab.mirrored = now + FRAME, (picture, set(viewers))
+        for viewer in viewers:
+            viewer.put_frame(picture)
 
     def _console(self, tab: Tab, level: str, text: str) -> None:
         line = f"[{level}] {text}"  # the ring and the dashboard keep today's format
@@ -1222,18 +1210,46 @@ class Browser:
             await self._check_admission(evicted)
             if ctx is None or self.ctx is not ctx or self.dead or self.closing:
                 raise BrowserConflictError("Browser retired during admission; new tab not opened.")
+
+            opening: asyncio.Task[Page] | None = None
+
+            async def opened() -> Page:  # new_page() is only created once the mouse is free
+                nonlocal opening
+                opening = asyncio.create_task(asyncio.wait_for(ctx.new_page(), NEW_PAGE_S))
+                return await asyncio.shield(opening)
+
             try:
-                page = await asyncio.wait_for(ctx.new_page(), NEW_PAGE_S)
+                # timed inside its turn: waiting for a drag to end is not a hung browser
+                page = await pointer.start(opened(), 2)
+                if self.ctx is not ctx or self.dead or self.closing:
+                    raise BrowserConflictError("Browser closed meanwhile; new tab not opened.")
+            except (asyncio.CancelledError, BrowserConflictError):
+                if opening:  # the browser opens it all the same, and no caller gets it
+                    self.spawn(self._close_unclaimed(ctx, opening))
+                raise
             except TimeoutError:
-                self.dead = True
-                self.last_reason = (
-                    f"browser did not open a page in {NEW_PAGE_S} s; relaunching on the next call"
-                )
-                self.outcomes.record("", "browser_unresponsive")
-                raise BrowserConflictError(self.last_reason) from None
+                raise BrowserConflictError(self._unresponsive(ctx)) from None
             tab = self._register(page, session, goal)
             TOOL_TAB.set(tab.id)
             return tab
+
+    def _unresponsive(self, ctx: BrowserContext) -> str:
+        """Mark the browser dead, unless it was replaced meanwhile; the reason."""
+        reason = f"browser did not open a page in {NEW_PAGE_S} s; relaunching on the next call"
+        if self.ctx is ctx and not self.dead:
+            self.dead, self.last_reason = True, reason
+            self.outcomes.record("", "browser_unresponsive")
+        return reason
+
+    async def _close_unclaimed(self, ctx: BrowserContext, opening: asyncio.Task[Page]) -> None:
+        """Close a page whose caller is gone, now or when it arrives."""
+        with suppress(Exception):  # the driver raises a bare Exception once its connection closed
+            try:
+                page = await opening
+            except TimeoutError:
+                self._unresponsive(ctx)
+            else:
+                await asyncio.wait_for(page.close(), NEW_PAGE_S)
 
     async def _check_admission(self, evicted: bool) -> None:
         level, numbers = self.admission_pressure()
@@ -1284,6 +1300,8 @@ class Browser:
         if tab.films:
             await asyncio.wait(tab.films, timeout=FILM_TIMEOUT_MS / 1000)
         await tab.clear_refs()
+        if pointer.hold:
+            await pointer.let_go(tab.page.mouse)
         tab.close_reason = why
         try:
             await tab.page.close()
@@ -1301,7 +1319,10 @@ class Browser:
             async with tab.lock:
                 if not self.ctx or self.dead or self.closing or self.tabs.get(tab.id) is not tab:
                     raise BrowserConflictError("Tab unavailable; takeover was not started.")
-                if not self.taken(tab):
+                new = not self.taken(tab)
+                if new:
+                    if pointer.hold:
+                        await pointer.let_go(tab.page.mouse)
                     if tab.takeover:
                         self.release_takeover(tab, expired=True)
                     tab.live_key = secrets.token_urlsafe(18)
@@ -1311,66 +1332,23 @@ class Browser:
                         "life", f"tab {tab.id} taken over"
                     )  # life: every dashboard gets fresh state now
                 tab.live_seen = time.monotonic()
-                await tab.page.bring_to_front()
+                key = tab.live_key
+            if new:  # outside tab.lock: its turn may wait for the release of a drag on this tab
+
+                def leased() -> bool:
+                    gone = self.dead or self.closing or self.tabs.get(tab.id) is not tab
+                    return not gone and self.taken(tab) and tab.live_key == key
+
+                try:
+                    async with pointer.turn():
+                        if leased():
+                            await tab.page.bring_to_front()
+                except (PlaywrightError, TimeoutError) as e:  # another viewer may already use it
+                    log.debug("window of %s not raised: %s", tab.id, type(e).__name__)
+                if not leased():
+                    raise BrowserConflictError("Tab closed or released before the takeover.")
         finally:
             self.inflight -= 1
-
-    async def vnc(self) -> int:
-        """The x11vnc port for the running browser's display, starting x11vnc when it is not
-        running.
-        """
-        async with self.lock:
-            if not self.ctx or self.dead or self.closing:
-                raise BrowserConflictError("Browser not running; takeover has nothing to show.")
-            if self.vnc_proc is None or self.vnc_proc.returncode is not None:
-                display = await asyncio.to_thread(browser_display)
-                if not display:
-                    raise BrowserConflictError("Browser display not found; VNC not started.")
-                self.vnc_proc = proc = await asyncio.create_subprocess_exec(
-                    "x11vnc",
-                    "-display",
-                    display,
-                    *(("-clip", self.vnc_clip) if self.vnc_clip else ()),
-                    "-localhost",
-                    "-rfbport",
-                    str(VNC_PORT),
-                    "-nopw",
-                    "-shared",
-                    "-forever",
-                    "-xkb",
-                    "-quiet",
-                    stdout=asyncio.subprocess.DEVNULL,
-                    stderr=asyncio.subprocess.PIPE,
-                )
-                assert proc.stderr is not None
-                ready = False
-                for _ in range(50):  # poll the port up to 5 s; x11vnc has no ready signal
-                    try:
-                        _, writer = await asyncio.open_connection("127.0.0.1", VNC_PORT)
-                        writer.close()
-                        ready = True
-                        break
-                    except OSError:
-                        if proc.returncode is not None:
-                            break
-                        await asyncio.sleep(0.1)
-                if not ready:
-                    self.vnc_proc = None  # the next takeover starts a fresh one
-                    if proc.returncode is None:
-                        proc.kill()
-                    await proc.wait()
-                    tail = (await proc.stderr.read())[-500:].decode(errors="replace").strip()
-                    log.warning("x11vnc did not start, exit %s: %s", proc.returncode, tail)
-                    raise BrowserConflictError(
-                        f"VNC server did not start (exit {proc.returncode}): {tail}"
-                    )
-                self.spawn(self._log_vnc(proc.stderr))  # an unread pipe would block x11vnc
-                log.info("x11vnc started on %s", display)
-            return VNC_PORT
-
-    async def _log_vnc(self, stderr: asyncio.StreamReader) -> None:
-        async for line in stderr:
-            log.info("x11vnc: %s", line.decode(errors="replace").rstrip())
 
     def release_takeover(self, tab: Tab, *, expired: bool = False) -> None:
         if tab.takeover:
@@ -1436,6 +1414,8 @@ class Browser:
                     raise BrowserConflictError(
                         f"Human takeover active on tab {tab.id}; action not attempted."
                     )
+                if pointer.hold:  # an expired takeover's button must not stay down
+                    await pointer.let_go(tab.page.mouse)
                 if call := TOOL_CALL.get():
                     self.publish(
                         "call", {**call, "ok": None, "ms": None, "error": None}, tab.id

@@ -53,6 +53,46 @@ export function mount(fn: () => JSX.Element) {
   };
 }
 
+/** The Fullscreen API that jsdom lacks. `calls`: the elements sent full screen. `refuse`: reject requests and exits. */
+export function stubFullscreen() {
+  const calls: Element[] = [];
+  let current: Element | null = null;
+  const change = (el: Element | null) => {
+    current = el;
+    document.dispatchEvent(new Event("fullscreenchange"));
+    flush();
+  };
+  const define = (target: object, name: string, get: () => unknown) =>
+    Object.defineProperty(target, name, { configurable: true, get });
+  define(document, "fullscreenEnabled", () => true);
+  define(document, "fullscreenElement", () => current);
+  define(document, "exitFullscreen", () => async () => {
+    if (fs.refuse) throw new TypeError("refused");
+    change(null);
+  });
+  define(
+    Element.prototype,
+    "requestFullscreen",
+    () =>
+      async function (this: Element) {
+        calls.push(this);
+        if (fs.refuse) throw new TypeError("refused");
+        change(this);
+      },
+  );
+  const fs = {
+    calls,
+    change,
+    refuse: false,
+    restore: () => {
+      for (const name of ["fullscreenEnabled", "fullscreenElement", "exitFullscreen"])
+        Reflect.deleteProperty(document, name);
+      Reflect.deleteProperty(Element.prototype, "requestFullscreen");
+    },
+  };
+  return fs;
+}
+
 export const text = (el: Element | null) => el?.textContent?.replace(/\s+/g, " ").trim() ?? "";
 export const buttons = (el: Element) => [...el.querySelectorAll("button")];
 export const byText = (el: Element, t: string) => buttons(el).find((b) => text(b) === t);

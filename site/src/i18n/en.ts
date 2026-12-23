@@ -9,7 +9,7 @@ import { sections, faqList } from './types';
 // `{base}` in any html string is replaced with the locale prefix by withBase() in ./index.ts.
 // Shared by the client pages. Facts: detect.py (challenge kinds), app.py live_view and /healthz.
 const LIVE_VIEW =
-  '<p>Storkseek detects common challenges (Cloudflare, reCAPTCHA, hCaptcha, Incapsula) and tells the agent: the result starts with a <code>challenge:</code> line and a hint. If the page still needs a person, the agent calls <code>live_view</code> and gives you a URL. Open it to get the tab over VNC with mouse and keyboard, solve the CAPTCHA or log in, and the agent carries on in the same tab. Cookies and logins stay in the browser profile for later sessions.</p>';
+  '<p>Storkseek detects common challenges (Cloudflare, reCAPTCHA, hCaptcha, Incapsula) and tells the agent: the result starts with a <code>challenge:</code> line and a hint. If the page still needs a person, the agent calls <code>live_view</code> and gives you a URL. Open it to get a live view of the tab with mouse and keyboard, solve the CAPTCHA or log in, and the agent carries on in the same tab. Cookies and logins stay in the browser profile for later sessions.</p>';
 const TROUBLESHOOTING =
   '<li>Connection refused: check the server with <code>curl http://localhost:8931/healthz</code>, and start it with <code>docker compose up -d</code> in <code>~/storkseek</code>.</li><li>Forgot the login: <code>grep \'^DASH_\' ~/storkseek/.env</code>.</li><li>Connecting from another machine or through a proxy: set <code>PUBLIC_URL</code> (and <code>ALLOWED_HOSTS</code> if needed) in <code>.env</code>. The login only works over <code>PUBLIC_URL</code>.</li>';
 
@@ -142,7 +142,7 @@ export const en = {
       },
       {
         h2: 'Challenges and the live view',
-        html: '<p>When a result starts with a <code>challenge:</code> line, follow its hint. If the page still asks for a human, call <code>live_view</code> and open the URL it returns: you get the tab over VNC with mouse and keyboard.</p>',
+        html: '<p>When a result starts with a <code>challenge:</code> line, follow its hint. If the page still asks for a human, call <code>live_view</code> and open the URL it returns: you get a live view of the tab with mouse and keyboard.</p>',
       },
     ]),
   },

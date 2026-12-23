@@ -42,7 +42,7 @@ export function Dashboard() {
                 <h2 class={s.cardHead}>Tool calls</h2>
                 <ToolCalls />
               </section>
-              <section class={[s.card, s.screen]} aria-label="Screen">
+              <section id="screen" class={[s.card, s.screen]} aria-label="Screen">
                 <div class={s.cardHead}>
                   <span class={s.addr}>
                     <Show when={focusedTab()?.url} fallback={<span>about:blank</span>}>

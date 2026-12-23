@@ -5,7 +5,7 @@ import { required } from "../required";
 import { Dashboard } from "./Dashboard";
 import { StatusBar } from "./StatusBar";
 import { applyState, dash, setLink } from "./state";
-import { byLabel, byText, mount, reset, state, text } from "./testing";
+import { byLabel, byText, mount, reset, state, stubFullscreen, text } from "./testing";
 
 class FakeES {
   static all: FakeES[] = [];
@@ -95,6 +95,26 @@ test("hidden browser tab closes the stream; pagehide releases a takeover with ke
   flush();
   expect(fetches.at(-1)).toEqual(["/live/t1/release?k=key", { method: "POST", keepalive: true }]);
   dispose();
+});
+
+test("the Full screen button controls the Screen card, and that card goes full screen", async () => {
+  const fs = stubFullscreen();
+  try {
+    const { el, dispose } = mount(() => <Dashboard />);
+    applyState(state([tab({ id: "t1" })]));
+    location.hash = "#t1";
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    flush();
+    const button = required(byLabel(el, "Full screen"));
+    const card = required(el.querySelector("section[aria-label=Screen]"));
+    expect(button.getAttribute("aria-controls")).toBe(card.id);
+    button.click();
+    await vi.waitFor(() => expect(byLabel(el, "Exit full screen")).toBeDefined());
+    expect(fs.calls).toEqual([card]);
+    dispose();
+  } finally {
+    fs.restore();
+  }
 });
 
 test("hiding the inspector marks the focus section", () => {

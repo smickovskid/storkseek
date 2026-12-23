@@ -2,47 +2,51 @@
 <title>Control tab</title>
 <style>
 html,body{margin:0;height:100%;background:#222;color:white;font:14px system-ui}
-body{display:flex;flex-direction:column} header{padding:4px} main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-canvas{max-width:100%;max-height:100%;min-width:0;min-height:0;touch-action:none;user-select:none}
+body{display:flex;flex-direction:column} header{padding:4px} main{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden;container-type:size}
+/* at the top the macOS menu bar and the browser's toolbar slide over the controls */
+:fullscreen body{flex-direction:column-reverse}
+canvas{width:min(100cqw,100cqh*var(--ar,2));height:auto;touch-action:none;user-select:none}
 </style>
-<header><button id="release">Release to automation</button> <span role="status" id="status">Connecting</span></header>
+<header><button id="release">Release to automation</button> <button id="fullscreen" type="button" hidden>Full screen</button> <span role="status" id="status">Connecting</span></header>
 <main><canvas id="screen" tabindex="0" aria-label="Interactive page"></canvas></main>
 <script type="module">
 const img = document.querySelector('canvas'), bar = document.querySelector('header');
 const status = document.querySelector('#status'), release = document.querySelector('#release');
+const full = document.querySelector('#fullscreen');
 const url = new URL(location.href);
 url.hash = ''; url.pathname += '/control'; url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
 const ws = new WebSocket(url);
-let pending = [], busy = false, timer, start, lastClick;
-function next() {
-  clearTimeout(timer);
-  if (busy || ws.readyState !== WebSocket.OPEN) return;
-  busy = true;
-  ws.send(JSON.stringify(pending.shift() || ['frame']));
+let start, lastClick, waiting, frame = 0, ended = 'Disconnected';
+const send = event => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(event)); };
+function flush() {
+  cancelAnimationFrame(frame); frame = 0;
+  if (waiting) send(waiting);
+  waiting = null;
 }
 function input(event) {
-  if (ws.readyState !== WebSocket.OPEN) return;
-  if (pending.length >= 64) { ws.close(); return; }
-  if (event[0] === "move" && pending.at(-1)?.[0] === "move") pending.pop();
-  pending.push(event); next();
+  if (event[0] === 'move') { waiting = event; frame ||= requestAnimationFrame(flush); return; }
+  flush(); send(event);
 }
-ws.onopen = () => { status.textContent = 'Connected'; img.focus(); next(); };
-ws.onmessage = async ({data}) => {
-  if (data.size) {
-    try {
-      const bitmap = await createImageBitmap(data);
-      if (img.width !== bitmap.width) img.width = bitmap.width;
-      if (img.height !== bitmap.height) img.height = bitmap.height;
-      img.getContext('2d').drawImage(bitmap,0,0); bitmap.close();
-    } catch { ws.close(); }
-    if (location.hash === '#embed') bar.hidden = true;
-  }
-  busy = false;
-  if (pending.length) next(); else timer = setTimeout(next, 200);
-};
+setInterval(() => send(['ping']), 5000);
+ws.onopen = () => { status.textContent = 'Connected'; img.focus(); };
+async function draw(data) {
+  try {
+    const bitmap = await createImageBitmap(data);
+    if (ws.readyState !== WebSocket.OPEN) { bitmap.close(); return; }
+    if (img.width !== bitmap.width || img.height !== bitmap.height) {
+      img.width = bitmap.width; img.height = bitmap.height;
+      img.style.setProperty('--ar', bitmap.width / bitmap.height);
+    }
+    img.getContext('2d').drawImage(bitmap,0,0); bitmap.close();
+  } catch { ws.close(); return; }
+  if (location.hash === '#embed') bar.hidden = true;
+  send(['ack']);
+}
+let drawn = Promise.resolve();  // one after the other: a picture decoded late must not cover a newer one
+ws.onmessage = ({data}) => { drawn = drawn.then(() => draw(data)); };
 ws.onclose = () => {
-  clearTimeout(timer); bar.hidden = false; img.getContext('2d').clearRect(0,0,img.width,img.height);
-  status.textContent = 'Disconnected';
+  bar.hidden = false; img.getContext('2d').clearRect(0,0,img.width,img.height);
+  status.textContent = ended;
 };
 function point(e) {
   const r = img.getBoundingClientRect();
@@ -52,18 +56,25 @@ function point(e) {
 img.onpointerdown = e => {
   if (!img.width || !e.isPrimary || e.button > 2) return;
   e.preventDefault(); img.focus(); img.setPointerCapture(e.pointerId);
-  start = {id:e.pointerId, button:e.button, pos:point(e)};
-};
-img.onpointerup = e => {
-  if (!start || e.pointerId !== start.id) return;
   const pos = point(e), now = performance.now();
-  const twice = lastClick && now-lastClick.time < 450 && lastClick.button === start.button &&
+  const twice = lastClick && now-lastClick.time < 450 && lastClick.button === e.button &&
     Math.hypot(pos[0]-lastClick.pos[0],pos[1]-lastClick.pos[1]) < 4;
-  input(['pointer',['left','middle','right'][start.button],...start.pos,...pos,twice ? 2 : 1]);
-  lastClick = twice ? null : {time:now, button:start.button,pos}; start = null;
+  start = {id:e.pointerId, button:['left','middle','right'][e.button], pos, count:twice ? 2 : 1};
+  lastClick = twice ? null : {time:now, button:e.button, pos};
+  input(['down',start.button,...pos,start.count]);
 };
-img.onpointermove = e => { if (!start && img.width) input(["move",...point(e)]); };
-img.onpointercancel = img.onlostpointercapture = () => { start = null; };
+function up() {
+  if (!start) return;
+  input(['up',start.button,...start.pos,start.count]); start = null;
+}
+img.onpointerup = e => { if (start?.id === e.pointerId) { start.pos = point(e); up(); } };
+img.onpointermove = e => {
+  if (!img.width || (start && start.id !== e.pointerId)) return;
+  const pos = point(e);
+  if (start) start.pos = pos;
+  input(['move',...pos]);
+};
+img.onpointercancel = img.onlostpointercapture = e => { if (start?.id === e.pointerId) up(); };
 img.oncontextmenu = e => e.preventDefault();
 img.addEventListener('wheel', e => {
   e.preventDefault(); const unit = [1,16,img.height][e.deltaMode] || 1;
@@ -73,14 +84,28 @@ img.onkeydown = e => {
   if (['Shift','Control','Meta','Alt','Dead','Process','Unidentified'].includes(e.key) || e.isComposing) return;
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'v') return;
   e.preventDefault();
-  if (e.key.length === 1 && !e.key.match(/^[ -~]$/) && !e.ctrlKey && !e.metaKey) {input(['text',e.key]); return;}
+  // a plain + goes as text where another key types it than on a US keyboard: codes are read as US keys
+  const plus = e.key === '+' && !e.altKey && e.code !== 'NumpadAdd' && !(e.shiftKey && e.code === 'Equal');
+  if (e.key.length === 1 && (plus || !e.key.match(/^[ -~]$/)) && !e.ctrlKey && !e.metaKey) {input(['text',e.key]); return;}
   const modifiers = [[e.ctrlKey,'Control'],[e.altKey,'Alt'],[e.metaKey,'Meta'],[e.shiftKey,'Shift']];
   input(['key',[...modifiers.filter(m=>m[0]).map(m=>m[1]), e.key === '+' ? e.code : e.key].join('+')]);
 };
 img.onpaste = e => { e.preventDefault(); const value=e.clipboardData.getData('text'); for (const chunk of value.match(/.{1,500}/gsu) || []) input(['text',chunk]); };
+full.hidden = !document.fullscreenEnabled || location.hash === '#embed';
+full.onclick = async () => {
+  let result = 'Connected';
+  try {
+    await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+    img.focus();
+  } catch { result = 'Full screen refused'; }
+  if (ws.readyState === WebSocket.OPEN) status.textContent = result;
+};
+document.addEventListener('fullscreenchange', () => {
+  full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+});
 release.onclick = async () => {
   release.disabled = true;
   const r = await fetch(location.pathname+'/release'+location.search,{method:'POST'});
-  ws.close(); status.textContent = r.ok ? 'Released' : 'Lease expired';
+  status.textContent = ended = r.ok ? 'Released' : 'Lease expired'; ws.close();
 };
 </script></html>

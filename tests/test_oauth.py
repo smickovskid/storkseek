@@ -366,6 +366,26 @@ def test_token_and_mcp(c):
     assert mcp_init(c, new["access_token"]).status_code == 401
 
 
+def test_mcp_token(monkeypatch, request):
+    monkeypatch.setenv("MCP_TOKEN", "secret-token")
+    monkeypatch.setattr(web, "MCP_TOKEN", "secret-token")
+    c = request.getfixturevalue("c")
+    assert mcp_init(c, "secret-token").status_code == 200
+    assert mcp_init(c, "wrong").status_code == 401
+    assert c.post("/mcp", json=INIT, headers=MCP_HEADERS).status_code == 401
+    _, tok = get_tokens(c)
+    assert mcp_init(c, tok["access_token"]).status_code == 200
+    assert "secret-token" not in oauth.provider.path.read_text()
+    assert "MCP_TOKEN" not in web.os.environ
+
+
+def test_no_mcp_token_set(monkeypatch, request):
+    monkeypatch.setattr(web, "MCP_TOKEN", "")
+    c = request.getfixturevalue("c")
+    assert mcp_init(c, "").status_code == 401
+    assert mcp_init(c, "x").status_code == 401
+
+
 def test_wrong_pkce_verifier(c):
     client_id = register(c)
     challenge = (

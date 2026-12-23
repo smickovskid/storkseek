@@ -108,6 +108,7 @@ ALLOWED_HOSTS = list(
 )
 DASH_USER = os.environ.get("DASH_USER") or "admin"
 DASH_PASSWORD = os.environ.get("DASH_PASSWORD", "")  # unset: build_app makes one (stored_password)
+MCP_TOKEN = os.environ.get("MCP_TOKEN", "").strip()
 PASSWORD_FILE = "dashboard-password"  # in the profile volume
 LIMIT = 20000
 STATIC = {"image", "font", "stylesheet", "media"}
@@ -2482,10 +2483,11 @@ def build_app() -> Guard:
     global DASH_PASSWORD  # noqa: PLW0603 -- read by login and sessions; set once at start
     DASH_PASSWORD = DASH_PASSWORD or stored_password()
     files.LINK_KEY = files.link_key(DASH_PASSWORD)
-    oauth.provider.load(DASH_PASSWORD)
+    oauth.provider.load(DASH_PASSWORD, MCP_TOKEN)
     # every read of it is done (module import, or the argument above): Camoufox inherits this
     # environment
     os.environ.pop("DASH_PASSWORD", None)
+    os.environ.pop("MCP_TOKEN", None)
     settings = TransportSecuritySettings(
         allowed_hosts=ALLOWED_HOSTS,
         allowed_origins=[f"http://{h}" for h in ALLOWED_HOSTS]

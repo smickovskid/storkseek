@@ -23,6 +23,7 @@ def oauth_store(monkeypatch, tmp_path):
         "path": tmp_path / "oauth.json",
         "pending": {},
         "codes": {},
+        "mcp_token": "",
         "state": {"pw": "", "clients": {}, "access": {}, "refresh": {}},
     }
     for k, v in fresh.items():

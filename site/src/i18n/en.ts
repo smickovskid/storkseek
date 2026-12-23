@@ -129,12 +129,12 @@ export const en = {
       },
       {
         h2: 'Connect a client',
-        html: '<p>The MCP endpoint is <code>http://localhost:8931/mcp</code>: streamable HTTP with an OAuth login, so any MCP client that supports both works. Commands for the clients we checked:</p>',
+        html: '<p>The MCP endpoint is <code>http://localhost:8931/mcp</code>: streamable HTTP with an OAuth login, so any MCP client that supports both works. A client without OAuth can send a token instead: set <code>MCP_TOKEN</code> (see Configure) and send the header <code>Authorization: Bearer &lt;token&gt;</code>. Commands for the clients we checked:</p>',
         clientTabs: true,
       },
       {
         h2: 'Configure',
-        html: '<p>All settings are optional. Set them in <code>.env</code> next to <code>compose.yml</code>.</p><table><thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><th scope="row"><code>PUBLIC_URL</code></th><td><code>http://localhost:8931</code></td><td>The URL clients connect to. Behind your own HTTPS proxy, set it to the proxy\'s URL and forward the proxy to port 8931.</td></tr><tr><th scope="row"><code>DASH_USER</code></th><td><code>admin</code></td><td>Username for the dashboard and the MCP login.</td></tr><tr><th scope="row"><code>DASH_PASSWORD</code></th><td>Generated on first start</td><td>Password for the dashboard and the MCP login.</td></tr><tr><th scope="row"><code>ALLOWED_HOSTS</code></th><td>Loopback and the host of <code>PUBLIC_URL</code></td><td>Extra Host headers to answer, for example <code>10.0.0.5:*</code>.</td></tr><tr><th scope="row"><code>STORKSEEK_VERSION</code></th><td><code>latest</code></td><td>The image version to run, for example <code>1.0.0</code>. Updates keep this version until you change or remove it.</td></tr></tbody></table>',
+        html: '<p>All settings are optional. Set them in <code>.env</code> next to <code>compose.yml</code>, then run <code>docker compose up -d</code> there to apply them.</p><table><thead><tr><th>Variable</th><th>Default</th><th>What it does</th></tr></thead><tbody><tr><th scope="row"><code>PUBLIC_URL</code></th><td><code>http://localhost:8931</code></td><td>The URL clients connect to. Behind your own HTTPS proxy, set it to the proxy\'s URL and forward the proxy to port 8931.</td></tr><tr><th scope="row"><code>DASH_USER</code></th><td><code>admin</code></td><td>Username for the dashboard and the MCP login.</td></tr><tr><th scope="row"><code>DASH_PASSWORD</code></th><td>Generated on first start</td><td>Password for the dashboard and the MCP login.</td></tr><tr><th scope="row"><code>MCP_TOKEN</code></th><td>Not set</td><td>Token for MCP clients that cannot do the OAuth login. Make one with <code>openssl rand -hex 32</code>. It gives full use of the browser: keep it secret, and use HTTPS from another machine.</td></tr><tr><th scope="row"><code>ALLOWED_HOSTS</code></th><td>Loopback and the host of <code>PUBLIC_URL</code></td><td>Extra Host headers to answer, for example <code>10.0.0.5:*</code>.</td></tr><tr><th scope="row"><code>STORKSEEK_VERSION</code></th><td><code>latest</code></td><td>The image version to run, for example <code>1.0.0</code>. Updates keep this version until you change or remove it.</td></tr></tbody></table>',
       },
       {
         h2: 'Parallel agents',
@@ -183,7 +183,7 @@ export const en = {
     },
     {
       q: 'Which MCP clients work?',
-      a: 'Any client that supports MCP over streamable HTTP with OAuth login. Claude Code, Codex, OpenClaw and OpenCode have their own setup pages.',
+      a: 'Any client that supports MCP over streamable HTTP, with an OAuth login or a token you set on the server. Claude Code, Codex, OpenClaw and OpenCode have their own setup pages.',
       link: { href: '/install/', label: 'Connect a client' },
     },
     {
@@ -243,6 +243,10 @@ export const en = {
           ],
         },
         {
+          h2: 'Without a browser login',
+          html: '<p>For scripts and machines where nobody can log in. <a href="{base}/install/">Set <code>MCP_TOKEN</code> on the server</a> and run <code>docker compose up -d</code> there, then put the same token in <code>STORKSEEK_TOKEN</code> on the client and run:</p><pre><code>claude mcp add --transport http storkseek http://localhost:8931/mcp --header "Authorization: Bearer $STORKSEEK_TOKEN"</code></pre>',
+        },
+        {
           h2: 'Check it works',
           html: '<pre><code>claude mcp get storkseek</code></pre><p>The status should read <code>✔ Connected</code>. Then ask Claude, for example:</p><ul><li>"Search for the Camoufox release notes and summarise the latest release."</li><li>"Open news.ycombinator.com and list the top five stories with their links."</li><li>"Compare the pricing pages of three hosting providers, one tab each."</li></ul>',
         },
@@ -257,7 +261,7 @@ export const en = {
         { h2: 'CAPTCHAs and logins', html: LIVE_VIEW },
         {
           h2: 'Troubleshooting',
-          html: '<ul><li><code>claude mcp get storkseek</code> says <code>Needs authentication</code>: run <code>claude mcp login storkseek</code>.</li><li><code>claude -p</code> cannot run the login: log in once from an interactive shell first.</li>' + TROUBLESHOOTING + '</ul>',
+          html: '<ul><li><code>claude mcp get storkseek</code> says <code>Needs authentication</code>: run <code>claude mcp login storkseek</code>.</li><li><code>claude -p</code> cannot run the login: log in once from an interactive shell first, or use a token (see "Without a browser login").</li>' + TROUBLESHOOTING + '</ul>',
         },
       ]),
     },
@@ -286,13 +290,17 @@ export const en = {
           html: '<p><code>codex mcp add</code> writes this to <code>~/.codex/config.toml</code>; you can add it by hand instead and then run <code>codex mcp login storkseek</code>:</p><pre><code>[mcp_servers.storkseek]\nurl = "http://localhost:8931/mcp"</code></pre>',
         },
         {
+          h2: 'Without a browser login',
+          html: '<p>For scripts and machines where nobody can log in. <a href="{base}/install/">Set <code>MCP_TOKEN</code> on the server</a> and run <code>docker compose up -d</code> there, then put the same token in <code>STORKSEEK_TOKEN</code> on the client and run:</p><pre><code>codex mcp add storkseek --url http://localhost:8931/mcp --bearer-token-env-var STORKSEEK_TOKEN</code></pre>',
+        },
+        {
           h2: 'Check it works',
-          html: '<pre><code>codex mcp list</code></pre><p>The <code>storkseek</code> row should show <code>enabled</code> and <code>OAuth</code>. In the Codex TUI, <code>/mcp</code> lists the active servers. Then ask Codex, for example:</p><ul><li>"Use storkseek to search for the Camoufox release notes and summarise the latest release."</li><li>"Open the changelog of the library we depend on and tell me what changed since our version."</li><li>"Compare the pricing pages of three hosting providers, one tab each."</li></ul>',
+          html: '<pre><code>codex mcp list</code></pre><p>The <code>storkseek</code> row should show <code>enabled</code> and <code>OAuth</code>, or <code>Bearer token</code> if you set one. In the Codex TUI, <code>/mcp</code> lists the active servers. Then ask Codex, for example:</p><ul><li>"Use storkseek to search for the Camoufox release notes and summarise the latest release."</li><li>"Open the changelog of the library we depend on and tell me what changed since our version."</li><li>"Compare the pricing pages of three hosting providers, one tab each."</li></ul>',
         },
         { h2: 'CAPTCHAs and logins', html: LIVE_VIEW },
         {
           h2: 'Troubleshooting',
-          html: '<ul><li>Storkseek tools fail with 401 or <code>codex mcp list</code> shows no <code>OAuth</code>: run <code>codex mcp login storkseek</code>.</li><li>To remove it: <code>codex mcp remove storkseek</code>.</li>' + TROUBLESHOOTING + '</ul>',
+          html: '<ul><li>Storkseek tools fail with 401: run <code>codex mcp login storkseek</code>. With a token instead, check that <code>STORKSEEK_TOKEN</code> matches <code>MCP_TOKEN</code> on the server.</li><li>To remove it: <code>codex mcp remove storkseek</code>.</li>' + TROUBLESHOOTING + '</ul>',
         },
       ]),
     },
@@ -315,6 +323,10 @@ export const en = {
             'Add it to OpenClaw: <pre><code>openclaw mcp add storkseek --url http://localhost:8931/mcp --transport streamable-http --auth oauth</code></pre><code>mcp add</code> checks a server before saving it; <code>--auth oauth</code> tells it the server needs a login.',
             'Log in: <pre><code>openclaw mcp login storkseek</code></pre>Open the printed URL, sign in with the dashboard user and password, then press Allow.',
           ],
+        },
+        {
+          h2: 'Without a browser login',
+          html: '<p>For scripts and machines where nobody can log in. <a href="{base}/install/">Set <code>MCP_TOKEN</code> on the server</a> and run <code>docker compose up -d</code> there, then put the same token in <code>STORKSEEK_TOKEN</code> on the client and add this to <code>~/.openclaw/openclaw.json</code>, without <code>auth</code>: with <code>auth: "oauth"</code> OpenClaw ignores the header.</p><pre><code>{\n  "mcp": {\n    "servers": {\n      "storkseek": {\n        "url": "http://localhost:8931/mcp",\n        "transport": "streamable-http",\n        "headers": { "Authorization": "Bearer ${STORKSEEK_TOKEN}" }\n      }\n    }\n  }\n}</code></pre>',
         },
         {
           h2: 'Check it works',
@@ -343,8 +355,12 @@ export const en = {
           ],
         },
         {
+          h2: 'Without a browser login',
+          html: '<p>For scripts and machines where nobody can log in. <a href="{base}/install/">Set <code>MCP_TOKEN</code> on the server</a> and run <code>docker compose up -d</code> there, then put the same token in <code>STORKSEEK_TOKEN</code> on the client and add this to <code>opencode.json</code>:</p><pre><code>{\n  "mcp": {\n    "servers": {\n      "storkseek": {\n        "type": "remote",\n        "url": "http://localhost:8931/mcp",\n        "oauth": false,\n        "headers": { "Authorization": "Bearer {env:STORKSEEK_TOKEN}" }\n      }\n    }\n  }\n}</code></pre>',
+        },
+        {
           h2: 'Check the connection',
-          html: '<pre><code>opencode mcp list</code></pre><p>Look for <code>storkseek</code> with the status <code>connected</code>. In OpenCode, try “Use Storkseek to open https://example.org and tell me the page heading.”</p>',
+          html: '<pre><code>opencode mcp list</code></pre><p>Look for <code>storkseek</code> with the status <code>connected</code>. If the list is empty, run the command again. In OpenCode, try “Use Storkseek to open https://example.org and tell me the page heading.”</p>',
         },
         { h2: 'CAPTCHAs and logins', html: LIVE_VIEW },
         {

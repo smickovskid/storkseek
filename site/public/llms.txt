@@ -8,7 +8,7 @@ Base URL: https://storkseek.com
 
 ## Docs
 
-- [Installation](https://storkseek.com/install/): install with `curl -fsSL https://storkseek.com/install.sh | sh` (needs Docker) or Docker Compose, connect an MCP client, configure PUBLIC_URL, DASH_USER, DASH_PASSWORD and ALLOWED_HOSTS.
+- [Installation](https://storkseek.com/install/): install with `curl -fsSL https://storkseek.com/install.sh | sh` (needs Docker) or Docker Compose, connect an MCP client, configure PUBLIC_URL, DASH_USER, DASH_PASSWORD, ALLOWED_HOSTS and STORKSEEK_VERSION.
 - [FAQ](https://storkseek.com/faq/): what it is, CAPTCHAs, supported clients, where data lives.
 - [Claude Code](https://storkseek.com/clients/claude-code/): `claude mcp add --transport http storkseek http://localhost:8931/mcp`, `claude mcp login storkseek`; how it differs from WebFetch, WebSearch and Claude in Chrome.
 - [Codex](https://storkseek.com/clients/codex/): `codex mcp add storkseek --url http://localhost:8931/mcp` (logs in as it adds) or `[mcp_servers.storkseek]` in `~/.codex/config.toml`.

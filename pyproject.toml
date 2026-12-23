@@ -1,6 +1,7 @@
 [project]
 name = "storkseek"
-version = "3.0.0"
+# Raise the major or minor here; the patch is set at release.
+version = "1.0.0"
 description = "Shared Camoufox research browser for AI agents over MCP streamable HTTP"
 requires-python = ">=3.12,<3.13"
 dependencies = [

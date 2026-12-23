@@ -24,6 +24,7 @@ dev = [
     "mypy>=2.4.1",
     "pip-audit==2.10.1",
     "pytest",
+    "pytest-cov==7.1.0",
     "ruff>=0.17.6",
 ]
 
@@ -46,6 +47,9 @@ ignore = ["PLR0913", "PLR0917"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/*" = ["ANN", "PLR2004"]
+
+[tool.pytest.ini_options]
+addopts = "--cov=storkseek --cov-report=xml:reports/coverage.xml"
 
 [tool.mypy]
 files = ["src/storkseek"]

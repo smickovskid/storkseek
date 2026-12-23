@@ -9,6 +9,9 @@ src/storkseek/web/
 local-deploy/
 .ruff_cache/
 .mypy_cache/
+reports/
+web/coverage/
+.coverage
 .audit-requirements.txt
 .aislop/history.jsonl
 .aislop/session.jsonl

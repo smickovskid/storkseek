@@ -43,7 +43,7 @@ jobs:
             echo "::error::Set the PUBLIC_UMAMI_WEBSITE_ID repository variable before deploying."
             exit 1
           fi
-      - run: npm ci
+      - run: npm ci --ignore-scripts
       - name: Check and build
         run: npm run check
       - if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'

@@ -22,7 +22,7 @@
     "@biomejs/biome": "2.6.8",
     "@solidjs/vite-plugin": "3.0.1",
     "@vitest/coverage-v8": "5.1.2",
-    "aislop": "0.22.1",
+    "aislop": "0.25.1",
     "jsdom": "31.0.1",
     "typescript": "7.0.2",
     "vite": "8.4.1",
